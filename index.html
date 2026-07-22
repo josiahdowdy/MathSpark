@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MathSpark — interactive study app for ASU MAT 266 (Calculus for Engineers II)">
+<title>MathSpark — MAT 266 Calculus Mastery</title>
+<style>
+/* ========== MathSpark design tokens ==========
+   Identity: engineering graph paper + a spark of insight.
+   Serif display (textbook voice) / system sans UI / mono answer input.
+   Chart colors follow the validated dataviz palette. */
+:root {
+  --paper: #f7f8f5;
+  --grid: rgba(42, 120, 214, 0.065);
+  --card: #fcfcfb;
+  --card2: #f3f4f0;
+  --ink: #16181d;
+  --ink2: #545861;
+  --mut: #898781;
+  --line: #e3e2da;
+  --line2: #d2d1c8;
+  --spark: #eda100;
+  --spark-text: #7d5600;
+  --spark-wash: rgba(237, 161, 0, 0.09);
+  --blue: #2a78d6;
+  --blue-deep: #1c5cab;
+  --blue-wash: rgba(42, 120, 214, 0.10);
+  --good: #0ca30c;
+  --good-text: #006300;
+  --bad: #d03b3b;
+  --bad-text: #b02222;
+  --shadow: 0 1px 2px rgba(20, 24, 29, 0.05), 0 4px 14px rgba(20, 24, 29, 0.05);
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c7: #4a3aa7;
+  --gridline: #e1e0d9;
+  --axis: #c3c2b7;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mathfont: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --paper: #0e1116;
+    --grid: rgba(94, 146, 255, 0.055);
+    --card: #171a20;
+    --card2: #1d212a;
+    --ink: #eef0f3;
+    --ink2: #b7bcc5;
+    --mut: #8a8d94;
+    --line: #262b34;
+    --line2: #333945;
+    --spark: #f2b31c;
+    --spark-text: #f2b31c;
+    --spark-wash: rgba(242, 179, 28, 0.10);
+    --blue: #3987e5;
+    --blue-deep: #6da7ec;
+    --blue-wash: rgba(57, 135, 229, 0.14);
+    --good: #0ca30c;
+    --good-text: #35c035;
+    --bad: #e66767;
+    --bad-text: #e66767;
+    --shadow: none;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c7: #9085e9;
+    --gridline: #2c2c2a;
+    --axis: #383835;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1116;
+  --grid: rgba(94, 146, 255, 0.055);
+  --card: #171a20;
+  --card2: #1d212a;
+  --ink: #eef0f3;
+  --ink2: #b7bcc5;
+  --mut: #8a8d94;
+  --line: #262b34;
+  --line2: #333945;
+  --spark: #f2b31c;
+  --spark-text: #f2b31c;
+  --spark-wash: rgba(242, 179, 28, 0.10);
+  --blue: #3987e5;
+  --blue-deep: #6da7ec;
+  --blue-wash: rgba(57, 135, 229, 0.14);
+  --good: #0ca30c;
+  --good-text: #35c035;
+  --bad: #e66767;
+  --bad-text: #e66767;
+  --shadow: none;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c7: #9085e9;
+  --gridline: #2c2c2a;
+  --axis: #383835;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #f7f8f5;
+  --grid: rgba(42, 120, 214, 0.065);
+  --card: #fcfcfb;
+  --card2: #f3f4f0;
+  --ink: #16181d;
+  --ink2: #545861;
+  --mut: #898781;
+  --line: #e3e2da;
+  --line2: #d2d1c8;
+  --spark: #eda100;
+  --spark-text: #7d5600;
+  --spark-wash: rgba(237, 161, 0, 0.09);
+  --blue: #2a78d6;
+  --blue-deep: #1c5cab;
+  --blue-wash: rgba(42, 120, 214, 0.10);
+  --good: #0ca30c;
+  --good-text: #006300;
+  --bad: #d03b3b;
+  --bad-text: #b02222;
+  --shadow: 0 1px 2px rgba(20, 24, 29, 0.05), 0 4px 14px rgba(20, 24, 29, 0.05);
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c7: #4a3aa7;
+  --gridline: #e1e0d9;
+  --axis: #c3c2b7;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- shell ---------- */
+.layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.rail {
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  padding: 20px 14px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.brand { display: flex; align-items: baseline; gap: 8px; padding: 2px 10px 14px; }
+.brand .glyph { font-family: var(--mathfont); font-size: 26px; color: var(--spark); line-height: 1; transform: translateY(2px); }
+.brand .word { font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.brand .word b { color: var(--spark-text); font-weight: 700; }
+.brand-sub { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); padding: 0 10px 16px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button {
+  display: flex; align-items: center; gap: 9px;
+  font: inherit; text-align: left; width: 100%;
+  background: none; border: 1px solid transparent; border-radius: 8px;
+  color: var(--ink2); padding: 8px 10px; cursor: pointer;
+}
+.nav button:hover { background: var(--blue-wash); color: var(--ink); }
+.nav button[aria-current="page"] { background: var(--blue-wash); color: var(--ink); border-color: color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
+.nav .ic { font-family: var(--mathfont); width: 20px; text-align: center; color: var(--blue); font-size: 16px; }
+.nav hr { border: none; border-top: 1px solid var(--line); margin: 10px 6px; }
+.rail-foot { margin-top: 18px; padding: 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); }
+.rail-mastery { margin: 14px 6px 0; }
+.rail-mastery .lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink2); margin-bottom: 4px; }
+.rail-mastery .lbl b { font-variant-numeric: tabular-nums; color: var(--spark-text); }
+.track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.track > i { display: block; height: 100%; border-radius: 3px; background: var(--spark); }
+
+.topbar {
+  display: none; position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .tb-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 6px; }
+.chipnav { display: flex; gap: 6px; overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: none; }
+.chipnav::-webkit-scrollbar { display: none; }
+.chipnav button {
+  font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--line2); background: var(--card); color: var(--ink2);
+  border-radius: 999px; padding: 5px 12px;
+}
+.chipnav button[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+
+main { padding: 30px clamp(16px, 4vw, 44px) 72px; max-width: 1020px; width: 100%; margin: 0 auto; }
+@media (max-width: 919px) {
+  .layout { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .topbar { display: block; }
+  main { padding-top: 18px; }
+}
+
+/* ---------- type ---------- */
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.18; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: 24px; margin: 0 0 4px; }
+h3 { font-size: 18px; }
+h4 { font-size: 16.5px; }
+p { margin: 0.5em 0; }
+.eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--spark-text); font-weight: 700; margin-bottom: 8px; }
+.lede { font-size: 16px; color: var(--ink2); max-width: 62ch; }
+.dim { color: var(--ink2); } .faint { color: var(--mut); }
+.small { font-size: 12.5px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- math rendering ---------- */
+.math { font-family: var(--mathfont); font-size: 1.06em; white-space: nowrap; }
+.math sup, .math sub { font-size: 0.68em; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: -0.75em; line-height: 1.08; font-size: 0.94em; margin: 0 0.1em; text-align: center; }
+.frac > .fn { padding: 0 0.28em 0.08em; border-bottom: 1px solid currentColor; }
+.frac > .fd { padding: 0.08em 0.28em 0; }
+.frac .frac { vertical-align: -0.5em; }
+.sqrt { white-space: nowrap; }
+.sqrt > .rad { border-top: 1.2px solid currentColor; padding: 0.1em 0.2em 0 0.12em; margin-left: -0.05em; }
+.bigop { font-size: 1.45em; vertical-align: -0.18em; line-height: 1; }
+.stk { display: inline-flex; flex-direction: column; align-items: center; vertical-align: -0.5em; line-height: 1.1; margin: 0 0.15em; }
+.stk .over, .stk .under { font-size: 0.6em; }
+.stk .opsym { font-size: 1.35em; line-height: 1; }
+.eq { display: block; padding: 10px 14px; margin: 10px 0; overflow-x: auto; text-align: center; font-size: 1.1em; }
+.eq .math { font-size: 1.05em; }
+
+/* ---------- cards & sections ---------- */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; box-shadow: var(--shadow);
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+
+.section-head { margin: 4px 0 18px; }
+.section-head .lede { margin-top: 6px; }
+
+.concept { padding: 16px 20px; }
+.concept h4 { display: flex; align-items: baseline; gap: 8px; }
+.concept .brief { color: var(--ink2); margin: 6px 0 2px; }
+.concept .kf { margin-top: 10px; padding: 8px 12px; background: var(--card2); border-radius: 8px; overflow-x: auto; }
+.concept .kf .math { font-size: 1.02em; }
+details.deeper { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 2px; }
+details.deeper > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  color: var(--blue); font-size: 13px; font-weight: 600; padding: 8px 2px 2px; user-select: none;
+}
+details.deeper > summary::-webkit-details-marker { display: none; }
+details.deeper > summary::before { content: "▸"; transition: transform 0.15s; font-size: 11px; }
+details[open].deeper > summary::before { transform: rotate(90deg); }
+details.deeper .deep { padding: 6px 2px 4px; color: var(--ink); max-width: 68ch; }
+.note {
+  border-left: 3px solid var(--spark); background: var(--spark-wash);
+  border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0 4px;
+  font-family: var(--serif); font-style: italic; font-size: 14.5px; max-width: 66ch;
+}
+.note .note-lbl { display: block; font-family: var(--sans); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--spark-text); margin-bottom: 3px; }
+.tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; }
+.tagrow .chip, .filters .chip {
+  font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 5px 13px;
+  border: 1px solid var(--line2); background: var(--card); color: var(--ink2);
+}
+.tagrow .chip:hover, .filters .chip:hover { border-color: var(--blue); color: var(--ink); }
+.tagrow .chip[aria-pressed="true"], .filters .chip[aria-pressed="true"] {
+  background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600;
+}
+.donebtn {
+  font: inherit; font-size: 12px; cursor: pointer; margin-left: auto; flex-shrink: 0;
+  border: 1px solid var(--line2); background: none; color: var(--mut);
+  border-radius: 999px; padding: 3px 10px;
+}
+.donebtn[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #fff; }
+
+/* ---------- home ---------- */
+.hero { padding: 26px 0 8px; }
+.hero .glyphline { font-family: var(--mathfont); color: var(--spark); font-size: 30px; line-height: 1; margin-bottom: 10px; }
+.hero h1 .sp { color: var(--spark-text); }
+.stepper { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 22px 0 10px; counter-reset: step; }
+.step {
+  position: relative; text-align: left; font: inherit; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px 12px; box-shadow: var(--shadow); color: var(--ink);
+}
+.step:hover { border-color: var(--blue); }
+.step .st-eyebrow { font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--mut); }
+.step .st-name { font-family: var(--serif); font-size: 17px; font-weight: 700; margin: 2px 0 6px; }
+.step .st-meta { font-size: 12px; color: var(--ink2); }
+.step .track { margin-top: 8px; }
+.step.is-core { border-color: color-mix(in srgb, var(--spark) 55%, var(--line)); }
+.step.is-core .st-eyebrow { color: var(--spark-text); }
+.statrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 18px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stat .v { font-size: 24px; font-weight: 700; font-family: var(--serif); }
+.stat .k { font-size: 11.5px; color: var(--mut); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* ---------- practice ---------- */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+.filters .flbl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); margin-right: 2px; }
+.filters .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
+.prob { padding: 0; overflow: hidden; }
+.prob > summary {
+  list-style: none; cursor: pointer; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+}
+.prob > summary::-webkit-details-marker { display: none; }
+.prob > summary:hover { background: var(--blue-wash); }
+.prob .pnum { font-family: var(--mono); font-size: 11.5px; color: var(--mut); flex-shrink: 0; width: 34px; }
+.prob .ptitle { flex: 1; min-width: 220px; overflow-x: auto; scrollbar-width: none; }
+.prob .pbadges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; margin-left: auto; }
+.pill { font-size: 10.5px; letter-spacing: 0.06em; border-radius: 999px; padding: 2.5px 9px; border: 1px solid var(--line2); color: var(--ink2); white-space: nowrap; }
+.pill.d1 { border-color: color-mix(in srgb, var(--good) 45%, transparent); color: var(--good-text); }
+.pill.d2 { border-color: color-mix(in srgb, var(--spark) 55%, transparent); color: var(--spark-text); }
+.pill.d3 { border-color: color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad-text); }
+.pill.done { background: var(--good); border-color: var(--good); color: #fff; }
+.prob .pbody { border-top: 1px solid var(--line); padding: 16px 18px 18px; }
+.ansrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.ansrow input[type="text"] {
+  flex: 1; min-width: 220px; font-family: var(--mono); font-size: 16px;
+  color: var(--ink); background: var(--card2); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 9px 12px;
+}
+.ansrow input[type="text"]:focus { border-color: var(--blue); outline: 2px solid var(--blue-wash); }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 9px 16px;
+  border: 1px solid var(--blue-deep); background: var(--blue); color: #fff;
+}
+.btn:hover { background: var(--blue-deep); }
+.btn.ghost { background: none; color: var(--blue); border-color: var(--line2); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--blue); background: var(--blue-wash); }
+.btn.sm { padding: 5px 11px; font-size: 13px; }
+.pad { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.pad button {
+  font-family: var(--mathfont); font-size: 15px; cursor: pointer; min-width: 40px; height: 34px;
+  border: 1px solid var(--line2); background: var(--card); color: var(--ink); border-radius: 7px; padding: 0 8px;
+}
+.pad button:hover { border-color: var(--blue); background: var(--blue-wash); }
+.pv { min-height: 26px; margin-top: 8px; font-size: 15px; color: var(--ink2); }
+.pv .math { font-size: 1.15em; }
+.pv .pv-lbl { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); margin-right: 8px; }
+.fb { display: flex; gap: 9px; align-items: flex-start; border-radius: 8px; padding: 10px 13px; margin-top: 12px; font-size: 14px; }
+.fb .fbi { font-weight: 800; }
+.fb.good { background: color-mix(in srgb, var(--good) 10%, transparent); color: var(--good-text); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.fb.bad { background: color-mix(in srgb, var(--bad) 8%, transparent); color: var(--bad-text); border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
+.hintbox { border-left: 3px solid var(--blue); background: var(--blue-wash); border-radius: 0 8px 8px 0; padding: 9px 13px; margin-top: 12px; font-size: 14px; }
+details.sol { margin-top: 12px; }
+details.sol > summary { cursor: pointer; list-style: none; color: var(--blue); font-size: 13px; font-weight: 600; user-select: none; }
+details.sol > summary::-webkit-details-marker { display: none; }
+.sol .steps { margin: 8px 0 0; padding: 0 0 0 2px; list-style: none; counter-reset: sstep; }
+.sol .steps li { position: relative; padding: 7px 0 7px 34px; border-top: 1px dashed var(--line); overflow-x: auto; }
+.sol .steps li::before {
+  counter-increment: sstep; content: counter(sstep);
+  position: absolute; left: 0; top: 8px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--card2); border: 1px solid var(--line2); color: var(--ink2);
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.fmt { font-size: 12px; color: var(--mut); margin-top: 7px; }
+.fmt code, .kbdhint code { font-family: var(--mono); font-size: 11.5px; background: var(--card2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.kbdhint { font-size: 12px; color: var(--mut); margin-top: 8px; line-height: 1.9; }
+
+/* ---------- formulas ---------- */
+.search { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--card); border: 1px solid var(--line2); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+.search:focus { border-color: var(--blue); outline: 2px solid var(--blue-wash); }
+.fgroup h3 { margin: 0 0 2px; }
+.fgroup .fg-sub { font-size: 12.5px; color: var(--mut); margin-bottom: 10px; }
+.frow { display: flex; gap: 14px; align-items: baseline; padding: 9px 4px; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.frow:first-of-type { border-top: none; }
+.frow .fname { width: 190px; flex-shrink: 0; font-size: 13px; color: var(--ink2); font-weight: 600; }
+.frow .ftex { flex: 1; min-width: 240px; overflow-x: auto; }
+.frow .fnote { width: 100%; font-size: 12.5px; color: var(--mut); }
+@media (max-width: 640px) { .frow .fname { width: 100%; } }
+
+/* ---------- figures & charts ---------- */
+.fig { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 6px; margin-top: 12px; overflow-x: auto; }
+.fig svg { display: block; max-width: 100%; height: auto; }
+.fig .figcap { font-size: 12px; color: var(--mut); padding: 4px 2px 6px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 2px 2px 6px; font-size: 12px; color: var(--ink2); }
+.legend .li { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.barrow { display: grid; grid-template-columns: 168px 1fr 76px; gap: 10px; align-items: center; padding: 6px 0; }
+.barrow .bl { font-size: 13px; color: var(--ink2); text-align: right; }
+.barrow .bv { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.barrow .track { height: 12px; border-radius: 4px; }
+.barrow .track > i { border-radius: 4px 4px 4px 4px; background: var(--c1); }
+@media (max-width: 640px) { .barrow { grid-template-columns: 110px 1fr 70px; } .barrow .bl { font-size: 11.5px; } }
+
+/* ---------- wizard ---------- */
+.wiz { border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); }
+.wiz .wq { font-family: var(--serif); font-size: 17px; margin: 4px 0 12px; }
+.wiz .wpath { font-size: 12px; color: var(--mut); margin-bottom: 10px; }
+.wiz .verdict { font-family: var(--serif); font-size: 18px; color: var(--ink); margin: 4px 0 8px; }
+.empty { text-align: center; color: var(--mut); padding: 34px 10px; }
+footer.pagefoot { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="rail" aria-label="Primary navigation">
+    <div class="brand"><span class="glyph">∫</span><span class="word">Math<b>Spark</b></span></div>
+    <div class="brand-sub">ASU MAT 266 · Calc for Engineers II</div>
+    <nav class="nav" id="railnav" aria-label="Sections"></nav>
+    <div class="rail-mastery" id="railmastery"></div>
+    <div class="rail-foot">Answers, reviews, and streaks are saved in this browser.</div>
+  </aside>
+  <div class="mainwrap">
+    <header class="topbar">
+      <div class="tb-row">
+        <div class="brand" style="padding:0"><span class="glyph">∫</span><span class="word">Math<b>Spark</b></span></div>
+        <div class="small faint num" id="tbprog"></div>
+      </div>
+      <nav class="chipnav" id="chipnav" aria-label="Sections"></nav>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============ MathSpark data ============ */
+/* Math strings use a mini-markup rendered by M():
+   #frac{a}{b}  #sqrt{x}  #int  #sum_{a}^{b}  #lim_{x→0}  ^{sup}  _{sub}
+   Inside prose, $...$ marks math. Unicode (π θ ∞ ≈ →) is used directly. */
+
+const SECTIONS = [
+  { id: "home",     label: "Home",      icon: "∴", nav: true },
+  { id: "prereq",   label: "Prereqs",   icon: "√", nav: true, name: "Prerequisite Refresher",
+    tag: "Algebra & precalc footing",
+    blurb: "The algebra that quietly decides every calculus grade. Shore these up first — most 'calculus mistakes' on MAT 266 exams are actually algebra mistakes." },
+  { id: "trig",     label: "Trig",      icon: "θ", nav: true, name: "Trigonometry",
+    tag: "The unit circle & identities",
+    blurb: "Calc II leans on trig constantly: trig integrals, trig substitution, and polar curves all assume the unit circle and the key identities are instant recall." },
+  { id: "calc1",    label: "Calc I",    icon: "ƒ′", nav: true, name: "Calc I Review",
+    tag: "Derivatives, FTC & u-sub (MAT 265)",
+    blurb: "MAT 266 assumes MAT 265 is solid. You need fast derivatives, the Fundamental Theorem, u-substitution, and L'Hôpital — they appear inside nearly every Calc II problem." },
+  { id: "calc2",    label: "Calc II",   icon: "∫", nav: true, name: "Calc II — The MAT 266 Core",
+    tag: "Everything the exams actually test",
+    blurb: "The heart of the course: integration techniques and applications, improper integrals, intro differential equations, sequences & series, Taylor series, and parametric & polar curves.",
+    topics: [
+      { id: "tech",   label: "Integration Techniques" },
+      { id: "apps",   label: "Applications of Integrals" },
+      { id: "de",     label: "Differential Equations" },
+      { id: "series", label: "Sequences & Series" },
+      { id: "power",  label: "Power & Taylor Series" },
+      { id: "parpol", label: "Parametric & Polar" }
+    ] },
+  { id: "practice", label: "Practice",  icon: "✎", nav: true },
+  { id: "formulas", label: "Formulas",  icon: "Σ", nav: true },
+  { id: "progress", label: "Progress",  icon: "▦", nav: true }
+];
+
+const CONCEPTS = [
+
+/* ================= PREREQS ================= */
+{ id: "pq-exp", sec: "prereq", title: "Exponent rules & radicals",
+  brief: "Exponents track repeated multiplication: $x^{a}·x^{b}=x^{a+b}$, $(x^{a})^{b}=x^{ab}$, and roots are fractional powers: $#sqrt{x}=x^{1/2}$.",
+  deep: "Three rules do all the work: multiply → add exponents, divide → subtract, power of a power → multiply. Negative exponents flip: $x^{-n}=#frac{1}{x^{n}}$. Rewriting radicals as fractional powers ($#sqrt[3]{x^{2}}$ means $x^{2/3}$) is the single most useful prep habit for Calc II, because the power rule for integrals only works once everything looks like $x^{n}$. Warning: $(a+b)^{2}≠a^{2}+b^{2}$ — exponents do not distribute over addition, ever.",
+  analogy: "Think of exponents as floors in a building: multiplying powers stacks the trips (add floors), and a negative exponent is the basement — the same building, mirrored below ground as a reciprocal.",
+  kf: ["x^{a}·x^{b}=x^{a+b}", "(x^{a})^{b}=x^{ab}", "x^{-n}=#frac{1}{x^{n}}", "#sqrt[n]{x^{m}}=x^{m/n}"] },
+
+{ id: "pq-log", sec: "prereq", title: "Logarithms & e",
+  brief: "$ln(x)$ answers “$e$ to what power gives $x$?” Logs turn multiplication into addition: $ln(ab)=ln(a)+ln(b)$.",
+  deep: "The three log rules — product → sum, quotient → difference, power → out-front multiplier ($ln(x^{n})=n·ln(x)$) — are what let you simplify before differentiating or integrating. $e^{x}$ and $ln(x)$ undo each other: $e^{ln(x)}=x$ and $ln(e^{x})=x$. Solving exponential equations means taking $ln$ of both sides; solving log equations means exponentiating. Know the anchors: $ln(1)=0$, $ln(e)=1$, and $ln(x)→-∞$ as $x→0^{+}$.",
+  analogy: "A logarithm is a fold-counter: if you fold a paper in half repeatedly, $log_{2}$ tells you how many folds got you to a given thickness. That's why logs grow so slowly — each new unit of output demands a doubling of input.",
+  kf: ["ln(ab)=ln(a)+ln(b)", "ln#frac{a}{b}=ln(a)-ln(b)", "ln(x^{n})=n·ln(x)", "e^{ln(x)}=x"] },
+
+{ id: "pq-cts", sec: "prereq", title: "Factoring & completing the square",
+  brief: "Completing the square rewrites $x^{2}+bx+c$ as $(x+#frac{b}{2})^{2}+k$ — the form trig substitution needs.",
+  deep: "Take half the coefficient of $x$, square it, add and subtract it: $x^{2}+6x+13=(x^{2}+6x+9)+4=(x+3)^{2}+4$. In MAT 266 this shows up when an integrand contains a quadratic like $x^{2}+4x+13$ under a square root or in a denominator — completing the square converts it to $u^{2}+a^{2}$, which is an arctan or trig-sub pattern. Also keep factoring sharp (difference of squares, common factors, quadratics) — partial fractions dies without it.",
+  analogy: "Completing the square is re-boxing a messy package: same contents, but folded into a perfect square box plus a small leftover cube. Calculus formulas only have slots for square boxes.",
+  kf: ["x^{2}+bx+c=(x+#frac{b}{2})^{2}+c-#frac{b^{2}}{4}", "a^{2}-b^{2}=(a-b)(a+b)"] },
+
+{ id: "pq-rat", sec: "prereq", title: "Rational expressions & polynomial division",
+  brief: "Combine fractions over a common denominator, and when the top's degree ≥ the bottom's, do polynomial long division first.",
+  deep: "Adding $#frac{3}{x+1}+#frac{2}{x-2}$ means multiplying each piece by the missing factor — the exact algebra that partial fractions runs in reverse. Polynomial long division works like ordinary long division with $x$ playing the role of 10: $#frac{x^{2}+3x+5}{x+1}=x+2+#frac{3}{x+1}$. MAT 266 requires this whenever a rational integrand is 'improper' (top degree ≥ bottom degree) — divide first, then integrate the simple quotient plus a small remainder fraction.",
+  analogy: "Long division of polynomials is making change: break the big bill (numerator) into as many whole copies of the denominator as fit, and whatever's left over is the remainder — always smaller than the bill you're dividing by.",
+  kf: ["#frac{P(x)}{Q(x)}=D(x)+#frac{R(x)}{Q(x)}  (deg R < deg Q)"] },
+
+{ id: "pq-fn", sec: "prereq", title: "Functions, composition & inverses",
+  brief: "$f(g(x))$ feeds $g$'s output into $f$. Inverses undo: $f^{-1}(f(x))=x$, and their graphs mirror across $y=x$.",
+  deep: "Recognizing composition instantly is the prerequisite skill for both the chain rule and u-substitution: in $sin(x^{2})$, the inside function is $x^{2}$ and the outside is $sin$. Inverses swap inputs and outputs — that's why $ln$ undoes $e^{x}$ and $arctan$ undoes $tan$ (on a restricted window). Domains matter: $#sqrt{x}$ needs $x≥0$, $ln(x)$ needs $x>0$, and dividing needs a nonzero denominator.",
+  analogy: "Composition is an assembly line: raw part goes into machine $g$, its output rides the conveyor into machine $f$. The inverse function is running the conveyor backwards — which only works if no two inputs ever produced the same output.",
+  kf: ["(f∘g)(x)=f(g(x))", "f^{-1}(f(x))=x"] },
+
+{ id: "pq-solve", sec: "prereq", title: "Equation-solving toolkit",
+  brief: "Isolate, factor, or take a log/exponential of both sides — and always ask “what values are even allowed?”",
+  deep: "Exponential equations: isolate the exponential, then take $ln$ of both sides ($2^{x}=32$ → $x·ln 2=ln 32$ → $x=5$). Log equations: condense to a single log, then exponentiate. Quadratic-type equations hide everywhere (e.g. $e^{2x}-3e^{x}+2=0$ is a quadratic in $e^{x}$). In series problems you'll solve inequalities like $|x-2|<3$ — read them as distance: all $x$ within 3 of center 2, i.e. $(-1,5)$.",
+  analogy: "Solving equations is peeling an onion from the outside in: undo the last operation applied, layer by layer. Logs and exponentials are just peels for each other.",
+  kf: ["|x-a|<R  ⟺  a-R<x<a+R"] },
+
+/* ================= TRIG ================= */
+{ id: "tr-unit", sec: "trig", title: "The unit circle & special angles",
+  brief: "On a circle of radius 1, the point at angle $θ$ is $(cos θ, sin θ)$. Memorize the values at $0, #frac{π}{6}, #frac{π}{4}, #frac{π}{3}, #frac{π}{2}$.",
+  deep: "Everything in trig is that one sentence. The special values follow the pattern $#frac{#sqrt{0}}{2},#frac{#sqrt{1}}{2},#frac{#sqrt{2}}{2},#frac{#sqrt{3}}{2},#frac{#sqrt{4}}{2}$ for sine as $θ$ climbs from 0 to $π/2$, and cosine runs the same list backwards. Signs by quadrant: All Students Take Calculus (All positive, then Sin, then Tan, then Cos). Reference angles map any angle back to the first quadrant. MAT 266 assumes you can produce $sin#frac{2π}{3}=#frac{#sqrt{3}}{2}$ in about two seconds, because trig substitution ends with exactly these evaluations.",
+  analogy: "Ride a Ferris wheel of radius 1: your height above the axle is $sin θ$ and your horizontal offset is $cos θ$. Heading around the far side just flips the signs — same shadow, other direction.",
+  kf: ["sin#frac{π}{6}=#frac{1}{2}", "sin#frac{π}{4}=#frac{#sqrt{2}}{2}", "sin#frac{π}{3}=#frac{#sqrt{3}}{2}", "tan θ=#frac{sin θ}{cos θ}"] },
+
+{ id: "tr-pyth", sec: "trig", title: "Pythagorean identities",
+  brief: "$sin^{2}θ+cos^{2}θ=1$, and dividing it by $cos^{2}θ$ or $sin^{2}θ$ gives $1+tan^{2}θ=sec^{2}θ$ and $1+cot^{2}θ=csc^{2}θ$.",
+  deep: "These three are the workhorses of trig integrals and trig substitution: they convert between squared trig functions so you can set up a u-sub. $1+tan^{2}θ=sec^{2}θ$ is the reason the substitution $x=a·tan θ$ tames $#sqrt{a^{2}+x^{2}}$, and $sec^{2}θ-1=tan^{2}θ$ handles $#sqrt{x^{2}-a^{2}}$. If you only memorize one, keep $sin^{2}+cos^{2}=1$ and re-derive the others by dividing — it takes five seconds.",
+  analogy: "A ladder of length 1 leans at angle $θ$: its height is $sin θ$, its foot sticks out $cos θ$, and Pythagoras guarantees height² + base² = 1 no matter how it leans. The identity is just a right triangle that never stops being one.",
+  kf: ["sin^{2}θ+cos^{2}θ=1", "1+tan^{2}θ=sec^{2}θ", "sec^{2}θ-1=tan^{2}θ"] },
+
+{ id: "tr-double", sec: "trig", title: "Double-angle & power reduction",
+  brief: "$sin 2x=2 sin x cos x$; $cos 2x$ has three forms. Rearranged, they reduce powers: $sin^{2}x=#frac{1-cos 2x}{2}$.",
+  deep: "The three faces of $cos 2x$ — $cos^{2}x-sin^{2}x$, $2cos^{2}x-1$, $1-2sin^{2}x$ — matter because solving the last two for the squared term gives the power-reduction identities: $sin^{2}x=#frac{1-cos 2x}{2}$ and $cos^{2}x=#frac{1+cos 2x}{2}$. These are mandatory for integrating even powers like $#int sin^{2}x\,dx$ — there is no u-sub shortcut. They also produce the exact-value trick $sin^{2}#frac{π}{8}$ without a calculator. Tattoo them on your formula sheet.",
+  analogy: "Power reduction is trading intensity for speed: a squared wave (intense, always positive) equals a plain wave oscillating twice as fast, shifted up. You trade the square you can't integrate for a double angle you can.",
+  kf: ["sin 2x=2 sin x cos x", "sin^{2}x=#frac{1-cos 2x}{2}", "cos^{2}x=#frac{1+cos 2x}{2}"] },
+
+{ id: "tr-inv", sec: "trig", title: "Inverse trig functions",
+  brief: "$arcsin$, $arccos$, $arctan$ answer “which angle produced this value?” — each restricted to one window so the answer is unique.",
+  deep: "Ranges: $arcsin$ and $arctan$ return angles in $[-#frac{π}{2},#frac{π}{2}]$; $arccos$ returns $[0,π]$. So $arctan(1)=#frac{π}{4}$ and $arcsin(-#frac{1}{2})=-#frac{π}{6}$. In Calc II these appear as answers to integrals: $#int#frac{dx}{1+x^{2}}=arctan x+C$ and $#int#frac{dx}{#sqrt{1-x^{2}}}=arcsin x+C$. When a trig substitution finishes, you convert back using a reference triangle — label sides from your substitution and read off any trig function of $θ$.",
+  analogy: "Asking the Ferris wheel “when were you at height 0.5?” has infinitely many honest answers — once per revolution. Inverse trig picks one agreed-upon lap segment so the question has exactly one answer.",
+  kf: ["#int#frac{dx}{1+x^{2}}=arctan(x)+C", "#int#frac{dx}{#sqrt{1-x^{2}}}=arcsin(x)+C"] },
+
+{ id: "tr-eq", sec: "trig", title: "Solving trig equations",
+  brief: "Isolate the trig function, find the reference angle, then list every angle in the requested interval with the right sign.",
+  deep: "For $2cos x-1=0$: isolate ($cos x=#frac{1}{2}$), recall the reference angle ($#frac{π}{3}$), then place it in every quadrant where cosine is positive — quadrants I and IV — giving $x=#frac{π}{3}, #frac{5π}{3}$ on $[0,2π)$. Quadratic-style equations like $2sin^{2}x-sin x-1=0$ factor with $sin x$ as the variable. These skills matter for finding intersection points of curves (area problems) and petal ranges of polar roses.",
+  analogy: "Solving a trig equation is a stakeout: the reference angle tells you what the suspect looks like, and the quadrant signs tell you which neighborhoods to search. List every sighting inside your window, not just the first.",
+  kf: ["cos x=#frac{1}{2} ⟹ x=#frac{π}{3}+2πk,  #frac{5π}{3}+2πk"] },
+
+{ id: "tr-tri", sec: "trig", title: "Right triangles & product-to-sum",
+  brief: "SOH-CAH-TOA labels sides from an angle; product-to-sum identities split $sin(mx)cos(nx)$ into single-frequency terms.",
+  deep: "Reference triangles are the exit ramp from every trig substitution: if $x=3sin θ$, draw a right triangle with opposite $x$, hypotenuse 3, adjacent $#sqrt{9-x^{2}}$, and any trig expression in $θ$ converts back to $x$ by reading sides. The product-to-sum identities, e.g. $sin A cos B=#frac{1}{2}[sin(A+B)+sin(A-B)]$, turn products like $sin 3x·cos 5x$ — which have no u-sub — into a sum of easy sine integrals. They're on the MAT 266 formula sheet; know they exist and when to reach for them.",
+  analogy: "A reference triangle is a decoder ring: the substitution scrambled the message into θ-language, and the triangle's three labeled sides translate any phrase back into x-language.",
+  kf: ["sin A cos B=#frac{1}{2}[sin(A+B)+sin(A-B)]", "sin A sin B=#frac{1}{2}[cos(A-B)-cos(A+B)]"] },
+
+/* ================= CALC I ================= */
+{ id: "c1-lim", sec: "calc1", title: "Limits & continuity",
+  brief: "$#lim_{x→a} f(x)$ is the value $f$ approaches — which can exist even where $f(a)$ doesn't. Continuity means the limit equals the value.",
+  deep: "Compute limits by plugging in when continuous; when you hit $#frac{0}{0}$, simplify (factor, rationalize) or use L'Hôpital. Limits at infinity compare growth rates — for rational functions, the highest powers win. Calc II uses limits constantly and quietly: improper integrals are limits of ordinary integrals, a series converges when its partial sums have a limit, and every convergence test is secretly a limit computation.",
+  analogy: "A limit is where you're headed, not where you are: walking toward a doorway, your destination is well-defined even if the door itself is missing (a hole in the graph). Continuity just means the door is actually there when you arrive.",
+  kf: ["#lim_{x→∞}#frac{1}{x^{p}}=0  (p>0)"] },
+
+{ id: "c1-lhop", sec: "calc1", title: "L'Hôpital's rule",
+  brief: "For limits of the form $#frac{0}{0}$ or $#frac{∞}{∞}$: differentiate top and bottom separately, then take the limit again.",
+  deep: "$#lim_{x→∞}#frac{ln x}{x}=#lim_{x→∞}#frac{1/x}{1}=0$. Rules of engagement: confirm the form is actually $#frac{0}{0}$ or $#frac{∞}{∞}$ first (otherwise it gives wrong answers), differentiate numerator and denominator separately (not the quotient rule), and repeat if needed. Growth-rate hierarchy worth memorizing: $ln x ≪ x^{p} ≪ e^{x} ≪ x!$. This is the engine behind sequence limits and the Ratio Test in the series unit, and behind evaluating improper integrals.",
+  analogy: "A photo finish: both runners hit the tape together (0/0), so the judges compare their speeds at the line — the derivatives — to decide who was really winning.",
+  kf: ["#lim#frac{f}{g}=#lim#frac{f′}{g′}  (forms #frac{0}{0}, #frac{∞}{∞})"] },
+
+{ id: "c1-der", sec: "calc1", title: "Derivative rules",
+  brief: "Power: $(x^{n})′=nx^{n-1}$. Product: $(uv)′=u′v+uv′$. Quotient: low·d(high) − high·d(low), over low². Chain: outside′ × inside′.",
+  deep: "The chain rule is the one to over-practice: $#frac{d}{dx}sin(x^{2})=cos(x^{2})·2x$ — derivative of the outside evaluated at the inside, times the derivative of the inside. It's also the mirror image of u-substitution, so weak chain rule means weak integration. The product rule likewise returns in reverse as integration by parts. If differentiation isn't automatic, every Calc II technique gets twice as hard.",
+  analogy: "The chain rule is gear ratios: if the engine spins the middle gear twice as fast, and the middle gear spins the wheel three times as fast, the wheel turns six times as fast. Rates multiply through the chain.",
+  kf: ["(uv)′=u′v+uv′", "#left(#frac{u}{v})′=#frac{u′v-uv′}{v^{2}}", "#frac{d}{dx}f(g(x))=f′(g(x))·g′(x)"] },
+
+{ id: "c1-table", sec: "calc1", title: "The derivative & antiderivative tables",
+  brief: "Know both directions cold: $sin→cos$, $cos→-sin$, $e^{x}→e^{x}$, $ln x→#frac{1}{x}$, $tan x→sec^{2}x$, $arctan x→#frac{1}{1+x^{2}}$.",
+  deep: "Every integration technique ends by recognizing a basic form, so the table is the floor your speed is built on. The high-value pairs for MAT 266: $#int sec^{2}x\,dx=tan x+C$, $#int sec x tan x\,dx=sec x+C$, $#int#frac{dx}{x}=ln|x|+C$, $#int#frac{dx}{1+x^{2}}=arctan x+C$, $#int#frac{dx}{#sqrt{1-x^{2}}}=arcsin x+C$, and the famous $#int sec x\,dx=ln|sec x+tan x|+C$. Quiz yourself both directions: 'what differentiates to this?' is the actual exam skill.",
+  analogy: "Derivatives and antiderivatives are a two-way phrasebook. Fluency means translating in both directions without looking up — because on exams, integrals are sentences you must recognize as translations you've already seen.",
+  kf: ["#int#frac{dx}{x}=ln|x|+C", "#int sec^{2}x\,dx=tan x+C", "#int sec x\,dx=ln|sec x+tan x|+C"] },
+
+{ id: "c1-ftc", sec: "calc1", title: "The Fundamental Theorem of Calculus",
+  brief: "Part 2: $#int_{a}^{b}f(x)\,dx=F(b)-F(a)$ where $F′=f$. Part 1: $#frac{d}{dx}#int_{a}^{x}f(t)\,dt=f(x)$.",
+  deep: "FTC is the bridge between the two halves of calculus: accumulation (area) is computed by anti-differentiating and evaluating at the endpoints. Part 1 says an accumulation function has the integrand as its rate of change — with a chain-rule twist when the upper limit is a function: $#frac{d}{dx}#int_{0}^{x^{2}}f(t)\,dt=f(x^{2})·2x$. Geometric meaning: the definite integral is signed area — below the axis counts negative, which matters when setting up area and volume problems.",
+  analogy: "Speedometer vs. odometer: the integrand is your speed history, and the definite integral is the odometer's change. FTC says you can recover total distance from the speed record — and (Part 1) reading the odometer's rate gives back your current speed.",
+  kf: ["#int_{a}^{b}f(x)\,dx=F(b)-F(a)", "#frac{d}{dx}#int_{a}^{x}f(t)\,dt=f(x)"] },
+
+{ id: "c1-usub", sec: "calc1", title: "u-Substitution",
+  brief: "The chain rule in reverse: spot inside function $u$ whose derivative $du$ is also sitting in the integrand, then swap everything to $u$-world.",
+  deep: "In $#int x cos(x^{2})\,dx$, set $u=x^{2}$, so $du=2x\,dx$ and the stray $x\,dx$ becomes $#frac{1}{2}du$: the integral collapses to $#frac{1}{2}#int cos u\,du=#frac{1}{2}sin(x^{2})+C$. For definite integrals, convert the limits too ($x=a → u=g(a)$) and never switch back. Good $u$ candidates: the inside of a composition, the denominator, the expression under a root, the exponent on $e$. This is the first move to try on every integral in the course — the other techniques exist for when it fails.",
+  analogy: "u-sub is unwrapping a present: the integrand is gift-wrapped in an inner function, and $du$ is proof the wrapping matches the box. Definite integrals are like crossing a border — exchange your limits into the local currency and settle the bill there; no need to convert back.",
+  kf: ["#int f(g(x))g′(x)\,dx=#int f(u)\,du", "u=g(x), du=g′(x)dx"] }
+];
+/* ================= CALC II — Integration Techniques ================= */
+CONCEPTS.push(
+{ id: "c2-ibp", sec: "calc2", topic: "tech", title: "Integration by parts",
+  brief: "The product rule in reverse: $#int u\,dv=uv-#int v\,du$. Choose $u$ by LIATE (Log, Inverse trig, Algebraic, Trig, Exponential).",
+  deep: "Split the integrand into a part to differentiate ($u$) and a part to integrate ($dv$). LIATE ranks how badly each type wants to be $u$ — logs first, exponentials last — because the goal is for $#int v\,du$ to be easier than what you started with. For $#int x e^{x}dx$: $u=x$, $dv=e^{x}dx$ gives $xe^{x}-#int e^{x}dx=xe^{x}-e^{x}+C$. Repeat when powers of $x$ remain (or use the tabular shortcut). Two famous specials: $#int ln x\,dx$ (take $u=ln x$, $dv=dx$) and cyclic ones like $#int e^{x}sin x\,dx$, where integrating by parts twice returns the original integral — solve for it algebraically.",
+  analogy: "IBP is a trade negotiation: you pay a fee ($uv$) to swap the integral you can't do for one you can. LIATE is the rule for who to send across the table — logs make terrible integrands but great derivatives, so they always go first.",
+  kf: ["#int u\,dv=uv-#int v\,du", "LIATE: Log > Inverse trig > Algebraic > Trig > Exponential"] },
+
+{ id: "c2-trigint", sec: "calc2", topic: "tech", title: "Trigonometric integrals",
+  brief: "Powers of sin & cos: odd power → peel one factor off and convert the rest with $sin^{2}+cos^{2}=1$; both even → power reduction.",
+  deep: "For $#int sin^{3}x\,dx$: peel one sine ($sin^{3}=sin^{2}·sin$), convert $sin^{2}x=1-cos^{2}x$, then u-sub $u=cos x$. For $#int sin^{2}x\,dx$ there's nothing to peel — use $sin^{2}x=#frac{1-cos 2x}{2}$ and integrate term by term. The sec/tan family mirrors this: even power of sec → save $sec^{2}$ (it's $(tan)′$); odd power of tan → save $sec x tan x$ (it's $(sec)′$). The guiding question is always: which factor is the derivative of the rest?",
+  analogy: "Odd powers have a spare guard you can bribe: peel him off to stand watch as your $du$, and the identity disguises everyone left in u-clothing. Even powers have no spare — so you flatten the whole squad with power reduction instead.",
+  kf: ["odd sin power: save sin x, use sin^{2}=1-cos^{2}", "even powers: sin^{2}x=#frac{1-cos 2x}{2}, cos^{2}x=#frac{1+cos 2x}{2}"] },
+
+{ id: "c2-trigsub", sec: "calc2", topic: "tech", title: "Trigonometric substitution",
+  brief: "Radicals of quadratics pick their sub: $#sqrt{a^{2}-x^{2}}→x=a sin θ$; $#sqrt{a^{2}+x^{2}}→x=a tan θ$; $#sqrt{x^{2}-a^{2}}→x=a sec θ$.",
+  deep: "Each substitution makes the Pythagorean identity collapse the radical: with $x=3sin θ$, $#sqrt{9-x^{2}}=#sqrt{9cos^{2}θ}=3cos θ$. Don't forget $dx$ transforms too ($dx=3cos θ\,dθ$). After integrating in $θ$, draw the reference triangle from your substitution to convert back to $x$. If the quadratic isn't a clean $a^{2}±x^{2}$, complete the square first. Recognize the shortcut cases where the table already answers it: $#int#frac{dx}{#sqrt{a^{2}-x^{2}}}=arcsin#frac{x}{a}+C$ and $#int#frac{dx}{a^{2}+x^{2}}=#frac{1}{a}arctan#frac{x}{a}+C$.",
+  analogy: "The expression $#sqrt{a^{2}-x^{2}}$ is a circle wearing a fake mustache. Trig substitution is putting on circular glasses: describe position by angle instead of x, and the disguise falls off. The reference triangle is your translator for the trip home.",
+  kf: ["#sqrt{a^{2}-x^{2}}: x=a sin θ", "#sqrt{a^{2}+x^{2}}: x=a tan θ", "#sqrt{x^{2}-a^{2}}: x=a sec θ"] },
+
+{ id: "c2-pf", sec: "calc2", topic: "tech", title: "Partial fractions",
+  brief: "Un-add a rational function into simple pieces: $#frac{x+4}{(x+1)(x+2)}=#frac{A}{x+1}+#frac{B}{x+2}$ — each piece integrates to a log or arctan.",
+  deep: "Requirements: top degree < bottom degree (else long-divide first), and a factored denominator. Setup rules: each distinct linear factor gets $#frac{A}{x-r}$; a repeated factor $(x-r)^{2}$ gets $#frac{A}{x-r}+#frac{B}{(x-r)^{2}}$; an irreducible quadratic gets $#frac{Ax+B}{x^{2}+bx+c}$. Find constants fast by plugging in the roots (cover-up method), or by matching coefficients. Then integrate: linear pieces → $ln|·|$, repeated pieces → negative powers, quadratic pieces → $ln$ plus $arctan$.",
+  analogy: "A rational function is a smoothie; partial fractions un-blends it back into whole fruits. You can't integrate 'mixed berry,' but you can integrate a strawberry ($ln$) and a blueberry ($arctan$) one at a time.",
+  kf: ["#frac{1}{(x-a)(x-b)}=#frac{1}{a-b}#left(#frac{1}{x-a}-#frac{1}{x-b})", "repeated: #frac{A}{x-r}+#frac{B}{(x-r)^{2}}"] },
+
+{ id: "c2-strategy", sec: "calc2", topic: "tech", title: "Choosing a technique (the decision tree)",
+  brief: "Ask in order: basic form? → u-sub? → parts (product of unlike types)? → trig powers? → radical of a quadratic (trig sub)? → rational (partial fractions)?",
+  deep: "The exam skill isn't doing each technique — it's picking the right one in 15 seconds. Run the checklist: (1) Is it in the table, maybe after algebra? (2) Is some factor the derivative of another part? → u-sub. (3) Product of different function types ($x$'s with $e^{x}$, or a lone $ln$/$arctan$)? → parts. (4) Powers of trig functions? → trig integral strategies. (5) $#sqrt{quadratic}$ or powers of $a^{2}±x^{2}$? → complete the square, trig sub. (6) Polynomial over polynomial? → divide if improper, then partial fractions. When stuck: simplify algebraically, split the fraction, or multiply by a clever form of 1.",
+  analogy: "It's triage, not treatment: a good ER doctor doesn't run every test on every patient. The integrand's 'symptoms' — a product, a radical, a rational shape — tell you which room to wheel it into before you touch a pencil.",
+  kf: ["Order: table → u-sub → parts → trig powers → trig sub → partial fractions"] },
+
+{ id: "c2-numint", sec: "calc2", topic: "tech", title: "Numerical integration", fig: "figTrap",
+  brief: "When no antiderivative exists, approximate: Midpoint and Trapezoid rules use straight pieces; Simpson's rule fits parabolas (needs even $n$).",
+  deep: "With $Δx=#frac{b-a}{n}$: Trapezoid averages the left and right sums, $T_{n}=#frac{Δx}{2}[f(x_{0})+2f(x_{1})+⋯+2f(x_{n-1})+f(x_{n})]$; Simpson's weights points $1,4,2,4,…,2,4,1$ and multiplies by $#frac{Δx}{3}$. Accuracy scales differently: halving $Δx$ cuts Trapezoid/Midpoint error by ~4× but Simpson's by ~16×. Direction of error is readable from concavity: on concave-up stretches, trapezoids overshoot and midpoints undershoot. This is how engineers integrate sensor data — and how you handle $#int e^{-x^{2}}dx$ on a test.",
+  analogy: "Measuring a curvy lakeshore: Trapezoid lays straight planks between posts — gaps at every bend. Simpson's uses bendable boards that bow to match the shore, so the same number of posts hugs the curve far better.",
+  kf: ["T_{n}=#frac{Δx}{2}[f_{0}+2f_{1}+⋯+2f_{n-1}+f_{n}]", "S_{n}=#frac{Δx}{3}[f_{0}+4f_{1}+2f_{2}+⋯+4f_{n-1}+f_{n}]"] },
+
+{ id: "c2-improper", sec: "calc2", topic: "tech", title: "Improper integrals",
+  brief: "Infinite limits or an infinite integrand: replace the bad endpoint with a variable, integrate, then take the limit. The p-test settles most cases.",
+  deep: "Type 1: $#int_{1}^{∞}#frac{dx}{x^{2}}=#lim_{t→∞}#left(1-#frac{1}{t})=1$ — an infinitely long region with finite area. Type 2 hides in plain sight: $#int_{0}^{1}#frac{dx}{#sqrt{x}}$ blows up at 0, so limit from the inside. Memorize the p-test: $#int_{1}^{∞}#frac{dx}{x^{p}}$ converges iff $p>1$; near zero, $#int_{0}^{1}#frac{dx}{x^{p}}$ converges iff $p<1$. The boundary case $p=1$ (the $ln$ case) diverges both ways. This chapter is the dress rehearsal for series convergence — same ideas, discrete costumes.",
+  analogy: "An infinitely long trumpet can hold a finite amount of paint if it narrows fast enough — that's convergence. The p-test asks: does the tail shrink faster than the region stretches? (Gabriel's horn, $p=2$, even has finite volume but infinite surface area.)",
+  kf: ["#int_{1}^{∞}#frac{dx}{x^{p}} converges ⟺ p>1", "#int_{0}^{1}#frac{dx}{x^{p}} converges ⟺ p<1"] }
+);
+
+/* ================= CALC II — Applications ================= */
+CONCEPTS.push(
+{ id: "c2-area", sec: "calc2", topic: "apps", title: "Area between curves", fig: "figArea",
+  brief: "$A=#int_{a}^{b}(top-bottom)\,dx$ — find intersections first; if curves swap, split the integral. Sideways regions use $(right-left)\,dy$.",
+  deep: "The setup ritual: sketch, find intersection points (set the functions equal), decide which curve is on top in each stretch, integrate the gap. If the region is easier to describe horizontally — functions of $y$, or a region bounded left-and-right — integrate with respect to $y$ instead; choosing the better variable often turns two integrals into one. The integrand $top-bottom$ is just the height of a thin vertical slice; the integral sums the slices.",
+  analogy: "You're fencing the land between two winding rivers: at each footstep the strip of land is as wide as the gap between rivers right there. Total acreage = walk the stretch, summing gap × step. If the rivers cross, the 'top' river changes — new deed, new integral.",
+  kf: ["A=#int_{a}^{b}[f(x)-g(x)]\,dx", "A=#int_{c}^{d}[x_{R}(y)-x_{L}(y)]\,dy"] },
+
+{ id: "c2-disks", sec: "calc2", topic: "apps", title: "Volumes: disks & washers",
+  brief: "Rotate a region and slice perpendicular to the axis: solid slices are disks $V=π#int R^{2}$, slices with holes are washers $V=π#int (R^{2}-r^{2})$.",
+  deep: "Each slice is a coin: area $πR^{2}$, thickness $dx$ (or $dy$ — thickness always runs along the rotation axis for this method). $R$ is the distance from the axis to the far curve; $r$ to the near curve. Rotating about a shifted line like $y=2$? Radii become $|2-f(x)|$-style distances — always write radius as (axis value − curve value) and check the sign with a sketch. Classic error: $R^{2}-r^{2}≠(R-r)^{2}$. Square each radius separately.",
+  analogy: "A vase on a pottery wheel is a stack of coins of varying size; a vase with a hollow core is a stack of washers — bagel slices. Volume is just counting the metal in every washer: outer coin minus punched-out hole, one slice at a time.",
+  kf: ["V=π#int_{a}^{b}[R(x)^{2}-r(x)^{2}]\,dx"] },
+
+{ id: "c2-shells", sec: "calc2", topic: "apps", title: "Volumes: cylindrical shells",
+  brief: "Slice parallel to the axis instead: each strip sweeps a thin tube, $V=2π#int (radius)(height)\,dx$.",
+  deep: "A strip at position $x$, height $f(x)$, revolved about the $y$-axis, sweeps a shell of circumference $2πx$, height $f(x)$, thickness $dx$ — unroll it into a flat rectangle and its volume is $2πx·f(x)\,dx$. Reach for shells when slicing perpendicular would force you to invert the function or split the region — commonly: region under $y=f(x)$ spun about the $y$-axis. About a shifted axis $x=c$, the radius becomes $|x-c|$. Rule of thumb: disks/washers slice ⊥ to the axis, shells slice ∥ to it; pick whichever keeps your functions un-inverted.",
+  analogy: "Shells are tree rings: the trunk's volume is the sum of thin cylindrical rings, each ring's wood ≈ circumference × height × thickness. Or: roll up a poster — the rolled tube contains exactly the poster's flat area times its thickness.",
+  kf: ["V=2π#int_{a}^{b}(radius)(height)\,dx", "about y-axis: V=2π#int x·f(x)\,dx"] },
+
+{ id: "c2-arc", sec: "calc2", topic: "apps", title: "Arc length & surface area",
+  brief: "Length of a curve: $L=#int_{a}^{b}#sqrt{1+(f′(x))^{2}}\,dx$. Spin it and the surface is $S=2π#int (radius)·ds$.",
+  deep: "The formula is the Pythagorean theorem on an infinitesimal step: $ds=#sqrt{dx^{2}+dy^{2}}=#sqrt{1+(y′)^{2}}\,dx$. These integrands turn ugly fast — textbook problems are engineered so $1+(y′)^{2}$ becomes a perfect square (e.g. $y=#frac{2}{3}x^{3/2}$ gives $#sqrt{1+x}$). For surface area, multiply each arc piece by the circumference it sweeps: $2π·(radius)$, where radius is the distance from the curve to the axis. Expect exactly this pair on the applications exam.",
+  analogy: "Arc length is walking the trail, not the map distance: each stride's true length comes from both its east-west and uphill components — Pythagoras at every step. Surface area wraps each stride around the axis like stretching foil around a lampshade, ring by ring.",
+  kf: ["L=#int_{a}^{b}#sqrt{1+(y′)^{2}}\,dx", "S=2π#int_{a}^{b}y#sqrt{1+(y′)^{2}}\,dx (about x-axis)"] },
+
+{ id: "c2-work", sec: "calc2", topic: "apps", title: "Work & physical applications",
+  brief: "Work = force × distance — but when force varies, integrate: $W=#int F(x)\,dx$. Springs use Hooke's law $F=kx$; pumping problems slice the fluid.",
+  deep: "Springs: find $k$ from the given stretch, then $W=#int_{0}^{d}kx\,dx=#frac{1}{2}kd^{2}$. Pumping: each horizontal slab of fluid at depth $y$ has weight (density × g × volume of slab) and travels its own distance to the spout — $W=#int (weight of slice)(distance lifted)$. Lifting a rope/chain: the remaining length shrinks as you hoist, so force depends on position. The universal move: slice the object so each slice experiences a constant force and a single distance, then sum.",
+  analogy: "Hauling groceries up an apartment tower where you drop bags off at every floor: early steps carry heavy loads, later steps carry light ones. Total effort is the sum over floors of (weight still carried) × (one floor) — an integral of a shrinking force.",
+  kf: ["W=#int_{a}^{b}F(x)\,dx", "Hooke: F=kx,  W=#frac{1}{2}kd^{2}", "W_{pump}=#int ρg·A(y)·(lift)\,dy"] },
+
+{ id: "c2-avg", sec: "calc2", topic: "apps", title: "Average value of a function",
+  brief: "$f_{avg}=#frac{1}{b-a}#int_{a}^{b}f(x)\,dx$ — total accumulation divided by the width of the interval.",
+  deep: "It's the continuous version of averaging a list: sum (integral) over count (length). The Mean Value Theorem for integrals guarantees a continuous $f$ actually hits its average somewhere on $[a,b]$ — geometrically, there's a rectangle on base $[a,b]$ with height $f(c)$ holding exactly the curve's area. Engineers meet this as RMS voltage, average power, mean temperature — same integral, different costume.",
+  analogy: "Freeze a wavy ocean surface, then let it melt and settle in a tank: the final flat waterline is the average value. Same water (area), redistributed level.",
+  kf: ["f_{avg}=#frac{1}{b-a}#int_{a}^{b}f(x)\,dx"] }
+);
+
+/* ================= CALC II — Differential Equations ================= */
+CONCEPTS.push(
+{ id: "c2-sep", sec: "calc2", topic: "de", title: "Separable differential equations",
+  brief: "If $#frac{dy}{dx}=f(x)·g(y)$, herd all $y$'s left and $x$'s right, then integrate both sides. One $+C$ is enough.",
+  deep: "From $#frac{dy}{dx}=#frac{x}{y}$: write $y\,dy=x\,dx$, integrate to $#frac{y^{2}}{2}=#frac{x^{2}}{2}+C$, then solve for $y$ if asked. An initial condition like $y(0)=2$ pins down $C$ — plug in early, before algebra complicates things. Solutions can be implicit (left as an equation) when isolating $y$ is messy. Check whether the sign of the initial condition selects a branch (e.g. $y=+#sqrt{x^{2}+4}$, not ±).",
+  analogy: "Sorting laundry before washing: all the y-clothes in one machine, all the x-clothes in the other — you can't run the wash (integrate) until the variables are fully separated. The initial condition is the name tag telling you whose laundry it was.",
+  kf: ["#frac{dy}{dx}=f(x)g(y) ⟹ #int#frac{dy}{g(y)}=#int f(x)\,dx"] },
+
+{ id: "c2-growth", sec: "calc2", topic: "de", title: "Exponential growth, decay & cooling",
+  brief: "$#frac{dy}{dt}=ky$ has solution $y=y_{0}e^{kt}$: growth when $k>0$, decay when $k<0$. Newton's cooling replaces $y$ with the gap to ambient temperature.",
+  deep: "The model says the rate is proportional to the amount — more rabbits breed more rabbits. Half-life problems: after each half-life $T$, multiply by $#frac{1}{2}$, so $y=y_{0}(#frac{1}{2})^{t/T}$; equivalently $k=-#frac{ln 2}{T}$. Newton's law of cooling, $#frac{dT}{dt}=k(T-T_{env})$, is the same equation for the temperature difference: the gap to room temperature decays exponentially. These are the standard word problems — translate the sentence into $y′=ky$, then apply the formula.",
+  analogy: "Radioactive popcorn: every 5 minutes, half the remaining kernels pop, forever — the amount left halves on a fixed clock no matter how much you started with. Coffee cools the same way: the difference from room temperature is what halves.",
+  kf: ["y′=ky ⟹ y=y_{0}e^{kt}", "half-life: y=y_{0}(#frac{1}{2})^{t/T}", "T′=k(T-T_{env})"] }
+);
+/* ================= CALC II — Sequences & Series ================= */
+CONCEPTS.push(
+{ id: "c2-seq", sec: "calc2", topic: "series", title: "Sequences",
+  brief: "An ordered list $a_{n}$; it converges if $#lim_{n→∞}a_{n}$ exists. Treat $n$ like $x$ and use every limit tool you have (including L'Hôpital).",
+  deep: "Workhorse facts: $#frac{1}{n^{p}}→0$ for $p>0$; $r^{n}→0$ when $|r|<1$; $#frac{ln n}{n}→0$; $(1+#frac{a}{n})^{n}→e^{a}$; and factorials crush exponentials: $#frac{a^{n}}{n!}→0$. A sequence that is monotone (always increasing or always decreasing) and bounded must converge — it has nowhere else to go. Keep sequences and series separate in your head: a sequence is the list itself; a series is what you get by adding the list.",
+  analogy: "A frog hopping halfway to a wall each time: positions 1/2, 3/4, 7/8, … form a sequence. It never touches the wall, but the wall is unmistakably where it's headed — that's convergence.",
+  kf: ["#lim_{n→∞}r^{n}=0 (|r|<1)", "monotone + bounded ⟹ convergent"] },
+
+{ id: "c2-geo", sec: "calc2", topic: "series", title: "Series, partial sums & geometric series", fig: "figPartial",
+  brief: "A series converges if its partial sums $s_{n}$ approach a limit. Geometric: $#sum_{n=0}^{∞}ar^{n}=#frac{a}{1-r}$ when $|r|<1$.",
+  deep: "$#sum a_{n}$ means the limit of the running totals — nothing more. Geometric series are the ones you can actually sum: first term over one-minus-ratio. Watch the starting index: $#sum_{n=1}^{∞}ar^{n}=#frac{ar}{1-r}$ (first term is $ar$, not $a$). The other exactly-summable family is telescoping series, where partial fractions makes middle terms cancel and only the ends survive. Everything else in this unit only answers converge-or-not, never the exact sum — geometric and telescoping are special.",
+  analogy: "Drop a ball that rebounds to half its height: total distance is 1 + 1/2 + 1/4 + … The bounces never stop, yet the total is exactly 2 meters. Adding forever can still mean a finite total — if the terms shrink fast enough (geometrically).",
+  kf: ["#sum_{n=0}^{∞}ar^{n}=#frac{a}{1-r}  (|r|<1)", "s_{n}=a_{1}+⋯+a_{n}"] },
+
+{ id: "c2-div", sec: "calc2", topic: "series", title: "The Divergence Test (nth-term test)",
+  brief: "If $a_{n}$ does not approach 0, $#sum a_{n}$ diverges. If $a_{n}→0$, the test says nothing — it can never prove convergence.",
+  deep: "This is the free first check on every series problem: compute $#lim a_{n}$. Nonzero (or nonexistent) → done, diverges. Zero → move on to a real test. The one-way nature is the exam trap: the harmonic series $#sum#frac{1}{n}$ has terms going to 0 and still diverges. Saying 'terms → 0, therefore converges' is the single most-penalized sentence in this unit.",
+  analogy: "To build a tower of finite height from infinitely many bricks, the bricks must shrink toward zero — that's necessary. But it's not sufficient: bricks of height 1/n shrink, yet their tower (harmonic series) grows past every ceiling.",
+  kf: ["#lim a_{n}≠0 ⟹ #sum a_{n} diverges", "#lim a_{n}=0 ⟹ inconclusive"] },
+
+{ id: "c2-int", sec: "calc2", topic: "series", title: "Integral Test & p-series",
+  brief: "For positive, decreasing $a_{n}=f(n)$: the series and $#int_{1}^{∞}f(x)dx$ share the same fate. Hence p-series: $#sum#frac{1}{n^{p}}$ converges iff $p>1$.",
+  deep: "A series is a staircase; the integral is the smooth ramp beside it — each bounds the other, so they converge or diverge together. The p-series verdicts you'll quote weekly: $#sum#frac{1}{n^{2}}$ converges ($p=2$), $#sum#frac{1}{n}$ diverges ($p=1$, harmonic), $#sum#frac{1}{#sqrt{n}}$ diverges ($p=#frac{1}{2}$). The harmonic series diverges with breathtaking slowness — about 31 terms to pass 4, and $10^{43}$ terms to pass 100 — which is why intuition fails and the test exists.",
+  analogy: "The staircase and the wheelchair ramp climb the same hill: if the ramp rises forever (integral diverges), so do the stairs beside it. p is the steepness of descent of the steps — p = 1 is the exact tipping point between a finite hill and an endless one.",
+  kf: ["#sum#frac{1}{n^{p}} converges ⟺ p>1"] },
+
+{ id: "c2-cmp", sec: "calc2", topic: "series", title: "Comparison & Limit Comparison Tests",
+  brief: "Race your series against a known one (p-series or geometric). Direct: smaller than convergent ⟹ converges. Limit version: same growth class ⟹ same fate.",
+  deep: "Direct comparison needs the inequality to point the useful way — bigger than divergent or smaller than convergent. When the inequality is annoying (a $+1$ or $-3$ in the wrong place), use Limit Comparison: pick $b_{n}$ = the dominant terms only (e.g. for $#frac{n+2}{n^{3}+n}$ take $b_{n}=#frac{1}{n^{2}}$), compute $#lim#frac{a_{n}}{b_{n}}$; a finite positive limit means both series behave identically. Ninety percent of the art is choosing $b_{n}$: keep only the fastest-growing piece of top and bottom.",
+  analogy: "You don't need a stopwatch to know a jogger who never falls behind a marathon finisher will finish. Limit comparison is subtler: two runners whose pace ratio settles near 1 either both finish or both collapse — they're in the same class.",
+  kf: ["0≤a_{n}≤b_{n}, #sum b_{n} conv ⟹ #sum a_{n} conv", "#lim#frac{a_{n}}{b_{n}}=c∈(0,∞) ⟹ same behavior"] },
+
+{ id: "c2-alt", sec: "calc2", topic: "series", title: "Alternating Series Test & error bound",
+  brief: "Signs alternate, terms shrink to 0 ⟹ converges. Bonus: stopping after $n$ terms, the error is at most the first skipped term $a_{n+1}$.",
+  deep: "The partial sums leapfrog the limit — overshoot, undershoot, each swing tighter — so they're squeezed onto a single value. That geometry gives the error bound for free: $|s-s_{n}|≤a_{n+1}$, the exam's favorite question ('how many terms for error < 0.001?'). The alternating harmonic series $#sum#frac{(-1)^{n+1}}{n}$ converges (to $ln 2$) even though the plain harmonic diverges — the cancellations save it.",
+  analogy: "A pendulum released near a wall: each swing crosses the resting point and comes back shorter. Wherever it finally settles, you already know your uncertainty after any swing — no worse than the length of the next swing.",
+  kf: ["|s-s_{n}|≤a_{n+1}", "conditions: a_{n+1}≤a_{n}, #lim a_{n}=0"] },
+
+{ id: "c2-ratio", sec: "calc2", topic: "series", title: "Ratio & Root Tests",
+  brief: "Compute $L=#lim|#frac{a_{n+1}}{a_{n}}|$ (or $#lim#sqrt[n]{|a_{n}|}$): $L<1$ converges absolutely, $L>1$ diverges, $L=1$ tells you nothing.",
+  deep: "The ratio test asks: in the long run, what factor multiplies each term to get the next? Under 1 and the tail behaves like a convergent geometric series. It devours factorials and exponentials — $#sum#frac{n!}{10^{n}}$ gives $L=#lim#frac{n+1}{10}=∞$, diverges — and it is the standard tool for radius of convergence. But every p-series gives $L=1$: never bring the ratio test to a polynomial fight; that's comparison-test territory. Root test is the same verdict for things shaped like $(⋯)^{n}$.",
+  analogy: "Compound interest in reverse: if your balance shrinks 10% each step (ratio 0.9), the total of all payments is finite. If each payment matches the last (ratio 1), the test shrugs — steady payments might still be shrinking checks (1/n²) or endless rent (1/n).",
+  kf: ["L=#lim#left|#frac{a_{n+1}}{a_{n}}#right|: L<1 abs conv, L>1 div, L=1 inconclusive"] },
+
+{ id: "c2-abs", sec: "calc2", topic: "series", title: "Absolute vs. conditional convergence",
+  brief: "If $#sum|a_{n}|$ converges, the series converges absolutely (the strong kind). Converging only thanks to sign cancellations is conditional.",
+  deep: "Absolute convergence implies convergence, so testing $#sum|a_{n}|$ first can finish the problem in one move. The three verdicts to classify: absolutely convergent ($#sum#frac{(-1)^{n}}{n^{2}}$), conditionally convergent ($#sum#frac{(-1)^{n+1}}{n}$ — converges, but absolute values give the harmonic series), divergent. Deep-cut fact: a conditionally convergent series can be rearranged to sum to any number you like (Riemann's rearrangement theorem) — its convergence is a fragile truce, not a solid fact.",
+  analogy: "Absolute convergence is a budget that balances even if every transaction were a cost. Conditional convergence balances only because credits and debits happen to interleave — reorder the ledger and the 'total' changes. Trustworthy totals are the absolute kind.",
+  kf: ["#sum|a_{n}| conv ⟹ #sum a_{n} conv"] },
+
+{ id: "c2-stratseries", sec: "calc2", topic: "series", title: "Choosing a series test",
+  brief: "Divergence test first, always. Then match the shape: geometric → sum it; powers of n → p-series/comparison; factorials or $c^{n}$ → ratio; $(-1)^{n}$ → alternating.",
+  deep: "The decision tree: (1) $#lim a_{n}≠0$? Done — diverges. (2) Geometric or telescoping? Sum it exactly. (3) Rational-ish in $n$ (powers only)? Limit comparison with the dominant p-series. (4) Contains $n!$ or $c^{n}$? Ratio test. (5) Whole thing raised to the $n$th power? Root test. (6) Alternating signs? Check the AST conditions; then classify absolute vs. conditional by testing $#sum|a_{n}|$. (7) Positive, decreasing, integrable shape (like $#frac{1}{n ln n}$)? Integral test. Use the wizard below to drill this reflex.",
+  analogy: "It's a field guide, not a formula: identify the species by its plumage — factorial feathers mean ratio test, polynomial plumage means comparison, alternating stripes mean AST. Misidentifying the bird wastes ten exam minutes; the guide takes ten seconds.",
+  kf: ["1. Divergence test → 2. known shape? → 3. ratio for n!, c^{n} → 4. comparison for powers → 5. AST for signs"] }
+);
+
+/* ================= CALC II — Power & Taylor Series ================= */
+CONCEPTS.push(
+{ id: "c2-power", sec: "calc2", topic: "power", title: "Power series & interval of convergence",
+  brief: "$#sum c_{n}(x-a)^{n}$ is a polynomial with infinitely many terms, valid on an interval centered at $a$. Ratio test gives the radius $R$; endpoints get checked by hand.",
+  deep: "Procedure: apply the ratio test with the $x$ in place, set $L<1$, and solve for $|x-a|<R$. The two endpoints $x=a±R$ make $L=1$, so the ratio test is silent there — plug each endpoint in and run an ordinary series test on the resulting numerical series. Every flavor happens: $[-1,5)$, $(-1,5]$, open, closed. Special cases: $R=∞$ (converges everywhere, like $e^{x}$'s series) and $R=0$ (only at the center).",
+  analogy: "A power series is a wifi router installed at $x=a$: full signal within radius $R$, dead beyond it. At exactly the edge of range the connection is flaky — sometimes it works, sometimes not — so you must test each edge room individually.",
+  kf: ["ratio test ⟹ |x-a|<R", "always test both endpoints separately"] },
+
+{ id: "c2-repr", sec: "calc2", topic: "power", title: "Building series from the geometric template",
+  brief: "$#frac{1}{1-x}=#sum_{n=0}^{∞}x^{n}$ ($|x|<1$) is a template: substitute, multiply, differentiate, or integrate it to manufacture new series.",
+  deep: "Swap $x→-x^{2}$ to get $#frac{1}{1+x^{2}}=#sum(-1)^{n}x^{2n}$; integrate term-by-term and that's $arctan x=#sum#frac{(-1)^{n}x^{2n+1}}{2n+1}$. Integrating $#frac{1}{1-x}$ gives $-ln(1-x)$'s series. Differentiation and integration keep the radius $R$ (endpoints can change). This is how you get series for functions without computing a single derivative from scratch — the intended shortcut on exams.",
+  analogy: "The geometric series is the master LEGO kit: every other series in the chapter is built from it by swapping bricks (substitution), duplicating (multiplying by x), or reshaping (calculus, brick by brick). Nobody molds new plastic when the kit is on the desk.",
+  kf: ["#frac{1}{1-x}=#sum_{n=0}^{∞}x^{n} (|x|<1)", "differentiate/integrate term-by-term, same R"] },
+
+{ id: "c2-taylor", sec: "calc2", topic: "power", title: "Taylor & Maclaurin series", fig: "figTaylor",
+  brief: "$f(x)=#sum#frac{f^{(n)}(a)}{n!}(x-a)^{n}$ clones a function from its derivatives at one point. Maclaurin = centered at $a=0$. Memorize the Big Five.",
+  deep: "The coefficient recipe: $c_{n}=#frac{f^{(n)}(a)}{n!}$ — match every derivative at the center and the polynomial becomes the function nearby. The Big Five to know cold: $e^{x}=#sum#frac{x^{n}}{n!}$; $sin x=x-#frac{x^{3}}{3!}+#frac{x^{5}}{5!}-⋯$; $cos x=1-#frac{x^{2}}{2!}+#frac{x^{4}}{4!}-⋯$; $#frac{1}{1-x}=#sum x^{n}$; $ln(1+x)=x-#frac{x^{2}}{2}+#frac{x^{3}}{3}-⋯$. First three converge for all $x$; last two on $|x|<1$-ish. Sin/cos use odd/even powers respectively with factorial denominators — parity matches the function.",
+  analogy: "A Taylor series is cloning a function from a single cell: the derivatives at one point are its DNA. Each added term is another brushstroke of an impressionist painting — near the center a few strokes fool the eye; far away you need many more strokes for the likeness to hold.",
+  kf: ["f(x)=#sum_{n=0}^{∞}#frac{f^{(n)}(a)}{n!}(x-a)^{n}", "e^{x}=#sum#frac{x^{n}}{n!}", "sin x=#sum#frac{(-1)^{n}x^{2n+1}}{(2n+1)!}"] },
+
+{ id: "c2-tapp", sec: "calc2", topic: "power", title: "Using Taylor series (approximation & error)",
+  brief: "Series turn impossible tasks into arithmetic: approximate values, integrate $e^{-x^{2}}$, and crack limits. Error: alternating bound or Taylor's remainder.",
+  deep: "To integrate $#int_{0}^{1}e^{-x^{2}}dx$, substitute into $e^{x}$'s series and integrate the polynomial term-by-term — this is a guaranteed exam problem. Limits like $#lim_{x→0}#frac{sin x-x}{x^{3}}$ fall instantly: expand, cancel, read off $-#frac{1}{6}$. For accuracy questions: if the series alternates, error ≤ first omitted term; otherwise Lagrange's bound $|R_{n}|≤#frac{M|x-a|^{n+1}}{(n+1)!}$ with $M$ bounding the next derivative. The factorial denominator is why a handful of terms delivers engineering-grade precision.",
+  analogy: "Your calculator is running Taylor series under the hood — sin of anything is a short polynomial plus a guarantee about the leftovers. The remainder bound is the warranty card: it never tells you the exact defect, only the worst it could possibly be.",
+  kf: ["alternating: |error|≤ first omitted term", "|R_{n}(x)|≤#frac{M|x-a|^{n+1}}{(n+1)!}"] }
+);
+
+/* ================= CALC II — Parametric & Polar ================= */
+CONCEPTS.push(
+{ id: "c2-param", sec: "calc2", topic: "parpol", title: "Parametric curves & slopes",
+  brief: "A curve as a flight log: $x=x(t)$, $y=y(t)$. Slope comes from the chain rule: $#frac{dy}{dx}=#frac{dy/dt}{dx/dt}$.",
+  deep: "Parametric form describes motion, not just shape — the same circle traced clockwise or at double speed is a different parametrization. Eliminate $t$ (solve one equation for $t$, substitute) to identify the shape. Tangents: horizontal where $#frac{dy}{dt}=0$ (and $#frac{dx}{dt}≠0$), vertical where $#frac{dx}{dt}=0$. Second derivative has a twist: $#frac{d^{2}y}{dx^{2}}=#frac{d}{dt}#left(#frac{dy}{dx})÷#frac{dx}{dt}$ — differentiate the slope with respect to $t$, then divide by $#frac{dx}{dt}$ again.",
+  analogy: "A drone's GPS log: two columns (east-west, north-south) against time. The flight path on the map is the curve; slope at an instant is vertical speed over horizontal speed — how steeply it's climbing per meter of ground covered.",
+  kf: ["#frac{dy}{dx}=#frac{dy/dt}{dx/dt}", "#frac{d^{2}y}{dx^{2}}=#frac{(dy/dx)′_{t}}{dx/dt}"] },
+
+{ id: "c2-parlen", sec: "calc2", topic: "parpol", title: "Parametric arc length & speed",
+  brief: "Distance traveled: $L=#int_{α}^{β}#sqrt{(#frac{dx}{dt})^{2}+(#frac{dy}{dt})^{2}}\,dt$ — the integral of speed.",
+  deep: "The integrand $#sqrt{(x′)^{2}+(y′)^{2}}$ is literally the speed of the moving point, so arc length = ∫ speed dt = odometer reading. Careful distinction: this measures distance traveled — if the parametrization retraces part of the curve, you'll count it twice; restrict the $t$-interval to one pass when asked for the curve's length. Surfaces of revolution work the same as before: $S=2π#int y\,ds$ with the parametric $ds$.",
+  analogy: "The odometer vs. the map: your car's odometer integrates your speed moment by moment. Drive a scenic loop twice and the odometer honestly reports both laps — arc length is the odometer's truth, not the map's.",
+  kf: ["L=#int_{α}^{β}#sqrt{x′(t)^{2}+y′(t)^{2}}\,dt"] },
+
+{ id: "c2-polar", sec: "calc2", topic: "parpol", title: "Polar coordinates & classic curves", fig: "figPolar",
+  brief: "Locate points by (distance $r$, heading $θ$): $x=r cos θ$, $y=r sin θ$, $r^{2}=x^{2}+y^{2}$. Know circles, cardioids, and roses on sight.",
+  deep: "Conversions are mechanical; fluency is recognizing curves: $r=a$ (circle), $r=2a cos θ$ (circle through the origin, center on the x-axis), $r=a±a cos θ$ (cardioid — the heart), $r=a cos(kθ)$ (rose: $k$ petals if $k$ odd, $2k$ if even). Multiply $r=2cos θ$ by $r$ to convert: $r^{2}=2r cos θ$ → $x^{2}+y^{2}=2x$ — complete the square to see the circle. Negative $r$ means 'walk backwards': the point plots in the opposite direction, which is how petals overlap.",
+  analogy: "A radar screen: every blip is 'this far out, at this bearing.' Some shapes are clumsy in street-grid coordinates but natural on radar — a rose is a nightmare in x and y, but on the radar dial it's just a rhythmically pulsing range.",
+  kf: ["x=r cos θ,  y=r sin θ", "r^{2}=x^{2}+y^{2}", "rose r=a cos(kθ): k petals (k odd), 2k (k even)"] },
+
+{ id: "c2-polarea", sec: "calc2", topic: "parpol", title: "Area & tangents in polar",
+  brief: "Sweep out area with pizza slices: $A=#frac{1}{2}#int_{α}^{β}r^{2}\,dθ$. Petal problems hinge on finding where $r=0$.",
+  deep: "Each sliver of angle $dθ$ is approximately a circular sector of area $#frac{1}{2}r^{2}dθ$ — sum them. The craft is the limits: one rose petal of $r=cos(2θ)$ runs between consecutive zeros of $r$ ($θ=-#frac{π}{4}$ to $#frac{π}{4}$); by symmetry, integrate half and double if it's cleaner. Area between two polar curves: $#frac{1}{2}#int(r_{outer}^{2}-r_{inner}^{2})dθ$ — find intersections by setting the $r$'s equal (and check the origin separately; curves can pass through it at different $θ$'s). Expect a power-reduction identity inside every one of these integrals.",
+  analogy: "A windshield wiper sweeping across glass: in each tick of angle it wipes a thin pizza slice whose size depends on the blade's current length r. Total cleaned glass = sum of slices — and petals are just sweeps that start and end with the blade fully retracted (r = 0).",
+  kf: ["A=#frac{1}{2}#int_{α}^{β}r^{2}\,dθ", "between curves: #frac{1}{2}#int(r_{out}^{2}-r_{in}^{2})\,dθ"] }
+);
+/* ============ Practice problems ============
+   kind: "num" (numeric value), "expr" (symbolic, checked by sampling + variants),
+         "word" (converges/diverges style), "exact" (string form like intervals).
+   ans[] entries are pre-normalized (lowercase, no spaces/asterisks). ans[0] is the
+   reference for equivalence sampling. disp is the pretty rendered answer. */
+
+const PROBLEMS = [
+
+/* ---- Prereqs ---- */
+{ id:"p1", sec:"prereq", diff:1, q:"Simplify completely: $#frac{x^{3}·x^{5}}{x^{2}}$",
+  kind:"expr", vars:["x"], dom:[1.2,2.6], ans:["x^6"], disp:"x^{6}",
+  hint:"Multiplying powers adds exponents; dividing subtracts.",
+  sol:["Add the exponents in the numerator: $x^{3}·x^{5}=x^{8}$.","Subtract the denominator's exponent: $#frac{x^{8}}{x^{2}}=x^{8-2}=x^{6}$."] },
+
+{ id:"p2", sec:"prereq", diff:2, q:"Complete the square: write $x^{2}+6x+13$ in the form $(x+a)^{2}+k$",
+  kind:"expr", vars:["x"], dom:[-1.5,1.5], ans:["(x+3)^2+4","4+(x+3)^2"], disp:"(x+3)^{2}+4",
+  fmt:"Type it like (x+3)^2+4",
+  hint:"Take half of 6, square it, add and subtract it.",
+  sol:["Half of 6 is 3; $3^{2}=9$. Split the constant: $x^{2}+6x+9+4$.","Fold the perfect square: $(x+3)^{2}+4$."] },
+
+{ id:"p3", sec:"prereq", diff:1, q:"Solve for $x$: $ln(x)=2$",
+  kind:"expr", vars:[], ans:["e^2"], disp:"x=e^{2}", value:7.389056,
+  hint:"Exponentiate both sides — e undoes ln.",
+  sol:["Apply $e^{(·)}$ to both sides: $e^{ln x}=e^{2}$.","So $x=e^{2}≈7.39$."] },
+
+{ id:"p4", sec:"prereq", diff:1, q:"Solve for $x$: $2^{x}=32$",
+  kind:"num", value:5, ans:["5"], disp:"x=5",
+  hint:"Write 32 as a power of 2.",
+  sol:["$32=2^{5}$, so $2^{x}=2^{5}$.","Equal bases force equal exponents: $x=5$."] },
+
+{ id:"p5", sec:"prereq", diff:3, q:"Divide and rewrite: $#frac{x^{2}+3x+5}{x+1}$ (quotient plus remainder fraction)",
+  kind:"expr", vars:["x"], dom:[0.5,2.5], ans:["x+2+3/(x+1)","(3/(x+1))+x+2"], disp:"x+2+#frac{3}{x+1}",
+  fmt:"Type it like x+2+3/(x+1)",
+  hint:"Polynomial long division: how many times does x+1 go into x²+3x?",
+  sol:["$x+1$ into $x^{2}+3x$: quotient starts with $x$; $x(x+1)=x^{2}+x$, leaving $2x+5$.","$x+1$ into $2x+5$: next term 2; $2(x+1)=2x+2$, leaving remainder 3.","Result: $x+2+#frac{3}{x+1}$. (This is the setup step for integrating improper rational functions.)"] },
+
+{ id:"p6", sec:"prereq", diff:1, q:"If $f(x)=x^{2}$ and $g(x)=x+3$, evaluate $f(g(2))$",
+  kind:"num", value:25, ans:["25"], disp:"25",
+  hint:"Work inside-out: g first, then f.",
+  sol:["Inside first: $g(2)=2+3=5$.","Then $f(5)=5^{2}=25$."] },
+
+/* ---- Trig ---- */
+{ id:"t1", sec:"trig", diff:1, q:"Evaluate: $sin#frac{π}{6}$",
+  kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
+  hint:"π/6 is 30°.",
+  sol:["$#frac{π}{6}=30°$, one of the special angles.","$sin 30°=#frac{1}{2}$."] },
+
+{ id:"t2", sec:"trig", diff:2, q:"Evaluate: $cos#frac{3π}{4}$",
+  kind:"num", value:-0.70710678, ans:["-sqrt(2)/2","-1/sqrt(2)","-(sqrt(2))/2"], disp:"-#frac{#sqrt{2}}{2}",
+  fmt:"Type it like -sqrt(2)/2 (or use the √ button)",
+  hint:"Reference angle π/4; which sign does cosine take in quadrant II?",
+  sol:["$#frac{3π}{4}$ sits in quadrant II, reference angle $#frac{π}{4}$.","Cosine is negative in QII: $cos#frac{3π}{4}=-#frac{#sqrt{2}}{2}$."] },
+
+{ id:"t3", sec:"trig", diff:2, q:"Simplify to a single squared trig function: $#frac{1-cos^{2}θ}{cos^{2}θ}$",
+  kind:"expr", vars:["theta"], dom:[0.4,1.1], ans:["tan(theta)^2","tan^2(theta)","(sin(theta)/cos(theta))^2","sin(theta)^2/cos(theta)^2"], disp:"tan^{2}θ",
+  fmt:"Use theta (or the θ button), e.g. tan(theta)^2",
+  hint:"The numerator is a Pythagorean identity in disguise.",
+  sol:["$1-cos^{2}θ=sin^{2}θ$.","$#frac{sin^{2}θ}{cos^{2}θ}=tan^{2}θ$."] },
+
+{ id:"t4", sec:"trig", diff:2, q:"Rewrite using power reduction: $sin^{2}x =$ ?",
+  kind:"expr", vars:["x"], dom:[0.3,1.4], ans:["(1-cos(2x))/2","1/2-cos(2x)/2","(1/2)(1-cos(2x))"], disp:"#frac{1-cos 2x}{2}",
+  fmt:"Type it like (1-cos(2x))/2",
+  hint:"Solve cos 2x = 1 − 2sin²x for sin²x.",
+  sol:["Start from $cos 2x=1-2sin^{2}x$.","Solve: $sin^{2}x=#frac{1-cos 2x}{2}$. This is the key move for integrating even trig powers."] },
+
+{ id:"t5", sec:"trig", diff:1, q:"Evaluate: $arctan(1)$",
+  kind:"num", value:0.78539816, ans:["pi/4"], disp:"#frac{π}{4}",
+  fmt:"Answer in radians, e.g. pi/4",
+  hint:"Which angle in (−π/2, π/2) has tangent 1?",
+  sol:["Need $tan θ=1$ with $θ∈(-#frac{π}{2},#frac{π}{2})$.","$tan#frac{π}{4}=1$, so $arctan(1)=#frac{π}{4}$."] },
+
+{ id:"t6", sec:"trig", diff:2, q:"Solve on $[0,2π)$: $2cos x-1=0$ (list all solutions)",
+  kind:"exact", ans:["pi/3,5pi/3","5pi/3,pi/3"], disp:"x=#frac{π}{3},  #frac{5π}{3}",
+  fmt:"Separate answers with a comma: pi/3, 5pi/3",
+  hint:"cos x = 1/2. Reference angle π/3 — cosine is positive in which quadrants?",
+  sol:["Isolate: $cos x=#frac{1}{2}$, reference angle $#frac{π}{3}$.","Cosine positive in QI and QIV: $x=#frac{π}{3}$ and $x=2π-#frac{π}{3}=#frac{5π}{3}$."] },
+
+{ id:"t7", sec:"trig", diff:1, q:"Given $sin θ=#frac{3}{5}$ with $θ$ in quadrant I, find $tan θ$",
+  kind:"num", value:0.75, ans:["3/4","0.75"], disp:"#frac{3}{4}",
+  hint:"Draw the 3-4-5 triangle.",
+  sol:["Opposite 3, hypotenuse 5 → adjacent $=#sqrt{25-9}=4$.","$tan θ=#frac{opp}{adj}=#frac{3}{4}$. (This triangle-reading skill is exactly how you exit a trig substitution.)"] },
+
+/* ---- Calc I ---- */
+{ id:"c1", sec:"calc1", diff:2, q:"Differentiate: $#frac{d}{dx}#left[x^{3}ln x#right]$",
+  kind:"expr", vars:["x"], dom:[1.2,2.8], ans:["3x^2ln(x)+x^2","x^2(3ln(x)+1)","x^2+3x^2ln(x)"], disp:"3x^{2}ln x+x^{2}",
+  fmt:"Type ln(x) for natural log",
+  hint:"Product rule: u′v + uv′.",
+  sol:["Product rule with $u=x^{3}$, $v=ln x$: $u′v+uv′=3x^{2}ln x+x^{3}·#frac{1}{x}$.","Simplify the second term: $3x^{2}ln x+x^{2}$."] },
+
+{ id:"c2", sec:"calc1", diff:1, q:"Differentiate: $#frac{d}{dx}sin(x^{2})$",
+  kind:"expr", vars:["x"], dom:[0.4,1.2], ans:["2xcos(x^2)","cos(x^2)2x"], disp:"2x cos(x^{2})",
+  hint:"Chain rule: outside′ at the inside, times inside′.",
+  sol:["Outside $sin(·)→cos(·)$ evaluated at $x^{2}$: $cos(x^{2})$.","Times inside′ $=2x$: answer $2x cos(x^{2})$."] },
+
+{ id:"c3", sec:"calc1", diff:2, q:"Evaluate: $#lim_{x→0}#frac{sin 3x}{x}$",
+  kind:"num", value:3, ans:["3"], disp:"3",
+  hint:"L'Hôpital (0/0), or the standard limit sin(u)/u → 1.",
+  sol:["Form is $#frac{0}{0}$ — L'Hôpital: $#frac{3cos 3x}{1}$.","At $x=0$: $3cos 0=3$."] },
+
+{ id:"c4", sec:"calc1", diff:1, q:"Evaluate: $#int_{0}^{2}3x^{2}\,dx$",
+  kind:"num", value:8, ans:["8"], disp:"8",
+  hint:"Antiderivative of 3x² is x³; use FTC.",
+  sol:["Antiderivative: $x^{3}$.","FTC: $2^{3}-0^{3}=8$."] },
+
+{ id:"c5", sec:"calc1", diff:2, q:"Integrate: $#int x cos(x^{2})\,dx$",
+  kind:"expr", vars:["x"], dom:[0.4,1.3], reqC:true, ans:["sin(x^2)/2","(1/2)sin(x^2)"], disp:"#frac{1}{2}sin(x^{2})+C",
+  fmt:"Include the constant: … + C",
+  hint:"u = x² — its derivative (up to a constant) is sitting right there.",
+  sol:["Let $u=x^{2}$, $du=2x\,dx$, so $x\,dx=#frac{1}{2}du$.","$#frac{1}{2}#int cos u\,du=#frac{1}{2}sin u+C$.","Back-substitute: $#frac{1}{2}sin(x^{2})+C$."] },
+
+{ id:"c6", sec:"calc1", diff:1, q:"Evaluate: $#lim_{x→∞}#frac{ln x}{x}$",
+  kind:"num", value:0, ans:["0"], disp:"0",
+  hint:"∞/∞ — L'Hôpital, or growth rates: ln loses to x.",
+  sol:["L'Hôpital on $#frac{∞}{∞}$: $#frac{1/x}{1}=#frac{1}{x}$.","$#frac{1}{x}→0$. Logs grow slower than any power — a fact the series unit reuses constantly."] },
+
+{ id:"c7", sec:"calc1", diff:1, q:"Differentiate: $#frac{d}{dx}arctan(x)$",
+  kind:"expr", vars:["x"], dom:[0.3,1.8], ans:["1/(1+x^2)","1/(x^2+1)"], disp:"#frac{1}{1+x^{2}}",
+  hint:"It's a table derivative — one of the big five inverse-function facts.",
+  sol:["$#frac{d}{dx}arctan x=#frac{1}{1+x^{2}}$ — memorize both directions; the reverse is the arctan integral pattern."] },
+
+{ id:"c8", sec:"calc1", diff:2, q:"Evaluate: $#int_{1}^{e}#frac{dx}{x}$",
+  kind:"num", value:1, ans:["1"], disp:"1",
+  hint:"The antiderivative of 1/x is ln|x|.",
+  sol:["$#int#frac{dx}{x}=ln|x|+C$.","$ln(e)-ln(1)=1-0=1$."] },
+
+/* ---- Calc II · Integration Techniques ---- */
+{ id:"i1", sec:"calc2", topic:"tech", diff:2, q:"Integrate by parts: $#int x e^{x}\,dx$",
+  kind:"expr", vars:["x"], dom:[0.2,1.4], reqC:true, ans:["xe^x-e^x","(x-1)e^x","e^x(x-1)"], disp:"xe^{x}-e^{x}+C",
+  fmt:"Include + C. Type e^x for the exponential.",
+  hint:"LIATE: the algebraic x is u; e^x dx is dv.",
+  sol:["$u=x ⟹ du=dx$;  $dv=e^{x}dx ⟹ v=e^{x}$.","$#int u\,dv=uv-#int v\,du=xe^{x}-#int e^{x}dx$.","$=xe^{x}-e^{x}+C$."] },
+
+{ id:"i2", sec:"calc2", topic:"tech", diff:2, q:"A classic: $#int ln x\,dx$",
+  kind:"expr", vars:["x"], dom:[1.3,2.9], reqC:true, ans:["xln(x)-x","x(ln(x)-1)"], disp:"x ln x-x+C",
+  fmt:"Include + C",
+  hint:"Parts with u = ln x and dv = dx.",
+  sol:["$u=ln x ⟹ du=#frac{dx}{x}$;  $dv=dx ⟹ v=x$.","$x ln x-#int x·#frac{dx}{x}=x ln x-#int dx$.","$=x ln x-x+C$."] },
+
+{ id:"i3", sec:"calc2", topic:"tech", diff:3, q:"Trig integral: $#int sin^{3}x\,dx$",
+  kind:"expr", vars:["x"], dom:[0.5,1.4], reqC:true, ans:["cos(x)^3/3-cos(x)","(1/3)cos(x)^3-cos(x)","-cos(x)+cos(x)^3/3"], disp:"#frac{cos^{3}x}{3}-cos x+C",
+  fmt:"Include + C. Powers like cos³x: type cos(x)^3",
+  hint:"Odd power: peel off one sin x, convert the rest via sin²x = 1 − cos²x, then u = cos x.",
+  sol:["$sin^{3}x=(1-cos^{2}x)sin x$.","Let $u=cos x$, $du=-sin x\,dx$: integral becomes $-#int(1-u^{2})du$.","$=-u+#frac{u^{3}}{3}+C=#frac{cos^{3}x}{3}-cos x+C$."] },
+
+{ id:"i4", sec:"calc2", topic:"tech", diff:2, q:"Even power: $#int sin^{2}x\,dx$",
+  kind:"expr", vars:["x"], dom:[0.4,1.3], reqC:true, ans:["x/2-sin(2x)/4","(x-sin(x)cos(x))/2","x/2-sin(x)cos(x)/2"], disp:"#frac{x}{2}-#frac{sin 2x}{4}+C",
+  fmt:"Include + C",
+  hint:"No factor to peel — power reduction: sin²x = (1 − cos 2x)/2.",
+  sol:["$#int#frac{1-cos 2x}{2}dx=#frac{1}{2}#int dx-#frac{1}{2}#int cos 2x\,dx$.","$=#frac{x}{2}-#frac{1}{2}·#frac{sin 2x}{2}+C=#frac{x}{2}-#frac{sin 2x}{4}+C$."] },
+
+{ id:"i5", sec:"calc2", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{#sqrt{9-x^{2}}}$",
+  kind:"expr", vars:["x"], dom:[0.3,2.2], reqC:true, ans:["arcsin(x/3)"], disp:"arcsin#frac{x}{3}+C",
+  fmt:"Include + C. Type arcsin(…) (button available)",
+  hint:"Pattern √(a² − x²) with a = 3 — the arcsin form (or run x = 3 sin θ).",
+  sol:["Recognize $#int#frac{dx}{#sqrt{a^{2}-x^{2}}}=arcsin#frac{x}{a}+C$ with $a=3$.","(Via trig sub: $x=3sin θ$ collapses the root to $3cos θ$ and the integral to $#int dθ=θ$.)","Answer: $arcsin#frac{x}{3}+C$."] },
+
+{ id:"i6", sec:"calc2", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{x^{2}+4}$",
+  kind:"expr", vars:["x"], dom:[0.3,2.4], reqC:true, ans:["arctan(x/2)/2","(1/2)arctan(x/2)"], disp:"#frac{1}{2}arctan#frac{x}{2}+C",
+  fmt:"Include + C",
+  hint:"a² + x² with a = 2 — the arctan pattern, and don't drop the 1/a out front.",
+  sol:["$#int#frac{dx}{a^{2}+x^{2}}=#frac{1}{a}arctan#frac{x}{a}+C$ with $a=2$.","Answer: $#frac{1}{2}arctan#frac{x}{2}+C$ — forgetting the leading $#frac{1}{2}$ is the classic point-loser."] },
+
+{ id:"i7", sec:"calc2", topic:"tech", diff:3, q:"Partial fractions: $#int#frac{x+4}{x^{2}+3x+2}\,dx$",
+  kind:"expr", vars:["x"], dom:[0.5,2.5], reqC:true, ans:["3ln(x+1)-2ln(x+2)","3ln|x+1|-2ln|x+2|"], disp:"3ln|x+1|-2ln|x+2|+C",
+  fmt:"Include + C. ln|x+1| can be typed ln(x+1)",
+  hint:"Factor the denominator to (x+1)(x+2); find A and B by plugging in x = −1 and x = −2.",
+  sol:["Factor: $x^{2}+3x+2=(x+1)(x+2)$; set $#frac{x+4}{(x+1)(x+2)}=#frac{A}{x+1}+#frac{B}{x+2}$.","Clear denominators: $x+4=A(x+2)+B(x+1)$. At $x=-1$: $3=A$. At $x=-2$: $2=-B$, so $B=-2$.","Integrate: $3ln|x+1|-2ln|x+2|+C$."] },
+
+{ id:"i8", sec:"calc2", topic:"tech", diff:2, q:"Trapezoid Rule with $n=2$: approximate $#int_{0}^{2}x^{2}\,dx$",
+  kind:"num", value:3, ans:["3"], disp:"3",
+  hint:"Δx = 1; weights are 1, 2, 1 times Δx/2.",
+  sol:["$Δx=1$; nodes $x=0,1,2$ with $f=0,1,4$.","$T_{2}=#frac{1}{2}[0+2(1)+4]=3$.","Exact value is $#frac{8}{3}≈2.67$ — trapezoids overshoot on this concave-up curve, as expected."] },
+
+{ id:"i9", sec:"calc2", topic:"tech", diff:2, q:"Improper (Type 1): $#int_{1}^{∞}#frac{dx}{x^{2}}$",
+  kind:"num", value:1, ans:["1"], disp:"1",
+  hint:"Replace ∞ with t, integrate, let t → ∞.",
+  sol:["$#lim_{t→∞}#int_{1}^{t}x^{-2}dx=#lim_{t→∞}#left[-#frac{1}{x}#right]_{1}^{t}$.","$=#lim_{t→∞}#left(1-#frac{1}{t})=1$. Infinite region, finite area — p = 2 > 1 converges."] },
+
+{ id:"i10", sec:"calc2", topic:"tech", diff:2, q:"Improper (Type 2): $#int_{0}^{1}#frac{dx}{#sqrt{x}}$",
+  kind:"num", value:2, ans:["2"], disp:"2",
+  hint:"The integrand blows up at 0 — limit from the right.",
+  sol:["$#lim_{t→0^{+}}#int_{t}^{1}x^{-1/2}dx=#lim_{t→0^{+}}[2#sqrt{x}]_{t}^{1}$.","$=2-0=2$. Converges since $p=#frac{1}{2}<1$ near zero."] },
+
+/* ---- Calc II · Applications ---- */
+{ id:"a1", sec:"calc2", topic:"apps", diff:2, q:"Area between $y=x$ and $y=x^{2}$ on $[0,1]$",
+  kind:"num", value:0.16666667, ans:["1/6"], disp:"#frac{1}{6}",
+  fmt:"Exact fractions like 1/6 are accepted",
+  hint:"Which curve is on top between 0 and 1? Integrate top minus bottom.",
+  sol:["On $(0,1)$, $x>x^{2}$, so $A=#int_{0}^{1}(x-x^{2})dx$.","$=#left[#frac{x^{2}}{2}-#frac{x^{3}}{3}#right]_{0}^{1}=#frac{1}{2}-#frac{1}{3}=#frac{1}{6}$."] },
+
+{ id:"a2", sec:"calc2", topic:"apps", diff:2, q:"Disks: rotate $y=#sqrt{x}$, $0≤x≤4$, about the x-axis. Volume?",
+  kind:"num", value:25.13274123, ans:["8pi"], disp:"8π",
+  fmt:"Answers with π: type 8pi",
+  hint:"V = π∫R² dx with R = √x.",
+  sol:["$V=π#int_{0}^{4}(#sqrt{x})^{2}dx=π#int_{0}^{4}x\,dx$.","$=π·#frac{16}{2}=8π$."] },
+
+{ id:"a3", sec:"calc2", topic:"apps", diff:3, q:"Washers: rotate the region between $y=x$ and $y=x^{2}$ about the x-axis. Volume?",
+  kind:"num", value:0.41887902, ans:["2pi/15","(2/15)pi"], disp:"#frac{2π}{15}",
+  fmt:"Type it like 2pi/15",
+  hint:"Outer radius x, inner radius x² — square them separately.",
+  sol:["$V=π#int_{0}^{1}#left[(x)^{2}-(x^{2})^{2}#right]dx=π#int_{0}^{1}(x^{2}-x^{4})dx$.","$=π#left(#frac{1}{3}-#frac{1}{5})=#frac{2π}{15}$.","Note $R^{2}-r^{2}$, not $(R-r)^{2}$ — the most common washer error."] },
+
+{ id:"a4", sec:"calc2", topic:"apps", diff:2, q:"Shells: rotate the region under $y=x^{2}$, $0≤x≤1$, about the y-axis. Volume?",
+  kind:"num", value:1.57079633, ans:["pi/2"], disp:"#frac{π}{2}",
+  fmt:"Type it like pi/2",
+  hint:"V = 2π∫ (radius)(height) dx = 2π∫ x·x² dx.",
+  sol:["Shell at position $x$: radius $x$, height $x^{2}$.","$V=2π#int_{0}^{1}x·x^{2}dx=2π·#frac{1}{4}=#frac{π}{2}$."] },
+
+{ id:"a5", sec:"calc2", topic:"apps", diff:2, q:"A spring with $k=200$ N/m is stretched from natural length by 0.5 m. Work done (in J)?",
+  kind:"num", value:25, ans:["25"], disp:"25 J",
+  hint:"W = ∫₀^d kx dx = ½kd².",
+  sol:["$W=#int_{0}^{0.5}200x\,dx=100x^{2}#Big|_{0}^{0.5}$.","$=100(0.25)=25$ J."] },
+
+{ id:"a6", sec:"calc2", topic:"apps", diff:2, q:"Average value of $sin x$ on $[0,π]$",
+  kind:"num", value:0.63661977, ans:["2/pi"], disp:"#frac{2}{π}",
+  fmt:"Type it like 2/pi",
+  hint:"f_avg = (1/(b−a))∫ f. The integral of sin over one hump is 2.",
+  sol:["$f_{avg}=#frac{1}{π}#int_{0}^{π}sin x\,dx$.","$#int_{0}^{π}sin x\,dx=[-cos x]_{0}^{π}=2$.","$f_{avg}=#frac{2}{π}≈0.64$."] },
+
+{ id:"a7", sec:"calc2", topic:"apps", diff:3, q:"Arc length of $y=#frac{2}{3}x^{3/2}$ from $x=0$ to $x=3$",
+  kind:"num", value:4.66666667, ans:["14/3"], disp:"#frac{14}{3}",
+  fmt:"Exact fraction preferred: 14/3",
+  hint:"y′ = x^(1/2), so 1 + (y′)² = 1 + x — a perfect setup.",
+  sol:["$y′=x^{1/2}$, so $L=#int_{0}^{3}#sqrt{1+x}\,dx$.","$=#left[#frac{2}{3}(1+x)^{3/2}#right]_{0}^{3}=#frac{2}{3}(8-1)=#frac{14}{3}$."] },
+
+/* ---- Calc II · Differential Equations ---- */
+{ id:"d1", sec:"calc2", topic:"de", diff:2, q:"Solve the IVP: $#frac{dy}{dx}=y$, with $y(0)=3$",
+  kind:"expr", vars:["x"], dom:[0.1,1.2], ans:["3e^x"], disp:"y=3e^{x}",
+  fmt:"Give y as a function of x, e.g. 3e^x (a leading “y=” is fine)",
+  hint:"y′ = ky with k = 1 → y = y₀e^x.",
+  sol:["Separate: $#frac{dy}{y}=dx$ → $ln|y|=x+C$ → $y=Ae^{x}$.","$y(0)=3$ forces $A=3$: $y=3e^{x}$."] },
+
+{ id:"d2", sec:"calc2", topic:"de", diff:3, q:"Solve the IVP: $#frac{dy}{dx}=#frac{x}{y}$, with $y(0)=2$",
+  kind:"expr", vars:["x"], dom:[0.2,1.6], ans:["sqrt(x^2+4)","(x^2+4)^(1/2)"], disp:"y=#sqrt{x^{2}+4}",
+  fmt:"Type it like sqrt(x^2+4)",
+  hint:"Separate to y dy = x dx, integrate, then use y(0)=2 to fix C and pick the branch.",
+  sol:["$y\,dy=x\,dx ⟹ #frac{y^{2}}{2}=#frac{x^{2}}{2}+C$.","At $(0,2)$: $2=C$, so $y^{2}=x^{2}+4$.","$y(0)=2>0$ selects the positive branch: $y=#sqrt{x^{2}+4}$."] },
+
+{ id:"d3", sec:"calc2", topic:"de", diff:1, q:"A sample has half-life 5 years. Starting at 80 g, how many grams remain after 15 years?",
+  kind:"num", value:10, ans:["10"], disp:"10 g",
+  hint:"15 years = 3 half-lives.",
+  sol:["Three half-lives: $80→40→20→10$.","Formula check: $80·(#frac{1}{2})^{15/5}=80·#frac{1}{8}=10$ g."] },
+
+/* ---- Calc II · Series ---- */
+{ id:"s1", sec:"calc2", topic:"series", diff:1, q:"Sum exactly: $#sum_{n=0}^{∞}#left(#frac{1}{2})^{n}$",
+  kind:"num", value:2, ans:["2"], disp:"2",
+  hint:"Geometric with a = 1, r = 1/2.",
+  sol:["Geometric, $|r|<1$: sum $=#frac{a}{1-r}=#frac{1}{1-1/2}$.","$=2$."] },
+
+{ id:"s2", sec:"calc2", topic:"series", diff:2, q:"Sum exactly: $#sum_{n=0}^{∞}5#left(#frac{1}{3})^{n}$",
+  kind:"num", value:7.5, ans:["15/2","7.5"], disp:"#frac{15}{2}",
+  hint:"a = 5, r = 1/3.",
+  sol:["$#frac{a}{1-r}=#frac{5}{1-1/3}=#frac{5}{2/3}$.","$=#frac{15}{2}$."] },
+
+{ id:"s3", sec:"calc2", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{n}{2n+1}$",
+  kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Divergence Test)",
+  fmt:"Type converges or diverges",
+  hint:"What do the terms approach?",
+  sol:["$#lim_{n→∞}#frac{n}{2n+1}=#frac{1}{2}≠0$.","Terms don't go to zero ⟹ diverges by the Divergence Test. Fastest possible finish."] },
+
+{ id:"s4", sec:"calc2", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{1}{n^{3/2}}$",
+  kind:"word", ans:["converges","convergent","c","conv"], disp:"Converges (p-series, p=3/2>1)",
+  fmt:"Type converges or diverges",
+  hint:"It's a p-series. What's p?",
+  sol:["p-series with $p=#frac{3}{2}>1$.","Converges. (Compare: $p=1$, the harmonic series, diverges.)"] },
+
+{ id:"s5", sec:"calc2", topic:"series", diff:2, q:"Classify $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n}$: absolutely convergent, conditionally convergent, or divergent?",
+  kind:"word", ans:["conditionally","conditional","conditionallyconvergent","conditionalconvergence"], disp:"Conditionally convergent",
+  fmt:"Type absolutely / conditionally / divergent",
+  hint:"AST passes — but what happens to Σ|aₙ|?",
+  sol:["Alternating, terms decrease to 0 ⟹ converges by AST (to $ln 2$, in fact).","Absolute values give $#sum#frac{1}{n}$ — the harmonic series — which diverges.","Convergent but not absolutely: conditionally convergent."] },
+
+{ id:"s6", sec:"calc2", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n!}{10^{n}}$ converge or diverge?",
+  kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (L=∞)",
+  fmt:"Type converges or diverges",
+  hint:"Compute a_{n+1}/a_n — the factorial ratio simplifies to n+1.",
+  sol:["$#frac{a_{n+1}}{a_{n}}=#frac{(n+1)!}{10^{n+1}}·#frac{10^{n}}{n!}=#frac{n+1}{10}→∞$.","$L>1$ ⟹ diverges. Factorials outgrow every exponential."] },
+
+{ id:"s7", sec:"calc2", topic:"series", diff:2, q:"Radius of convergence of $#sum_{n=0}^{∞}#frac{x^{n}}{n!}$",
+  kind:"word", ans:["infinity","infinite","inf","r=infinity","∞"], disp:"R=∞ (converges for all x)",
+  fmt:"Type infinity (or ∞)",
+  hint:"Ratio test: the x's survive but the factorial ratio goes to 0.",
+  sol:["$#left|#frac{a_{n+1}}{a_{n}}#right|=#frac{|x|}{n+1}→0<1$ for every $x$.","Converges everywhere: $R=∞$. (This is $e^{x}$'s series.)"] },
+
+{ id:"s8", sec:"calc2", topic:"series", diff:3, q:"Interval of convergence of $#sum_{n=1}^{∞}#frac{(x-2)^{n}}{n·3^{n}}$",
+  kind:"exact", ans:["[-1,5)"], disp:"[-1, 5)",
+  fmt:"Interval notation, e.g. [-1,5)",
+  hint:"Ratio test gives |x−2|<3. Then test x=−1 and x=5 by hand.",
+  sol:["Ratio test: $#frac{|x-2|}{3}<1 ⟹ |x-2|<3$, so $R=3$, center 2: candidates $(-1,5)$.","$x=5$: $#sum#frac{1}{n}$ — harmonic, diverges. Endpoint out.","$x=-1$: $#sum#frac{(-1)^{n}}{n}$ — alternating harmonic, converges. Endpoint in.","Interval: $[-1,5)$."] },
+
+{ id:"s9", sec:"calc2", topic:"series", diff:2, q:"Alternating error bound: for $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n^{2}}$, the error after summing 3 terms is at most…?",
+  kind:"num", value:0.0625, ans:["1/16","0.0625"], disp:"a_{4}=#frac{1}{16}",
+  hint:"Error ≤ first omitted term.",
+  sol:["First omitted term is $a_{4}=#frac{1}{4^{2}}$.","$|s-s_{3}|≤#frac{1}{16}=0.0625$."] },
+
+/* ---- Calc II · Power & Taylor ---- */
+{ id:"w1", sec:"calc2", topic:"power", diff:2, q:"First three nonzero terms of the Maclaurin series for $sin x$",
+  kind:"expr", vars:["x"], dom:[0.2,0.9], ans:["x-x^3/6+x^5/120","x-x^3/3!+x^5/5!","x-(1/6)x^3+(1/120)x^5"], disp:"x-#frac{x^{3}}{3!}+#frac{x^{5}}{5!}",
+  fmt:"Type it like x - x^3/6 + x^5/120 (factorials like 3! also work)",
+  hint:"Odd powers, alternating signs, factorial denominators.",
+  sol:["$sin x=#sum#frac{(-1)^{n}x^{2n+1}}{(2n+1)!}$.","First three terms: $x-#frac{x^{3}}{6}+#frac{x^{5}}{120}$."] },
+
+{ id:"w2", sec:"calc2", topic:"power", diff:2, q:"Using the geometric template, the Maclaurin series of $#frac{1}{1+x^{2}}$ has general term…? (give the first three terms)",
+  kind:"expr", vars:["x"], dom:[0.1,0.6], ans:["1-x^2+x^4","1-x^2+x^4-x^6"], disp:"1-x^{2}+x^{4}-⋯",
+  fmt:"First three terms: 1 - x^2 + x^4",
+  hint:"Substitute −x² for x in 1/(1−x) = 1 + x + x² + …",
+  sol:["Template: $#frac{1}{1-u}=1+u+u^{2}+⋯$ with $u=-x^{2}$.","$#frac{1}{1+x^{2}}=1-x^{2}+x^{4}-x^{6}+⋯$ — integrate term-by-term and you've built $arctan x$."] },
+
+{ id:"w3", sec:"calc2", topic:"power", diff:2, q:"Evaluate using series (or L'Hôpital twice): $#lim_{x→0}#frac{1-cos x}{x^{2}}$",
+  kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
+  hint:"cos x = 1 − x²/2 + x⁴/24 − … Subtract from 1 and divide.",
+  sol:["$1-cos x=#frac{x^{2}}{2}-#frac{x^{4}}{24}+⋯$","Divide by $x^{2}$: $#frac{1}{2}-#frac{x^{2}}{24}+⋯→#frac{1}{2}$."] },
+
+{ id:"w4", sec:"calc2", topic:"power", diff:3, q:"The coefficient of $x^{3}$ in the Maclaurin series of $e^{2x}$",
+  kind:"num", value:1.33333333, ans:["4/3","8/6"], disp:"#frac{2^{3}}{3!}=#frac{4}{3}",
+  fmt:"Exact fraction: 4/3",
+  hint:"e^u = Σ uⁿ/n! with u = 2x — what multiplies x³?",
+  sol:["$e^{2x}=#sum#frac{(2x)^{n}}{n!}$, so the $x^{3}$ term is $#frac{(2x)^{3}}{3!}=#frac{8x^{3}}{6}$.","Coefficient: $#frac{8}{6}=#frac{4}{3}$."] },
+
+/* ---- Calc II · Parametric & Polar ---- */
+{ id:"q1", sec:"calc2", topic:"parpol", diff:2, q:"For $x=t^{2}$, $y=t^{3}$: find $#frac{dy}{dx}$ at $t=2$",
+  kind:"num", value:3, ans:["3"], disp:"3",
+  hint:"dy/dx = (dy/dt)/(dx/dt).",
+  sol:["$#frac{dy}{dx}=#frac{3t^{2}}{2t}=#frac{3t}{2}$.","At $t=2$: $3$."] },
+
+{ id:"q2", sec:"calc2", topic:"parpol", diff:1, q:"Eliminate the parameter: $x=2t$, $y=4t^{2}$. Write $y$ in terms of $x$",
+  kind:"expr", vars:["x"], dom:[0.4,2.2], ans:["x^2","y=x^2"], disp:"y=x^{2}",
+  fmt:"A leading “y=” is optional",
+  hint:"Solve x = 2t for t and substitute.",
+  sol:["$t=#frac{x}{2}$.","$y=4·#frac{x^{2}}{4}=x^{2}$ — the path is a parabola."] },
+
+{ id:"q3", sec:"calc2", topic:"parpol", diff:1, q:"For $x=3t$, $y=4t$: the speed $#sqrt{(x′)^{2}+(y′)^{2}}$ is…?",
+  kind:"num", value:5, ans:["5"], disp:"5",
+  hint:"A 3-4-5 moment.",
+  sol:["$x′=3$, $y′=4$: speed $=#sqrt{9+16}=5$.","Arc length over $t∈[0,1]$ would be $#int_{0}^{1}5\,dt=5$ — distance = speed × time when speed is constant."] },
+
+{ id:"q4", sec:"calc2", topic:"parpol", diff:3, q:"Convert to Cartesian and identify: $r=2cos θ$ (give the equation)",
+  kind:"exact", ans:["(x-1)^2+y^2=1","x^2+y^2=2x","x^2-2x+y^2=0","y^2+(x-1)^2=1"], disp:"(x-1)^{2}+y^{2}=1 — a circle, center (1,0), radius 1",
+  fmt:"Type an equation, e.g. (x-1)^2+y^2=1 or x^2+y^2=2x",
+  hint:"Multiply both sides by r, then use r² = x² + y² and x = r cos θ.",
+  sol:["Multiply by $r$: $r^{2}=2r cos θ$.","Substitute: $x^{2}+y^{2}=2x$.","Complete the square: $(x-1)^{2}+y^{2}=1$ — circle through the origin, center $(1,0)$."] },
+
+{ id:"q5", sec:"calc2", topic:"parpol", diff:3, q:"Area of one petal of the rose $r=cos(2θ)$",
+  kind:"num", value:0.39269908, ans:["pi/8"], disp:"#frac{π}{8}",
+  fmt:"Type it like pi/8",
+  hint:"One petal runs between consecutive zeros: θ = −π/4 to π/4. Use ½∫r²dθ and power reduction.",
+  sol:["Petal limits where $r=0$: $2θ=±#frac{π}{2} ⟹ θ=±#frac{π}{4}$.","$A=#frac{1}{2}#int_{-π/4}^{π/4}cos^{2}(2θ)\,dθ=#int_{0}^{π/4}#frac{1+cos 4θ}{2}dθ$ (symmetry + power reduction).","$=#frac{1}{2}#left[θ+#frac{sin 4θ}{4}#right]_{0}^{π/4}=#frac{π}{8}$."] }
+];
+/* ============ Formula sheet ============ */
+const FORMULAS = [
+/* Trig identities */
+{ g:"Trig identities", n:"Pythagorean", t:"sin^{2}θ+cos^{2}θ=1" },
+{ g:"Trig identities", n:"Tangent / secant", t:"1+tan^{2}θ=sec^{2}θ", note:"Divide the Pythagorean identity by cos²θ." },
+{ g:"Trig identities", n:"Double angle (sin)", t:"sin 2x=2 sin x cos x" },
+{ g:"Trig identities", n:"Double angle (cos)", t:"cos 2x=cos^{2}x-sin^{2}x=2cos^{2}x-1=1-2sin^{2}x" },
+{ g:"Trig identities", n:"Power reduction", t:"sin^{2}x=#frac{1-cos 2x}{2},   cos^{2}x=#frac{1+cos 2x}{2}", note:"Mandatory for even trig powers and polar areas." },
+{ g:"Trig identities", n:"Product to sum", t:"sin A cos B=#frac{1}{2}[sin(A+B)+sin(A-B)]" },
+{ g:"Trig identities", n:"Special values", t:"sin: 0, #frac{1}{2}, #frac{#sqrt{2}}{2}, #frac{#sqrt{3}}{2}, 1  at  0, #frac{π}{6}, #frac{π}{4}, #frac{π}{3}, #frac{π}{2}" },
+
+/* Derivatives */
+{ g:"Derivatives", n:"Power / chain", t:"(x^{n})′=nx^{n-1},   f(g)′=f′(g)·g′" },
+{ g:"Derivatives", n:"Product / quotient", t:"(uv)′=u′v+uv′,   #left(#frac{u}{v})′=#frac{u′v-uv′}{v^{2}}" },
+{ g:"Derivatives", n:"Exponential & log", t:"(e^{x})′=e^{x},   (a^{x})′=a^{x}ln a,   (ln x)′=#frac{1}{x}" },
+{ g:"Derivatives", n:"Trig", t:"(sin)′=cos,  (cos)′=-sin,  (tan)′=sec^{2},  (sec)′=sec·tan" },
+{ g:"Derivatives", n:"Inverse trig", t:"(arcsin x)′=#frac{1}{#sqrt{1-x^{2}}},   (arctan x)′=#frac{1}{1+x^{2}}" },
+
+/* Integrals */
+{ g:"Basic integrals", n:"Power rule", t:"#int x^{n}dx=#frac{x^{n+1}}{n+1}+C  (n≠-1)" },
+{ g:"Basic integrals", n:"Log case", t:"#int#frac{dx}{x}=ln|x|+C" },
+{ g:"Basic integrals", n:"Exponential", t:"#int e^{x}dx=e^{x}+C,   #int a^{x}dx=#frac{a^{x}}{ln a}+C" },
+{ g:"Basic integrals", n:"Sine & cosine", t:"#int sin x\,dx=-cos x+C,   #int cos x\,dx=sin x+C" },
+{ g:"Basic integrals", n:"Secant pair", t:"#int sec^{2}x\,dx=tan x+C,   #int sec x tan x\,dx=sec x+C" },
+{ g:"Basic integrals", n:"Secant (famous)", t:"#int sec x\,dx=ln|sec x+tan x|+C" },
+{ g:"Basic integrals", n:"Tangent", t:"#int tan x\,dx=ln|sec x|+C" },
+{ g:"Basic integrals", n:"Arctan pattern", t:"#int#frac{dx}{a^{2}+x^{2}}=#frac{1}{a}arctan#frac{x}{a}+C" },
+{ g:"Basic integrals", n:"Arcsin pattern", t:"#int#frac{dx}{#sqrt{a^{2}-x^{2}}}=arcsin#frac{x}{a}+C" },
+
+/* Techniques */
+{ g:"Techniques", n:"Integration by parts", t:"#int u\,dv=uv-#int v\,du", note:"Pick u by LIATE: Log, Inverse trig, Algebraic, Trig, Exponential." },
+{ g:"Techniques", n:"Trig substitution", t:"#sqrt{a^{2}-x^{2}}: x=a sinθ;   #sqrt{a^{2}+x^{2}}: x=a tanθ;   #sqrt{x^{2}-a^{2}}: x=a secθ", note:"Complete the square first if needed; exit via reference triangle." },
+{ g:"Techniques", n:"Partial fractions", t:"#frac{P(x)}{(x-a)(x-b)}=#frac{A}{x-a}+#frac{B}{x-b}", note:"Top degree must be smaller — long-divide first if not. Repeated factors get extra terms." },
+{ g:"Techniques", n:"Trapezoid rule", t:"T_{n}=#frac{Δx}{2}[f_{0}+2f_{1}+⋯+2f_{n-1}+f_{n}]" },
+{ g:"Techniques", n:"Simpson's rule", t:"S_{n}=#frac{Δx}{3}[f_{0}+4f_{1}+2f_{2}+⋯+4f_{n-1}+f_{n}]", note:"n must be even; error shrinks ~16× when Δx halves." },
+{ g:"Techniques", n:"Improper p-test", t:"#int_{1}^{∞}#frac{dx}{x^{p}} conv ⟺ p>1;   #int_{0}^{1}#frac{dx}{x^{p}} conv ⟺ p<1" },
+
+/* Applications */
+{ g:"Applications", n:"Area between curves", t:"A=#int_{a}^{b}(top-bottom)\,dx" },
+{ g:"Applications", n:"Washers", t:"V=π#int_{a}^{b}(R^{2}-r^{2})\,dx", note:"Slice ⊥ to the axis. Square each radius separately." },
+{ g:"Applications", n:"Shells", t:"V=2π#int_{a}^{b}(radius)(height)\,dx", note:"Slice ∥ to the axis." },
+{ g:"Applications", n:"Arc length", t:"L=#int_{a}^{b}#sqrt{1+(y′)^{2}}\,dx" },
+{ g:"Applications", n:"Surface of revolution", t:"S=2π#int y#sqrt{1+(y′)^{2}}\,dx  (about x-axis)" },
+{ g:"Applications", n:"Work", t:"W=#int F(x)\,dx;   spring: W=#frac{1}{2}kd^{2}" },
+{ g:"Applications", n:"Average value", t:"f_{avg}=#frac{1}{b-a}#int_{a}^{b}f(x)\,dx" },
+
+/* Series */
+{ g:"Series tests", n:"Geometric series", t:"#sum_{n=0}^{∞}ar^{n}=#frac{a}{1-r}  (|r|<1)", note:"Diverges when |r| ≥ 1. Watch the starting index." },
+{ g:"Series tests", n:"Divergence test", t:"#lim a_{n}≠0 ⟹ diverges", note:"Can never prove convergence." },
+{ g:"Series tests", n:"p-series", t:"#sum#frac{1}{n^{p}} conv ⟺ p>1", note:"p = 1 is the harmonic series — diverges." },
+{ g:"Series tests", n:"Integral test", t:"#sum f(n) ~ #int_{1}^{∞}f(x)dx", note:"Needs positive, decreasing f. Same verdict for both." },
+{ g:"Series tests", n:"Limit comparison", t:"#lim#frac{a_{n}}{b_{n}}=c∈(0,∞) ⟹ same behavior", note:"Choose bₙ from the dominant terms." },
+{ g:"Series tests", n:"Alternating series", t:"a_{n}↓0 ⟹ #sum(-1)^{n}a_{n} conv;  |error|≤a_{n+1}" },
+{ g:"Series tests", n:"Ratio test", t:"L=#lim#left|#frac{a_{n+1}}{a_{n}}#right|: L<1 abs conv, L>1 div, L=1 silent", note:"Best for n! and cⁿ. Useless (L=1) on pure powers of n." },
+
+/* Taylor */
+{ g:"Maclaurin series (the Big Five)", n:"Taylor coefficients", t:"f(x)=#sum#frac{f^{(n)}(a)}{n!}(x-a)^{n}" },
+{ g:"Maclaurin series (the Big Five)", n:"Exponential", t:"e^{x}=1+x+#frac{x^{2}}{2!}+#frac{x^{3}}{3!}+⋯  (all x)" },
+{ g:"Maclaurin series (the Big Five)", n:"Sine", t:"sin x=x-#frac{x^{3}}{3!}+#frac{x^{5}}{5!}-⋯  (all x)" },
+{ g:"Maclaurin series (the Big Five)", n:"Cosine", t:"cos x=1-#frac{x^{2}}{2!}+#frac{x^{4}}{4!}-⋯  (all x)" },
+{ g:"Maclaurin series (the Big Five)", n:"Geometric", t:"#frac{1}{1-x}=1+x+x^{2}+x^{3}+⋯  (|x|<1)", note:"The template — substitute, differentiate, integrate to build others." },
+{ g:"Maclaurin series (the Big Five)", n:"Logarithm", t:"ln(1+x)=x-#frac{x^{2}}{2}+#frac{x^{3}}{3}-⋯  (-1<x≤1)" },
+
+/* Parametric & polar */
+{ g:"Parametric & polar", n:"Parametric slope", t:"#frac{dy}{dx}=#frac{dy/dt}{dx/dt}" },
+{ g:"Parametric & polar", n:"Parametric arc length", t:"L=#int_{α}^{β}#sqrt{(x′)^{2}+(y′)^{2}}\,dt" },
+{ g:"Parametric & polar", n:"Polar ↔ Cartesian", t:"x=r cosθ,  y=r sinθ,  r^{2}=x^{2}+y^{2},  tanθ=#frac{y}{x}" },
+{ g:"Parametric & polar", n:"Polar area", t:"A=#frac{1}{2}#int_{α}^{β}r^{2}\,dθ", note:"Petals run between consecutive zeros of r." },
+{ g:"Parametric & polar", n:"Polar slope", t:"#frac{dy}{dx}=#frac{r′sinθ+r cosθ}{r′cosθ-r sinθ}" }
+];
+
+/* ============ Series test wizard ============ */
+const WIZ = {
+  start: "q0",
+  nodes: {
+    q0: { q: "Do the terms $a_{n}$ approach 0 as $n→∞$?",
+      opts: [
+        { l: "No (or the limit doesn't exist)", v: "Done — the series <b>diverges</b> by the Divergence Test. Fastest finish in the unit.", tip: "Always run this check first; it's free." },
+        { l: "Yes, terms → 0", next: "q1" },
+        { l: "Not sure how to tell", v: "Compute $#lim a_{n}$ using dominant terms or L'Hôpital. Rational in n → compare leading powers. Then come back.", tip: "If the limit is anything but 0, you're already done: diverges." } ] },
+    q1: { q: "Is it geometric ($ar^{n}$) or telescoping?",
+      opts: [
+        { l: "Geometric", v: "Sum it exactly: $#sum_{n=0}^{∞}ar^{n}=#frac{a}{1-r}$ when $|r|<1$; diverges when $|r|≥1$.", tip: "Watch the starting index — the numerator is the FIRST TERM, not always a." },
+        { l: "Telescoping", v: "Expand with partial fractions and cancel: only the first and last pieces of $s_{n}$ survive. Take the limit of what's left.", tip: "Classic shape: 1/(n(n+1))." },
+        { l: "Neither", next: "q2" } ] },
+    q2: { q: "Does it contain a factorial $n!$ or an exponential $c^{n}$?",
+      opts: [
+        { l: "Yes", v: "<b>Ratio Test.</b> $L=#lim|#frac{a_{n+1}}{a_{n}}|$: $L<1$ converges absolutely, $L>1$ diverges.", tip: "If the whole term is raised to the n-th power, the Root Test is the same idea with less algebra." },
+        { l: "No", next: "q3" } ] },
+    q3: { q: "Do the signs alternate — a $(-1)^{n}$ factor?",
+      opts: [
+        { l: "Yes", v: "<b>Alternating Series Test</b>: terms decreasing to 0 ⟹ converges. Then classify: test $#sum|a_{n}|$ to decide absolute vs. conditional.", tip: "Error bound freebie: |error| ≤ first omitted term." },
+        { l: "No", next: "q4" } ] },
+    q4: { q: "Is $a_{n}$ built only from powers and roots of $n$ (rational-ish)?",
+      opts: [
+        { l: "Yes", v: "<b>Limit Comparison</b> with the p-series of dominant terms: keep the highest power of n on top and bottom. Then quote: $#sum#frac{1}{n^{p}}$ converges ⟺ $p>1$.", tip: "Example: (n+2)/(n³+n) behaves like 1/n² → converges." },
+        { l: "No", v: "Try the <b>Integral Test</b> (positive, decreasing, integrable shape — e.g. $#frac{1}{n ln n}$), or get creative with Direct Comparison. Shapes like $(⋯)^{n}$ → Root Test.", tip: "1/(n ln n) diverges — the integral gives ln(ln x) → ∞. A favorite exam curveball." } ] }
+  }
+};
+
+/* ============ Exam game plan (home) ============ */
+const GAMEPLAN = [
+  { h: "Weeks 1–4 · Integration bootcamp", d: "Make u-sub reflexive, then parts, trig integrals, trig sub, partial fractions. Do the technique-chooser drill until picking takes 15 seconds. This is Exam 1 — and the skill every later unit rides on." },
+  { h: "Weeks 5–8 · Applications & improper", d: "Area, washers vs. shells (know when each wins), arc length, work. Improper integrals + the p-test are the bridge to series — learn them as limits, not formulas." },
+  { h: "Weeks 9–12 · The series gauntlet", d: "Sequences → geometric → the test toolbox. Drill the wizard flow: divergence test first, ratio for factorials, comparison for powers. Classify absolute vs. conditional every time." },
+  { h: "Weeks 13–15 · Taylor, parametric, polar", d: "Memorize the Big Five Maclaurin series cold. Practice interval-of-convergence endpoints. Polar area setups (petal limits!) round out the final." }
+];
+const TIPS = [
+  "Every antiderivative needs its <b>+ C</b> — graders deduct for it every single time.",
+  "Washers: it's $R^{2}-r^{2}$, never $(R-r)^{2}$. Square first, subtract second.",
+  "Before any series test, check $#lim a_{n}=0$. If not — diverges, done, move on.",
+  "The Ratio Test always gives $L=1$ on p-series-like terms. Don't bring it to a polynomial fight.",
+  "u-sub on definite integrals: convert the limits and never come back.",
+  "Trig sub answers must return to x — draw the reference triangle before the exam does it to you.",
+  "Know $ln x ≪ x^{p} ≪ e^{x} ≪ n!$ — half of the series unit is this one inequality.",
+  "Endpoints of an interval of convergence are ALWAYS checked separately, by hand, every time."
+];
+/* ================= Mini math renderer ================= */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function mgroup(s, i){ // s[i] === "{" → [content, nextIndex]
+  let depth = 0, j = i;
+  for (; j < s.length; j++){
+    if (s[j] === "{") depth++;
+    else if (s[j] === "}"){ depth--; if (!depth) break; }
+  }
+  return [s.slice(i + 1, j), j + 1];
+}
+function mArg(s, i){ // after ^ or _ : brace group or single char
+  if (s[i] === "{") { const [c, n] = mgroup(s, i); return [c, n]; }
+  return [s[i] || "", i + 1];
+}
+function mparse(s){
+  s = String(s).replace(/,(?=d[a-zθ])/g, " "); // thin space before differentials
+  let out = "", i = 0;
+  while (i < s.length){
+    const c = s[i];
+    if (c === "#"){
+      const m = /^#([a-zA-Z]+)/.exec(s.slice(i));
+      const cmd = m ? m[1] : "";
+      i += 1 + cmd.length;
+      if (cmd === "frac"){
+        const [a, i2] = mgroup(s, i); const [b, i3] = mgroup(s, i2); i = i3;
+        out += '<span class="frac"><span class="fn">' + mparse(a) + '</span><span class="fd">' + mparse(b) + "</span></span>";
+      } else if (cmd === "sqrt"){
+        let idx = "";
+        if (s[i] === "["){ const j = s.indexOf("]", i); idx = s.slice(i + 1, j); i = j + 1; }
+        const [a, i2] = mgroup(s, i); i = i2;
+        out += '<span class="sqrt">' + (idx ? "<sup>" + esc(idx) + "</sup>" : "") + '√<span class="rad">' + mparse(a) + "</span></span>";
+      } else if (cmd === "int"){
+        out += '<span class="bigop">∫</span>';
+      } else if (cmd === "sum" || cmd === "lim"){
+        let under = "", over = "";
+        while (s[i] === "_" || s[i] === "^"){
+          const which = s[i]; const [a, i2] = mArg(s, i + 1); i = i2;
+          if (which === "_") under = a; else over = a;
+        }
+        const sym = cmd === "sum" ? "Σ" : "lim";
+        out += '<span class="stk"><span class="over">' + (over ? mparse(over) : "&nbsp;") + "</span><span class=\"" + (cmd === "sum" ? "opsym" : "") + '">' + sym + '</span><span class="under">' + (under ? mparse(under) : "&nbsp;") + "</span></span>";
+      } else if (cmd === "left" || cmd === "right" || cmd === "big" || cmd === "Big"){
+        /* sizing hints — render the bracket that follows as-is */
+      } else {
+        out += esc("#" + cmd);
+      }
+    } else if (c === "^"){
+      const [a, i2] = mArg(s, i + 1); i = i2;
+      out += "<sup>" + mparse(a) + "</sup>";
+    } else if (c === "_"){
+      const [a, i2] = mArg(s, i + 1); i = i2;
+      out += "<sub>" + mparse(a) + "</sub>";
+    } else if (c === "{"){
+      const [a, i2] = mgroup(s, i); i = i2;
+      out += mparse(a);
+    } else {
+      out += esc(c); i++;
+    }
+  }
+  return out;
+}
+function M(s){ return '<span class="math">' + mparse(s) + "</span>"; }
+function T(s){ return String(s).replace(/\$([^$]+)\$/g, (_, m) => M(m)); }
+
+/* ================= Answer normalization & evaluation ================= */
+const SUP = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9" };
+function normalize(raw){
+  let s = String(raw).trim().toLowerCase();
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, run => "^" + run.split("").map(c => SUP[c]).join(""));
+  s = s.replace(/π/g, "pi").replace(/θ/g, "theta").replace(/√/g, "sqrt").replace(/∞/g, "infinity");
+  s = s.replace(/[−–—]/g, "-").replace(/÷/g, "/").replace(/[×·⋅]/g, "*");
+  s = s.replace(/\s+/g, "");
+  s = s.replace(/(sin|cos|tan|sec|csc|cot)\^(\(-1\)|\{-1\}|-1)/g, "arc$1");
+  s = s.replace(/\ba(sin|cos|tan)\(/g, "arc$1(");
+  s = s.replace(/(ln|log)\|([^|]+)\|/g, "$1($2)");
+  s = s.replace(/\|([^|]+)\|/g, "abs($1)");
+  s = s.replace(/log\(/g, "ln(");
+  s = s.replace(/sqrt(\d+(\.\d+)?|[a-z](\^\d+)?)/g, "sqrt($1)");
+  s = s.replace(/\*/g, "");
+  return s;
+}
+
+const FNS = ["arcsin","arccos","arctan","sqrt","abs","sinh","cosh","tanh","sin","cos","tan","sec","csc","cot","ln","log","exp"];
+const FNMAP = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sec: x => 1/Math.cos(x), csc: x => 1/Math.sin(x), cot: x => Math.cos(x)/Math.sin(x),
+  arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan,
+  sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, log: Math.log, exp: Math.exp,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh
+};
+function tokenize(s){
+  const toks = []; let i = 0;
+  while (i < s.length){
+    const c = s[i];
+    if (/[0-9.]/.test(c)){
+      const m = /^[0-9]*\.?[0-9]+/.exec(s.slice(i));
+      toks.push({ t: "num", v: parseFloat(m[0]) }); i += m[0].length;
+    } else if (/[a-z]/.test(c)){
+      let matched = null;
+      for (const f of FNS){ if (s.startsWith(f, i)){ matched = f; break; } }
+      if (matched){ toks.push({ t: "fn", v: matched }); i += matched.length; }
+      else if (s.startsWith("theta", i)){ toks.push({ t: "var", v: "theta" }); i += 5; }
+      else if (s.startsWith("pi", i)){ toks.push({ t: "num", v: Math.PI }); i += 2; }
+      else if (s.startsWith("infinity", i)){ toks.push({ t: "num", v: Infinity }); i += 8; }
+      else if (c === "e"){ toks.push({ t: "num", v: Math.E }); i++; }
+      else { toks.push({ t: "var", v: c }); i++; }
+    } else if ("+-/^()!".includes(c)){
+      toks.push({ t: c }); i++;
+    } else {
+      throw new Error("bad char " + c);
+    }
+  }
+  return toks;
+}
+function evalStr(s, scope){
+  const toks = tokenize(s); let p = 0;
+  const peek = () => toks[p];
+  const startsPrimary = tk => tk && (tk.t === "num" || tk.t === "var" || tk.t === "fn" || tk.t === "(");
+  function primary(){
+    const tk = peek();
+    if (!tk) throw new Error("eof");
+    if (tk.t === "num"){ p++; return tk.v; }
+    if (tk.t === "var"){
+      p++;
+      if (!(tk.v in scope)) throw new Error("unknown var " + tk.v);
+      return scope[tk.v];
+    }
+    if (tk.t === "("){
+      p++; const v = expr();
+      if (peek() && peek().t === ")") p++; else throw new Error("no close");
+      return v;
+    }
+    if (tk.t === "fn"){
+      p++; let arg, fnPow = null;
+      if (peek() && peek().t === "^"){ p++; fnPow = primary(); } // sin^2 x → (sin x)^2
+      if (peek() && peek().t === "("){
+        p++; arg = expr();
+        if (peek() && peek().t === ")") p++; else throw new Error("no close");
+      } else {
+        arg = tight();
+      }
+      let v = FNMAP[tk.v](arg);
+      if (fnPow != null) v = Math.pow(v, fnPow);
+      return v;
+    }
+    throw new Error("unexpected " + tk.t);
+  }
+  function postfix(){
+    let v = primary();
+    while (peek() && peek().t === "!"){
+      p++;
+      if (v < 0 || v > 170 || Math.abs(v - Math.round(v)) > 1e-9) throw new Error("bad factorial");
+      let f = 1; for (let k = 2; k <= Math.round(v); k++) f *= k;
+      v = f;
+    }
+    if (peek() && peek().t === "^"){
+      p++; const e = signed();
+      v = Math.pow(v, e);
+    }
+    return v;
+  }
+  function signed(){
+    if (peek() && peek().t === "-"){ p++; return -signed(); }
+    if (peek() && peek().t === "+"){ p++; return signed(); }
+    return postfix();
+  }
+  function tight(){ // function argument without parens: sin2x → sin(2x)
+    let v = postfix();
+    while (startsPrimary(peek())) v *= postfix();
+    return v;
+  }
+  function term(){
+    let v = signed();
+    for (;;){
+      const tk = peek();
+      if (tk && tk.t === "/"){ p++; v /= signed(); }
+      else if (startsPrimary(tk)){ v *= postfix(); }
+      else break;
+    }
+    return v;
+  }
+  function expr(){
+    let v = term();
+    for (;;){
+      const tk = peek();
+      if (tk && tk.t === "+"){ p++; v += term(); }
+      else if (tk && tk.t === "-"){ p++; v -= term(); }
+      else break;
+    }
+    return v;
+  }
+  const out = expr();
+  if (p !== toks.length) throw new Error("trailing tokens");
+  return out;
+}
+function srnd(k, j){ const x = Math.sin((k + 1) * 127.1 + (j + 1) * 311.7) * 43758.5453; return x - Math.floor(x); }
+function exprEquiv(userCore, refCore, vars, dom){
+  vars = vars && vars.length ? vars : [];
+  dom = dom || [0.9, 2.1];
+  let ok = 0;
+  for (let k = 0; k < 9 && ok < 4; k++){
+    const scope = {};
+    vars.forEach((v, j) => { scope[v] = dom[0] + (dom[1] - dom[0]) * srnd(k, j); });
+    let a, b;
+    try { a = evalStr(userCore, scope); b = evalStr(refCore, scope); }
+    catch (e) { return "err"; }
+    if (!isFinite(a) || !isFinite(b)) continue;
+    if (Math.abs(a - b) > 1e-6 * (1 + Math.max(Math.abs(a), Math.abs(b)))) return "no";
+    ok++;
+    if (!vars.length) break;
+  }
+  return (ok >= (vars.length ? 3 : 1)) ? "yes" : "err";
+}
+function checkAnswer(p, raw){
+  const norm = normalize(raw);
+  if (!norm) return { ok: false, msg: "Type an answer first — the symbol buttons below can help." };
+  let core = norm.replace(/^y=/, "");
+  const hasC = /\+c(?![a-z0-9])/.test(core);
+  if (p.reqC && !hasC) return { ok: false, msg: "So close — an antiderivative needs its constant. Add “+ C”." };
+  core = core.replace(/\+c(?![a-z0-9])/g, "");
+  if (p.kind === "word"){
+    const w = core.replace(/[.!?]/g, "");
+    return { ok: p._ans.includes(w) };
+  }
+  if (p._ans.includes(core)) return { ok: true };
+  if (p.kind === "exact") return { ok: false };
+  if (p.kind === "num"){
+    try {
+      const v = evalStr(core, {});
+      const tol = Math.max(0.006, Math.abs(p.value) * 0.004);
+      if (isFinite(v) && Math.abs(v - p.value) <= tol) return { ok: true };
+    } catch (e) {}
+    return { ok: false };
+  }
+  const eq = exprEquiv(core, p._ans[0], p.vars, p.dom);
+  if (eq === "yes") return { ok: true };
+  if (p.value != null && (!p.vars || !p.vars.length)){
+    try { const v = evalStr(core, {}); if (isFinite(v) && Math.abs(v - p.value) <= 0.01) return { ok: true }; } catch (e) {}
+  }
+  return { ok: false };
+}
+PROBLEMS.forEach(p => { p._ans = p.ans.map(a => normalize(a).replace(/^y=/, "")); });
+
+/* ================= State & storage ================= */
+const KEY = "mathspark-v1";
+function loadProg(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function saveProg(){ try { localStorage.setItem(KEY, JSON.stringify(S.prog)); } catch (e) {} }
+const S = {
+  route: "home", topic: "all",
+  pf: { sec: "all", diff: 0, status: "all" },
+  fq: "",
+  wiz: { node: WIZ.start, path: [] },
+  prog: Object.assign({ rev: {}, solved: {}, attempts: {} }, loadProg())
+};
+const LEARN = ["prereq", "trig", "calc1", "calc2"];
+const secById = id => SECTIONS.find(s => s.id === id);
+function conceptsOf(sec){ return CONCEPTS.filter(c => c.sec === sec); }
+function problemsOf(sec, topic){ return PROBLEMS.filter(p => p.sec === sec && (!topic || p.topic === topic)); }
+function masteryPct(){
+  const total = CONCEPTS.length + PROBLEMS.length;
+  const done = Object.keys(S.prog.rev).length + Object.keys(S.prog.solved).length;
+  return total ? Math.round(100 * done / total) : 0;
+}
+function secPct(id){
+  const cs = conceptsOf(id), ps = PROBLEMS.filter(p => p.sec === id);
+  const total = cs.length + ps.length;
+  const done = cs.filter(c => S.prog.rev[c.id]).length + ps.filter(p => S.prog.solved[p.id]).length;
+  return total ? Math.round(100 * done / total) : 0;
+}
+
+/* ================= Tiny SVG plot helpers ================= */
+const FIGW = 560, FIGH = 210;
+function mapper(x0, x1, y0, y1, pad){
+  pad = pad || { l: 34, r: 14, t: 12, b: 24 };
+  const w = FIGW - pad.l - pad.r, h = FIGH - pad.t - pad.b;
+  return {
+    x: v => pad.l + (v - x0) / (x1 - x0) * w,
+    y: v => pad.t + h - (v - y0) / (y1 - y0) * h,
+    pad, w, h, x0, x1, y0, y1
+  };
+}
+function pathOf(fn, mp, a, b, n){
+  n = n || 120; let d = "";
+  for (let i = 0; i <= n; i++){
+    const x = a + (b - a) * i / n, y = fn(x);
+    if (!isFinite(y)) continue;
+    d += (d ? "L" : "M") + mp.x(x).toFixed(1) + " " + mp.y(Math.max(mp.y0 - 1, Math.min(mp.y1 + 1, y))).toFixed(1);
+  }
+  return d;
+}
+function axes(mp, xt, yt){
+  let s = "";
+  const y0c = mp.y(Math.max(mp.y0, Math.min(mp.y1, 0)));
+  const x0c = mp.x(Math.max(mp.x0, Math.min(mp.x1, 0)));
+  (yt || []).forEach(v => {
+    s += '<line x1="' + mp.pad.l + '" x2="' + (FIGW - mp.pad.r) + '" y1="' + mp.y(v).toFixed(1) + '" y2="' + mp.y(v).toFixed(1) + '" stroke="var(--gridline)" stroke-width="1"/>';
+    s += '<text x="' + (mp.pad.l - 6) + '" y="' + (mp.y(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--mut)">' + v + "</text>";
+  });
+  (xt || []).forEach(v => {
+    s += '<text x="' + mp.x(v).toFixed(1) + '" y="' + (FIGH - 7) + '" text-anchor="middle" font-size="10.5" fill="var(--mut)">' + (typeof v === "number" ? +v.toFixed(2) : v) + "</text>";
+  });
+  s += '<line x1="' + mp.pad.l + '" x2="' + (FIGW - mp.pad.r) + '" y1="' + y0c.toFixed(1) + '" y2="' + y0c.toFixed(1) + '" stroke="var(--axis)" stroke-width="1"/>';
+  s += '<line x1="' + x0c.toFixed(1) + '" x2="' + x0c.toFixed(1) + '" y1="' + mp.pad.t + '" y2="' + (FIGH - mp.pad.b) + '" stroke="var(--axis)" stroke-width="1"/>';
+  return s;
+}
+function svgWrap(inner, label){
+  return '<svg viewBox="0 0 ' + FIGW + " " + FIGH + '" role="img" aria-label="' + esc(label) + '">' + inner + "</svg>";
+}
+const FIGS = {
+  figArea(){
+    const mp = mapper(-0.12, 1.3, -0.12, 1.35);
+    let region = "";
+    const n = 60;
+    let d = "M" + mp.x(0).toFixed(1) + " " + mp.y(0).toFixed(1);
+    for (let i = 0; i <= n; i++){ const x = i / n; d += "L" + mp.x(x).toFixed(1) + " " + mp.y(x).toFixed(1); }
+    for (let i = n; i >= 0; i--){ const x = i / n; d += "L" + mp.x(x).toFixed(1) + " " + mp.y(x * x).toFixed(1); }
+    region = '<path d="' + d + 'Z" fill="var(--c1)" opacity="0.16"/>';
+    const s = axes(mp, [0, 0.5, 1], [0.5, 1]) + region +
+      '<path d="' + pathOf(x => x, mp, -0.05, 1.25) + '" fill="none" stroke="var(--c1)" stroke-width="2"/>' +
+      '<path d="' + pathOf(x => x * x, mp, -0.05, 1.16) + '" fill="none" stroke="var(--c2)" stroke-width="2"/>' +
+      '<text x="' + mp.x(1.14) + '" y="' + (mp.y(1.14) - 7) + '" font-size="11.5" fill="var(--ink2)">y = x</text>' +
+      '<text x="' + mp.x(1.02) + '" y="' + (mp.y(1.02 * 1.02) + 15) + '" font-size="11.5" fill="var(--ink2)">y = x²</text>' +
+      '<text x="' + mp.x(0.62) + '" y="' + mp.y(0.44) + '" font-size="11" fill="var(--ink2)">area = 1/6</text>';
+    return svgWrap(s, "Region between y equals x and y equals x squared") +
+      '<div class="figcap">The shaded sliver between the curves on [0, 1] — each vertical slice has height (top − bottom).</div>';
+  },
+  figTrap(){
+    const mp = mapper(-0.2, 2.25, -0.4, 4.4);
+    const f = x => x * x, n = 4, a = 0, b = 2, dx = (b - a) / n;
+    let traps = "";
+    for (let i = 0; i < n; i++){
+      const x1 = a + i * dx, x2 = x1 + dx;
+      traps += '<path d="M' + mp.x(x1).toFixed(1) + " " + mp.y(0).toFixed(1) +
+        "L" + mp.x(x1).toFixed(1) + " " + mp.y(f(x1)).toFixed(1) +
+        "L" + mp.x(x2).toFixed(1) + " " + mp.y(f(x2)).toFixed(1) +
+        "L" + mp.x(x2).toFixed(1) + " " + mp.y(0).toFixed(1) +
+        'Z" fill="var(--c2)" opacity="0.18" stroke="var(--c2)" stroke-width="1.4"/>';
+    }
+    const s = axes(mp, [0, 1, 2], [2, 4]) + traps +
+      '<path d="' + pathOf(f, mp, -0.1, 2.06) + '" fill="none" stroke="var(--c1)" stroke-width="2"/>' +
+      '<text x="' + mp.x(1.55) + '" y="' + (mp.y(f(1.72))) + '" font-size="11.5" fill="var(--ink2)">y = x²</text>';
+    return svgWrap(s, "Trapezoid rule approximation under y equals x squared") +
+      '<div class="figcap">Four trapezoids under y = x²: straight tops overshoot on a concave-up curve (T₄ = 2.75 vs. exact 8⁄3 ≈ 2.67).</div>';
+  },
+  figPartial(){
+    const mp = mapper(-0.5, 9.5, 0, 2.35);
+    let marks = "", steps = "", prev = null, sum = 0;
+    for (let k = 0; k <= 9; k++){
+      sum = 2 - Math.pow(0.5, k);
+      const X = mp.x(k), Y = mp.y(sum);
+      if (prev) steps += '<line x1="' + prev[0] + '" y1="' + prev[1] + '" x2="' + X.toFixed(1) + '" y2="' + prev[1] + '" stroke="var(--c1)" stroke-width="1.2" opacity="0.5"/><line x1="' + X.toFixed(1) + '" y1="' + prev[1] + '" x2="' + X.toFixed(1) + '" y2="' + Y.toFixed(1) + '" stroke="var(--c1)" stroke-width="1.2" opacity="0.5"/>';
+      marks += '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>';
+      prev = [X.toFixed(1), Y.toFixed(1)];
+    }
+    const s = axes(mp, [0, 3, 6, 9], [1, 2]) +
+      '<line x1="' + mp.pad.l + '" x2="' + (FIGW - mp.pad.r) + '" y1="' + mp.y(2).toFixed(1) + '" y2="' + mp.y(2).toFixed(1) + '" stroke="var(--c2)" stroke-width="1.6" stroke-dasharray="5 4"/>' +
+      steps + marks +
+      '<text x="' + (FIGW - mp.pad.r - 4) + '" y="' + (mp.y(2) - 6) + '" text-anchor="end" font-size="11.5" fill="var(--ink2)">limit = 2</text>' +
+      '<text x="' + mp.x(2.1) + '" y="' + (mp.y(1.35)) + '" font-size="11" fill="var(--ink2)">partial sums sₙ</text>';
+    return svgWrap(s, "Partial sums of the geometric series climbing toward 2") +
+      '<div class="figcap">Partial sums of 1 + ½ + ¼ + … stair-step toward the limit — the series “equals 2” means exactly this.</div>';
+  },
+  figTaylor(){
+    const mp = mapper(-3.4, 3.4, -1.9, 1.9);
+    const P1 = x => x, P3 = x => x - x ** 3 / 6, P5 = x => x - x ** 3 / 6 + x ** 5 / 120;
+    const s = axes(mp, [-3.14, 0, 3.14], [-1, 1]) +
+      '<path d="' + pathOf(P1, mp, -1.85, 1.85) + '" fill="none" stroke="var(--c2)" stroke-width="2"/>' +
+      '<path d="' + pathOf(P3, mp, -2.9, 2.9) + '" fill="none" stroke="var(--c3)" stroke-width="2"/>' +
+      '<path d="' + pathOf(P5, mp, -3.35, 3.35) + '" fill="none" stroke="var(--c7)" stroke-width="2"/>' +
+      '<path d="' + pathOf(Math.sin, mp, -3.35, 3.35) + '" fill="none" stroke="var(--c1)" stroke-width="2.6"/>' +
+      '<text x="' + mp.x(2.62) + '" y="' + (mp.y(Math.sin(2.9)) - 10) + '" font-size="11.5" fill="var(--ink2)">sin x</text>' +
+      '<text x="' + mp.x(1.28) + '" y="' + (mp.y(P1(1.62)) - 4) + '" font-size="11" fill="var(--ink2)">P₁</text>';
+    return '<div class="legend">' +
+      '<span class="li"><span class="sw" style="background:var(--c1)"></span>sin x</span>' +
+      '<span class="li"><span class="sw" style="background:var(--c2)"></span>P₁ = x</span>' +
+      '<span class="li"><span class="sw" style="background:var(--c3)"></span>P₃ = x − x³/3!</span>' +
+      '<span class="li"><span class="sw" style="background:var(--c7)"></span>P₅ = + x⁵/5!</span></div>' +
+      svgWrap(s, "Taylor polynomials of increasing degree hugging sine") +
+      '<div class="figcap">Each added term extends the “trust region”: near 0 they all agree; farther out only higher-degree clones keep up.</div>';
+  },
+  figPolar(){
+    const mp = mapper(-1.35, 1.35, -1.12, 1.12, { l: 14, r: 14, t: 10, b: 16 });
+    const pt = th => { const r = Math.cos(2 * th); return [mp.x(r * Math.cos(th)), mp.y(r * Math.sin(th))]; };
+    let d = "", n = 360;
+    for (let i = 0; i <= n; i++){
+      const th = -Math.PI + 2 * Math.PI * i / n, p = pt(th);
+      d += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+    }
+    let petal = "";
+    for (let i = 0; i <= 80; i++){
+      const th = -Math.PI / 4 + (Math.PI / 2) * i / 80, p = pt(th);
+      petal += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+    }
+    const s = '<line x1="' + mp.x(-1.3) + '" x2="' + mp.x(1.3) + '" y1="' + mp.y(0) + '" y2="' + mp.y(0) + '" stroke="var(--axis)" stroke-width="1"/>' +
+      '<line x1="' + mp.x(0) + '" x2="' + mp.x(0) + '" y1="' + mp.y(-1.05) + '" y2="' + mp.y(1.05) + '" stroke="var(--axis)" stroke-width="1"/>' +
+      '<path d="' + petal + 'Z" fill="var(--c1)" opacity="0.16"/>' +
+      '<path d="' + d + '" fill="none" stroke="var(--c1)" stroke-width="2"/>' +
+      '<text x="' + mp.x(0.99) + '" y="' + (mp.y(0.34)) + '" font-size="11" fill="var(--ink2)">one petal: area π⁄8</text>';
+    return svgWrap(s, "Four petal rose r equals cosine of two theta with one petal shaded") +
+      '<div class="figcap">The rose r = cos 2θ. A petal lives between consecutive zeros of r — integrate ½r² over that θ-window.</div>';
+  }
+};
+
+/* ================= Views ================= */
+const $ = sel => document.querySelector(sel);
+function diffPill(d){ return '<span class="pill d' + d + '">' + ["", "easy", "medium", "hard"][d] + "</span>"; }
+function conceptCard(c){
+  const rev = S.prog.rev[c.id];
+  return '<article class="card concept">' +
+    '<h4>' + esc(c.title) +
+    '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '">' + (rev ? "✓ Reviewed" : "Mark reviewed") + "</button></h4>" +
+    '<p class="brief">' + T(c.brief) + "</p>" +
+    '<details class="deeper"><summary>Go deeper — full explanation &amp; analogy</summary><div class="deep">' +
+    "<p>" + T(c.deep) + "</p>" +
+    '<div class="note"><span class="note-lbl">Analogy</span>' + T(c.analogy) + "</div>" +
+    (c.kf && c.kf.length ? '<div class="kf">' + c.kf.map(f => M(f)).join('<span class="faint">&nbsp;&nbsp;·&nbsp;&nbsp;</span>') + "</div>" : "") +
+    (c.fig ? '<div class="fig figslot" data-fig="' + c.fig + '"></div>' : "") +
+    "</div></details></article>";
+}
+function viewHome(){
+  const solved = Object.keys(S.prog.solved).length;
+  const stepsHtml = LEARN.map((id, i) => {
+    const s = secById(id), pct = secPct(id);
+    return '<button class="step' + (id === "calc2" ? " is-core" : "") + '" data-go="' + id + '">' +
+      '<div class="st-eyebrow">' + (id === "calc2" ? "The main event" : "Step " + (i + 1)) + "</div>" +
+      '<div class="st-name">' + esc(s.label) + "</div>" +
+      '<div class="st-meta">' + esc(s.tag) + "</div>" +
+      '<div class="track" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+      "</button>";
+  }).join("");
+  return '<div class="hero">' +
+    '<div class="glyphline">∫ Σ ′ θ ∞</div>' +
+    '<div class="eyebrow">Built for ASU MAT 266 · Calculus for Engineers II</div>' +
+    '<h1>Own every integral.<br>Ace the <span class="sp">series gauntlet</span>.</h1>' +
+    '<p class="lede">MathSpark is your MAT 266 training ground: short explanations with go-deeper analogies, a formula sheet that mirrors the exam\'s, and typed-answer drills — no multiple choice, you produce the answer like you will on test day.</p>' +
+    "</div>" +
+    '<div class="stepper">' + stepsHtml + "</div>" +
+    '<div class="statrow">' +
+    '<div class="stat"><div class="v num">' + masteryPct() + "%</div><div class=\"k\">course mastery</div></div>" +
+    '<div class="stat"><div class="v num">' + solved + " / " + PROBLEMS.length + '</div><div class="k">problems solved</div></div>' +
+    '<div class="stat"><div class="v num">' + Object.keys(S.prog.rev).length + " / " + CONCEPTS.length + '</div><div class="k">concepts reviewed</div></div>' +
+    '<div class="stat"><div class="v num">' + CONCEPTS.filter(c => c.sec === "calc2").length + '</div><div class="k">calc II concept cards</div></div>' +
+    "</div>" +
+    '<div class="card"><h3>The semester game plan</h3><p class="dim small" style="margin-top:2px">A 15-week arc that front-loads the skills everything else depends on.</p><div class="stack" style="margin-top:12px">' +
+    GAMEPLAN.map((g, i) => '<details class="deeper" ' + (i === 0 ? "open" : "") + '><summary>' + esc(g.h) + '</summary><div class="deep"><p>' + T(g.d) + "</p></div></details>").join("") +
+    "</div></div>" +
+    '<div class="card" style="margin-top:14px"><h3>Point-savers the graders wish you knew</h3><ul style="margin:10px 0 2px;padding-left:20px">' +
+    TIPS.map(t => '<li style="margin:7px 0">' + T(t) + "</li>").join("") + "</ul></div>" +
+    '<p class="small faint" style="margin-top:16px">Coming later to MathSpark: Calc III, differential equations, and linear algebra sections.</p>';
+}
+function viewSection(id){
+  const s = secById(id);
+  let chips = "", list;
+  if (s.topics){
+    chips = '<div class="tagrow" role="group" aria-label="Filter topics">' +
+      '<button class="chip" data-topic="all" aria-pressed="' + (S.topic === "all") + '">All topics</button>' +
+      s.topics.map(t => '<button class="chip" data-topic="' + t.id + '" aria-pressed="' + (S.topic === t.id) + '">' + esc(t.label) + "</button>").join("") + "</div>";
+    list = conceptsOf(id).filter(c => S.topic === "all" || c.topic === S.topic);
+  } else {
+    list = conceptsOf(id);
+  }
+  const wizHtml = (id === "calc2" && (S.topic === "all" || S.topic === "series")) ? wizCard() : "";
+  const pcount = problemsOf(id, s.topics && S.topic !== "all" ? S.topic : null).length;
+  return '<div class="section-head"><div class="eyebrow">MAT 266 · ' + esc(s.tag) + "</div><h2>" + esc(s.name) + '</h2><p class="lede">' + esc(s.blurb) + "</p></div>" +
+    chips +
+    '<div class="stack">' + list.map(conceptCard).join("") + wizHtml + "</div>" +
+    '<div class="row" style="margin-top:18px"><button class="btn" data-gopractice="' + id + '">Drill this section — ' + pcount + ' problems →</button></div>';
+}
+function wizCard(){
+  const node = WIZ.nodes[S.wiz.node];
+  let inner;
+  if (S.wiz.verdict){
+    inner = '<div class="verdict">' + T(S.wiz.verdict.v) + "</div>" +
+      (S.wiz.verdict.tip ? '<div class="note"><span class="note-lbl">Tip</span>' + T(S.wiz.verdict.tip) + "</div>" : "") +
+      '<button class="btn ghost sm" data-wiz="restart" style="margin-top:10px">↺ Start over</button>';
+  } else {
+    inner = '<div class="wq">' + T(node.q) + "</div>" +
+      '<div class="row">' + node.opts.map((o, i) => '<button class="btn ghost sm" data-wiz="' + i + '">' + esc(o.l) + "</button>").join("") + "</div>";
+  }
+  return '<article class="card wiz"><div class="eyebrow" style="color:var(--blue)">Interactive · Which series test?</div>' +
+    (S.wiz.path.length ? '<div class="wpath">' + S.wiz.path.map(esc).join("  →  ") + "</div>" : "") + inner + "</article>";
+}
+function padButtons(pid){
+  const keys = [["x²","^2"],["x³","^3"],["^","^"],["√(","√("],["π","π"],["θ","θ"],["∞","∞"],["⁄","/"],["( )","()"],["sin(","sin("],["cos(","cos("],["tan(","tan("],["ln(","ln("],["arcsin(","arcsin("],["arctan(","arctan("],["e","e"],["+ C","+C"]];
+  return '<div class="pad" role="group" aria-label="Math symbols">' +
+    keys.map(k => '<button type="button" data-ins="' + esc(k[1]) + '" data-pid="' + pid + '" title="Insert ' + esc(k[1]) + '">' + esc(k[0]) + "</button>").join("") + "</div>";
+}
+function probCard(p, idx){
+  const solved = S.prog.solved[p.id];
+  return '<details class="card prob" id="prob-' + p.id + '">' +
+    '<summary><span class="pnum num">' + String(idx + 1).padStart(2, "0") + '</span><span class="ptitle">' + T(p.q) + '</span><span class="pbadges">' + (solved ? '<span class="pill done">✓ solved</span>' : "") + diffPill(p.diff) + "</span></summary>" +
+    '<div class="pbody">' +
+    (p.fmt ? '<div class="fmt">Format: ' + esc(p.fmt) + "</div>" : "") +
+    '<div class="ansrow"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" data-pinput="' + p.id + '" placeholder="Type your answer…">' +
+    '<button class="btn" data-check="' + p.id + '">Check</button>' +
+    '<button class="btn ghost" data-hint="' + p.id + '">Hint</button></div>' +
+    padButtons(p.id) +
+    '<div class="pv" data-pv="' + p.id + '"></div>' +
+    '<div data-fb="' + p.id + '"></div>' +
+    '<div data-hintbox="' + p.id + '"></div>' +
+    '<details class="sol"><summary>Show the worked solution</summary><ol class="steps">' +
+    p.sol.map(st => "<li>" + T(st) + "</li>").join("") +
+    '</ol><div class="kf" style="margin-top:10px"><b class="small" style="font-family:var(--sans)">Answer:&nbsp;</b>' + M(p.disp) + "</div></details>" +
+    "</div></details>";
+}
+function viewPractice(){
+  const f = S.pf;
+  let list = PROBLEMS.filter(p =>
+    (f.sec === "all" || p.sec === f.sec || (f.sec.startsWith("c2:") && p.sec === "calc2" && p.topic === f.sec.slice(3))) &&
+    (!f.diff || p.diff === f.diff) &&
+    (f.status === "all" || (f.status === "solved") === !!S.prog.solved[p.id]));
+  const secChip = (val, lbl) => '<button class="chip" data-pfsec="' + val + '" aria-pressed="' + (f.sec === val) + '">' + lbl + "</button>";
+  const diffChip = (val, lbl) => '<button class="chip" data-pfdiff="' + val + '" aria-pressed="' + (f.diff === val) + '">' + lbl + "</button>";
+  const stChip = (val, lbl) => '<button class="chip" data-pfst="' + val + '" aria-pressed="' + (f.status === val) + '">' + lbl + "</button>";
+  return '<div class="section-head"><div class="eyebrow">Typed answers, like the real exam</div><h2>Practice arena</h2>' +
+    '<p class="lede">No multiple choice — type the answer with real math notation. Use the symbol keys or shortcuts, check instantly, and reveal full worked solutions when you need them.</p></div>' +
+    '<div class="filters"><span class="flbl">Section</span>' +
+    secChip("all", "All") + secChip("prereq", "Prereqs") + secChip("trig", "Trig") + secChip("calc1", "Calc I") + secChip("calc2", "Calc II") +
+    secById("calc2").topics.map(t => secChip("c2:" + t.id, "· " + esc(t.label))).join("") +
+    '<span class="sep"></span><span class="flbl">Difficulty</span>' + diffChip(0, "All") + diffChip(1, "Easy") + diffChip(2, "Medium") + diffChip(3, "Hard") +
+    '<span class="sep"></span>' + stChip("all", "All") + stChip("unsolved", "Unsolved") + stChip("solved", "Solved") +
+    "</div>" +
+    '<div class="kbdhint">Typing shortcuts: <code>x^2</code> → x², <code>sqrt(</code> → √, <code>pi</code> → π, <code>theta</code> → θ, <code>inf</code> → ∞, fractions with <code>/</code>, and <code>arcsin(</code> for sin⁻¹. Press <b>Enter</b> to check.</div>' +
+    '<div class="stack" style="margin-top:14px">' +
+    (list.length ? list.map(probCard).join("") : '<div class="card empty">Nothing matches these filters — loosen one and keep drilling.</div>') +
+    "</div>";
+}
+function viewFormulas(){
+  const q = S.fq.trim().toLowerCase();
+  const match = f => !q || (f.n + " " + f.g + " " + f.t + " " + (f.note || "")).toLowerCase().includes(q);
+  const groups = [];
+  FORMULAS.forEach(f => { if (match(f)){ let g = groups.find(x => x.g === f.g); if (!g){ g = { g: f.g, rows: [] }; groups.push(g); } g.rows.push(f); } });
+  return '<div class="section-head"><div class="eyebrow">Exam-day recall</div><h2>Formula sheet</h2>' +
+    '<p class="lede">Everything MAT 266 expects at your fingertips — searchable. Quiz yourself: read the name, produce the right side before looking.</p></div>' +
+    '<input class="search" type="search" placeholder="Search formulas — try “washer”, “ratio”, “power reduction”…" value="' + esc(S.fq) + '" data-fsearch aria-label="Search formulas">' +
+    (groups.length ? groups.map(g => '<div class="card fgroup" style="margin-bottom:14px"><h3>' + esc(g.g) + "</h3>" +
+      g.rows.map(r => '<div class="frow"><div class="fname">' + esc(r.n) + '</div><div class="ftex">' + M(r.t) + "</div>" + (r.note ? '<div class="fnote">' + esc(r.note) + "</div>" : "") + "</div>").join("") +
+      "</div>").join("") : '<div class="card empty">No formulas match “' + esc(S.fq) + '”.</div>');
+}
+function viewProgress(){
+  const solved = Object.keys(S.prog.solved).length;
+  const attempts = Object.values(S.prog.attempts).reduce((a, b) => a + b, 0);
+  const acc = attempts ? Math.round(100 * solved / Math.max(attempts, solved)) : 0;
+  const rows = [];
+  LEARN.forEach(id => {
+    const s = secById(id);
+    if (s.topics){
+      s.topics.forEach(t => {
+        const ps = problemsOf(id, t.id), done = ps.filter(p => S.prog.solved[p.id]).length;
+        rows.push({ label: "Calc II · " + t.label, done, total: ps.length });
+      });
+    } else {
+      const ps = problemsOf(id), done = ps.filter(p => S.prog.solved[p.id]).length;
+      rows.push({ label: s.label, done, total: ps.length });
+    }
+  });
+  return '<div class="section-head"><div class="eyebrow">Know thy weaknesses</div><h2>Progress</h2>' +
+    '<p class="lede">Solved problems by topic — the short bars are your study list for the next session.</p></div>' +
+    '<div class="statrow">' +
+    '<div class="stat"><div class="v num">' + masteryPct() + '%</div><div class="k">overall mastery</div></div>' +
+    '<div class="stat"><div class="v num">' + solved + '</div><div class="k">problems solved</div></div>' +
+    '<div class="stat"><div class="v num">' + attempts + '</div><div class="k">total checks</div></div>' +
+    '<div class="stat"><div class="v num">' + acc + '%</div><div class="k">solve rate</div></div>' +
+    "</div>" +
+    '<div class="card"><h3 style="margin-bottom:8px">Problems solved by topic</h3>' +
+    rows.map(r => {
+      const pct = r.total ? Math.round(100 * r.done / r.total) : 0;
+      return '<div class="barrow"><div class="bl">' + esc(r.label) + '</div><div class="track" role="img" aria-label="' + esc(r.label) + ": " + r.done + " of " + r.total + ' solved"><i style="width:' + pct + '%"></i></div><div class="bv">' + r.done + " / " + r.total + "</div></div>";
+    }).join("") +
+    "</div>" +
+    '<div class="card" style="margin-top:14px"><h3>Concepts reviewed</h3>' +
+    LEARN.map(id => {
+      const cs = conceptsOf(id), done = cs.filter(c => S.prog.rev[c.id]).length, pct = cs.length ? Math.round(100 * done / cs.length) : 0;
+      return '<div class="barrow"><div class="bl">' + esc(secById(id).label) + '</div><div class="track"><i style="width:' + pct + '%;background:var(--spark)"></i></div><div class="bv">' + done + " / " + cs.length + "</div></div>";
+    }).join("") +
+    "</div>" +
+    '<div class="row" style="margin-top:16px"><button class="btn ghost" data-reset>Reset all progress</button></div>';
+}
+
+/* ================= Render & wire ================= */
+function navHtml(forRail){
+  return SECTIONS.filter(s => s.nav).map(s =>
+    "<button data-go=\"" + s.id + '" aria-current="' + (S.route === s.id ? "page" : "false") + '">' +
+    (forRail ? '<span class="ic">' + s.icon + "</span>" : "") + esc(s.label) + "</button>").join("");
+}
+function render(){
+  $("#railnav").innerHTML = navHtml(true);
+  $("#chipnav").innerHTML = navHtml(false);
+  const pct = masteryPct();
+  $("#railmastery").innerHTML = '<div class="lbl"><span>Course mastery</span><b>' + pct + '%</b></div><div class="track"><i style="width:' + pct + '%"></i></div>';
+  $("#tbprog").textContent = pct + "% mastered";
+  const v = $("#view");
+  if (S.route === "home") v.innerHTML = viewHome();
+  else if (LEARN.includes(S.route)) v.innerHTML = viewSection(S.route);
+  else if (S.route === "practice") v.innerHTML = viewPractice();
+  else if (S.route === "formulas") v.innerHTML = viewFormulas();
+  else if (S.route === "progress") v.innerHTML = viewProgress();
+  v.innerHTML += '<footer class="pagefoot"><span>MathSpark ⚡ study companion for ASU MAT 266</span><span>Not affiliated with ASU — always follow your instructor\'s syllabus</span></footer>';
+  v.querySelectorAll(".figslot").forEach(el => { const f = FIGS[el.dataset.fig]; if (f) el.innerHTML = f(); });
+}
+function go(route){
+  S.route = route;
+  if (route !== "calc2") S.topic = S.topic; // topic persists for calc2 returns
+  render();
+  window.scrollTo({ top: 0 });
+}
+function insertAt(input, text){
+  const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s;
+  input.value = input.value.slice(0, s) + text + input.value.slice(e);
+  const caret = text === "()" ? s + 1 : s + text.length;
+  input.focus(); input.setSelectionRange(caret, caret);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function prettyInput(raw){
+  if (!raw.trim()) return "";
+  let s = raw.replace(/\s+/g, " ").trim();
+  s = s.replace(/\bpi\b/g, "π").replace(/\btheta\b/g, "θ").replace(/\binf(inity)?\b/g, "∞");
+  s = s.replace(/sqrt\(/g, "√(").replace(/\*/g, "·");
+  for (let k = 0; k < 6; k++){ const t = s.replace(/√\(([^()]*)\)/g, "#sqrt{$1}"); if (t === s) break; s = t; }
+  s = s.replace(/\^\((-?[^()]*)\)/g, "^{$1}").replace(/\^(-?[0-9.]+)/g, "^{$1}");
+  return M(s);
+}
+function updatePreview(pid){
+  const inp = document.querySelector('[data-pinput="' + pid + '"]');
+  const pv = document.querySelector('[data-pv="' + pid + '"]');
+  if (!inp || !pv) return;
+  pv.innerHTML = inp.value.trim() ? '<span class="pv-lbl">You wrote</span>' + prettyInput(inp.value) : "";
+}
+function runCheck(pid){
+  const p = PROBLEMS.find(x => x.id === pid);
+  const inp = document.querySelector('[data-pinput="' + pid + '"]');
+  const fb = document.querySelector('[data-fb="' + pid + '"]');
+  if (!p || !inp || !fb) return;
+  S.prog.attempts[pid] = (S.prog.attempts[pid] || 0) + 1;
+  const res = checkAnswer(p, inp.value);
+  if (res.ok){
+    S.prog.solved[pid] = 1;
+    fb.innerHTML = '<div class="fb good" role="status"><span class="fbi">✓</span><span><b>Correct.</b> ' + (S.prog.attempts[pid] === 1 ? "First try — exam-ready." : "Locked in.") + " It's now counted in your mastery.</span></div>";
+    const badge = document.querySelector('#prob-' + pid + " .pbadges");
+    if (badge && !badge.querySelector(".done")) badge.insertAdjacentHTML("afterbegin", '<span class="pill done">✓ solved</span>');
+  } else {
+    fb.innerHTML = '<div class="fb bad" role="status"><span class="fbi">✗</span><span><b>Not yet.</b> ' + esc(res.msg || "Check your algebra — or peek at the hint, then try again.") + "</span></div>";
+  }
+  saveProg();
+  const railPct = masteryPct();
+  $("#railmastery").innerHTML = '<div class="lbl"><span>Course mastery</span><b>' + railPct + '%</b></div><div class="track"><i style="width:' + railPct + '%"></i></div>';
+  $("#tbprog").textContent = railPct + "% mastered";
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset]");
+  if (!t) return;
+  if (t.dataset.go){ go(t.dataset.go); }
+  else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
+  else if (t.dataset.topic){ S.topic = t.dataset.topic; render(); }
+  else if (t.dataset.rev){
+    const id = t.dataset.rev;
+    if (S.prog.rev[id]) delete S.prog.rev[id]; else S.prog.rev[id] = 1;
+    saveProg(); render();
+  }
+  else if (t.dataset.check){ runCheck(t.dataset.check); }
+  else if (t.dataset.hint){
+    const p = PROBLEMS.find(x => x.id === t.dataset.hint);
+    const box = document.querySelector('[data-hintbox="' + p.id + '"]');
+    if (box) box.innerHTML = box.innerHTML ? "" : '<div class="hintbox"><b>Hint:</b> ' + T(p.hint) + "</div>";
+  }
+  else if (t.dataset.ins != null){
+    const inp = document.querySelector('[data-pinput="' + t.dataset.pid + '"]');
+    if (inp) insertAt(inp, t.dataset.ins);
+  }
+  else if (t.dataset.pfsec != null){ S.pf.sec = t.dataset.pfsec; render(); }
+  else if (t.dataset.pfdiff != null){ S.pf.diff = +t.dataset.pfdiff; render(); }
+  else if (t.dataset.pfst != null){ S.pf.status = t.dataset.pfst; render(); }
+  else if (t.dataset.wiz != null){
+    if (t.dataset.wiz === "restart"){ S.wiz = { node: WIZ.start, path: [] }; }
+    else {
+      const node = WIZ.nodes[S.wiz.node], opt = node.opts[+t.dataset.wiz];
+      S.wiz.path.push(opt.l);
+      if (opt.next) S.wiz.node = opt.next;
+      else S.wiz.verdict = opt;
+    }
+    render();
+  }
+  else if (t.dataset.reset != null){
+    if (confirm("Reset all progress? Solved problems, reviews, and attempt counts will be cleared.")){
+      S.prog = { rev: {}, solved: {}, attempts: {} }; saveProg(); render();
+    }
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-pinput]")) updatePreview(e.target.dataset.pinput);
+  if (e.target.matches("[data-fsearch]")){ S.fq = e.target.value;
+    const box = e.target; const pos = box.selectionStart;
+    render();
+    const nb = document.querySelector("[data-fsearch]");
+    if (nb){ nb.focus(); nb.setSelectionRange(pos, pos); }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("[data-pinput]")){ e.preventDefault(); runCheck(e.target.dataset.pinput); }
+});
+
+/* Self-test hooks (used by automated QA; harmless in production) */
+window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S };
+render();
+</script>
+
+</body>
+</html>
