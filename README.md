@@ -2,8 +2,11 @@
 
 **An interactive calculus study app, built to ace ASU MAT 266 (Calculus for Engineers II).**
 
+**Live app: https://josiahdowdy.github.io/MathSpark/**
+
 MathSpark is a single-file web app — no build step, no dependencies, no server. Open
-`index.html` in any browser and start studying. Progress is saved locally in the browser.
+`index.html` in any browser and start studying, or just use the live link above.
+Progress is saved locally in the browser.
 
 ## What's inside
 
