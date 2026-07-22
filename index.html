@@ -23,6 +23,9 @@
   --spark: #eda100;
   --spark-text: #7d5600;
   --spark-wash: rgba(237, 161, 0, 0.09);
+  --simple: #1baf7a;
+  --simple-text: #0b6b48;
+  --simple-wash: rgba(27, 175, 122, 0.09);
   --blue: #2a78d6;
   --blue-deep: #1c5cab;
   --blue-wash: rgba(42, 120, 214, 0.10);
@@ -54,6 +57,9 @@
     --spark: #f2b31c;
     --spark-text: #f2b31c;
     --spark-wash: rgba(242, 179, 28, 0.10);
+    --simple: #199e70;
+    --simple-text: #3ddb9e;
+    --simple-wash: rgba(25, 158, 112, 0.14);
     --blue: #3987e5;
     --blue-deep: #6da7ec;
     --blue-wash: rgba(57, 135, 229, 0.14);
@@ -81,6 +87,9 @@
   --spark: #f2b31c;
   --spark-text: #f2b31c;
   --spark-wash: rgba(242, 179, 28, 0.10);
+  --simple: #199e70;
+  --simple-text: #3ddb9e;
+  --simple-wash: rgba(25, 158, 112, 0.14);
   --blue: #3987e5;
   --blue-deep: #6da7ec;
   --blue-wash: rgba(57, 135, 229, 0.14);
@@ -107,6 +116,9 @@
   --spark: #eda100;
   --spark-text: #7d5600;
   --spark-wash: rgba(237, 161, 0, 0.09);
+  --simple: #1baf7a;
+  --simple-text: #0b6b48;
+  --simple-wash: rgba(27, 175, 122, 0.09);
   --blue: #2a78d6;
   --blue-deep: #1c5cab;
   --blue-wash: rgba(42, 120, 214, 0.10);
@@ -259,6 +271,24 @@ details.deeper .deep { padding: 6px 2px 4px; color: var(--ink); max-width: 68ch;
   font-family: var(--serif); font-style: italic; font-size: 14.5px; max-width: 66ch;
 }
 .note .note-lbl { display: block; font-family: var(--sans); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--spark-text); margin-bottom: 3px; }
+.eli5 {
+  border-left: 3px solid var(--simple); background: var(--simple-wash);
+  border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0 4px;
+  font-size: 14px; max-width: 66ch;
+}
+.eli5 .eli5-lbl { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--simple-text); margin-bottom: 3px; }
+details.usecases { margin: 12px 0 4px; }
+details.usecases > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  color: var(--simple-text); font-size: 13px; font-weight: 600; padding: 4px 2px; user-select: none;
+}
+details.usecases > summary::-webkit-details-marker { display: none; }
+details.usecases > summary::before { content: "▸"; transition: transform 0.15s; font-size: 11px; }
+details[open].usecases > summary::before { transform: rotate(90deg); }
+.uc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 8px; }
+.uc-item { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.uc-item .uc-role { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+.uc-item p { margin: 0; font-size: 13px; color: var(--ink2); line-height: 1.5; }
 .tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; }
 .tagrow .chip, .filters .chip {
   font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 5px 13px;
@@ -1238,6 +1268,420 @@ const TIPS = [
   "Know $ln x ≪ x^{p} ≪ e^{x} ≪ n!$ — half of the series unit is this one inequality.",
   "Endpoints of an interval of convergence are ALWAYS checked separately, by hand, every time."
 ];
+/* ============ Concept extras: ELI5 + real-world uses ============
+   Merged onto CONCEPTS by id. Kept separate from the concept definitions
+   so this content can be extended without touching the core data files. */
+const EXTRAS = {
+  "pq-exp": {
+    eli5: "If you clap 3 times, then clap 5 more times, you clapped 8 times total — that's what happens when you multiply x³ times x⁵, the little numbers just add up to x⁸. A negative little number just means 'flip me upside down and turn me into a fraction.'",
+    uses: {
+      electrician: "Signal strength dropping with distance follows an inverse-square relationship — that's negative exponents at work.",
+      engineer: "Doubling a beam's width doesn't just double its strength — strength scales with a power of the dimension, so exponent rules predict how much stronger a part gets as it grows.",
+      designer: "Scaling a logo or icon by a factor doesn't scale its area the same way — area grows by the square of the scale factor, which is exponent math in action."
+    }
+  },
+  "pq-log": {
+    eli5: "Logs answer 'how many times do I have to double something to get this big number?' If you keep doubling one penny — 1, 2, 4, 8, 16 — a log tells you how many doublings it took.",
+    uses: {
+      electrician: "The decibel scale for signal loss is logarithmic — a 'small' dB change on a spec sheet can mean a big real-world power difference.",
+      engineer: "Charging and discharging curves in RC/RL circuits follow e^x curves, so logs are how you solve for 'how long until this settles.'",
+      designer: "Perceived brightness and loudness don't scale linearly with physical intensity — human senses respond logarithmically, which is why volume and brightness sliders are often built on a log curve."
+    }
+  },
+  "pq-cts": {
+    eli5: "It's like repacking a messy backpack into a neat square box, with one small item left over that doesn't fit — now you can see exactly how big the box is and how far off-center the leftover bit sits.",
+    uses: {
+      electrician: "Finding the peak power point in an AC circuit (max power transfer) often means completing the square on a power equation to find the vertex.",
+      engineer: "Locating the minimum stress point or the peak of a parabolic load curve on a beam comes down to completing the square to find the vertex.",
+      designer: "Drawing a perfectly smooth arch or parabolic curve (a suspension cable, a logo swoosh) means knowing exactly where its vertex sits."
+    }
+  },
+  "pq-rat": {
+    eli5: "It's like splitting a pizza fairly: you figure out how many whole slices each person's share equals, and if there's a little bit left over, that's the remainder.",
+    uses: {
+      electrician: "Combining resistors in parallel means adding fractions with different denominators — the exact skill used to combine rational expressions.",
+      engineer: "Transfer functions in control systems are ratios of polynomials, and simplifying them by division reveals the system's natural response.",
+      designer: "Fitting one aspect-ratio frame exactly inside another (like 16:9 video inside a square canvas) means simplifying and dividing expressions to find the exact fit."
+    }
+  },
+  "pq-fn": {
+    eli5: "A function is a machine: put a number in, get a number out. Composition is feeding one machine's output straight into a second machine. An inverse is a machine that undoes what the first one did, like rewind.",
+    uses: {
+      electrician: "Converting between AC voltage and current through impedance, then back again, is applying a function and then its inverse.",
+      engineer: "Sensor calibration curves are functions, and converting a raw sensor reading back to a real-world unit means applying the inverse function.",
+      designer: "Color-space conversions, like RGB to HSL and back, are functions and their inverses — get it wrong and colors drift when you round-trip them."
+    }
+  },
+  "pq-solve": {
+    eli5: "Solving an equation is like peeling an onion: you undo the outside layer first, then the next, until just the number you want is left standing alone.",
+    uses: {
+      electrician: "Finding what resistor value gives a target current means isolating the unknown in Ohm's law — the same peeling-back process.",
+      engineer: "Figuring out how long a battery lasts, or when a tank drains to a certain level, usually means solving an exponential or rate equation for time.",
+      designer: "Finding the font size or spacing that makes text fit exactly inside a fixed box means solving an equation for the one unknown."
+    }
+  },
+
+  "tr-unit": {
+    eli5: "Imagine spinning a bike pedal around in a circle. Sine tells you how high the pedal is off the ground, and cosine tells you how far forward or back it is. The unit circle just makes the pedal's arm exactly 1 unit long.",
+    uses: {
+      electrician: "AC voltage and current literally trace a sine wave over time — the unit circle is the mathematical generator behind every AC waveform you measure.",
+      engineer: "Resolving a force into horizontal and vertical components, like wind load on a sign or tension in a cable, uses cosine and sine directly.",
+      designer: "Placing icons evenly around a dial or radial menu means plugging angles into cosine and sine to get their x, y positions."
+    }
+  },
+  "tr-pyth": {
+    eli5: "No matter how you tilt a ladder against a wall, its height and its base distance always relate the same fixed way — this identity is just that rule written in sine and cosine instead of feet.",
+    uses: {
+      electrician: "In AC power, real power, reactive power, and apparent power form a right triangle — this identity is exactly why power-factor calculations work.",
+      engineer: "Combining perpendicular force or velocity components back into one magnitude, like a resultant force, relies on this identity.",
+      designer: "Snapping a dragged handle to stay exactly on a circular path, like a rotation control, uses this identity to keep the point locked to the circle."
+    }
+  },
+  "tr-double": {
+    eli5: "If you know how tall you are, this trick tells you how tall you'd be at exactly double your current 'spin angle' — no new measuring, just a shortcut formula.",
+    uses: {
+      electrician: "Power delivered to a resistive AC load oscillates at double the frequency of the voltage — power-reduction identities are exactly why P = V²/R simplifies the way it does.",
+      engineer: "Checking for unwanted double- or triple-frequency signals in a system (harmonic distortion) is built directly on double-angle identities.",
+      designer: "Smooth pulsing or 'breathing' animations, where opacity or scale oscillates faster than the base motion, often use a doubled-angle wave underneath."
+    }
+  },
+  "tr-inv": {
+    eli5: "If sine tells you 'how high is the swing at this angle,' arcsine answers the reverse question: 'the swing is this high — what angle is it at?'",
+    uses: {
+      electrician: "Calculating the phase angle between voltage and current, the power-factor angle, from a measured ratio requires arctan or arccos.",
+      engineer: "Finding the angle of a ramp from its rise and run, or the angle a robotic joint must rotate to reach a target, is solved with inverse trig.",
+      designer: "Figuring out what rotation angle makes an object point exactly at the cursor, common in interactive graphics, is an arctan calculation."
+    }
+  },
+  "tr-eq": {
+    eli5: "It's a treasure hunt: you're told 'the ride is at height 0.5' and you have to find every angle on the whole wheel where that's true — there's more than one spot.",
+    uses: {
+      electrician: "Finding every moment in a cycle when an AC signal crosses zero or hits a threshold, for triggering or timing circuits, means solving a trig equation over one full period.",
+      engineer: "Determining every angle at which a rotating part experiences peak stress across a full rotation requires solving a trig equation, not just one answer.",
+      designer: "Timing a looping animation so an element passes through a specific position multiple times per loop means solving for every matching angle."
+    }
+  },
+  "tr-tri": {
+    eli5: "Once you know one angle and one side of a right triangle, the triangle basically fills itself in — like a puzzle where one piece tells you where all the others go.",
+    uses: {
+      electrician: "Conduit bending uses right-triangle trig directly — calculating offset and travel distances for bends around obstacles.",
+      engineer: "Surveying and structural layout, finding an unreachable height or span, is classic right-triangle trig applied in the field.",
+      designer: "Hand-laying-out isometric or angled illustrations relies on right-triangle relationships to keep proportions accurate."
+    }
+  },
+
+  "c1-lim": {
+    eli5: "It's like walking toward a door that might be locked — a limit is where you're headed, even if you never actually get to open it. If the door IS there and unlocked, that's continuity.",
+    uses: {
+      electrician: "A circuit's steady-state voltage as time goes to infinity is a limit — it tells you where the system settles after switching noise dies out.",
+      engineer: "Stress right at a sharp corner or hole in a material is analyzed as a limit — the value the stress approaches as you get infinitely close to the point.",
+      designer: "Smooth animation-easing curves are built so motion approaches its final position as a limit, avoiding an abrupt, unnatural stop."
+    }
+  },
+  "c1-lhop": {
+    eli5: "If two racers cross the finish line at the exact same moment, you can't tell who was 'winning' from the finish photo alone — so you check who was running faster right at that instant instead.",
+    uses: {
+      electrician: "Comparing how fast two competing effects, like resistive heating versus inductive decay, actually dominate as a circuit reaches equilibrium often needs L'Hôpital's rule.",
+      engineer: "Vibration analysis on a critically-damped system can produce a 0/0 form — L'Hôpital's rule resolves what the system is actually doing at that exact point.",
+      designer: "Comparing whether one easing curve visually 'wins' over another as both approach the same endpoint is the same 0/0 comparison L'Hôpital's rule resolves."
+    }
+  },
+  "c1-der": {
+    eli5: "A derivative is a speedometer for anything that changes — the product and chain rules are just the correct way to read the speedometer when two things are changing together, like a car with a spinning wheel.",
+    uses: {
+      electrician: "Voltage across an inductor is the derivative of current with respect to time (V = L·di/dt) — the chain rule shows up whenever that current is itself more complex.",
+      engineer: "Finding the exact moment a machine part hits maximum velocity or acceleration means differentiating a position function, often through several nested layers.",
+      designer: "Making a drag-and-resize interaction feel responsive means computing how fast an on-screen value should change per pixel of mouse movement — a derivative in real time."
+    }
+  },
+  "c1-table": {
+    eli5: "It's like a two-way dictionary: you learn that 'sin' translates to 'cos' going one direction, and if you ever need to translate back, you just read the dictionary backwards.",
+    uses: {
+      electrician: "Reconstructing total energy used from a power-vs-time graph requires antiderivatives — going backward from rate to total.",
+      engineer: "Going from a known acceleration profile, say from an accelerometer, back to velocity and position requires antiderivatives from this exact table.",
+      designer: "Building a custom animation-easing function from a desired rate-of-change curve means knowing which antiderivative produces that motion."
+    }
+  },
+  "c1-ftc": {
+    eli5: "Your car's speedometer, how fast you're going right now, and your odometer, how far you've gone in total, are secretly connected — this theorem is the exact rule connecting them.",
+    uses: {
+      electrician: "Total charge delivered by a varying current is the integral of that current over time — this theorem is why 'area under the current graph' equals coulombs.",
+      engineer: "Computing total work done by a variable force, or total energy from a fluctuating power signal, relies on FTC to convert a rate into a total.",
+      designer: "Calculating total scroll or motion distance in a physics-based animation from a changing velocity curve uses this exact rate-to-total relationship."
+    }
+  },
+  "c1-usub": {
+    eli5: "It's like unwrapping a present: the tricky integral is gift-wrapped inside a simpler one, and u-substitution is just carefully peeling the wrapping paper off so you can see what's really inside.",
+    uses: {
+      electrician: "Computing RMS voltage or energy dissipated from a sinusoidal signal almost always requires a substitution to simplify the sin²/cos² term first.",
+      engineer: "Finding the centroid or moment of inertia of an oddly-shaped bracket or beam cross-section commonly needs a substitution to make the integral solvable.",
+      designer: "Computing the total length of a curved SVG path for a 'draw-on' animation requires substitution-based integration under the hood."
+    }
+  },
+
+  "c2-ibp": {
+    eli5: "Imagine you're stuck cleaning a huge messy room. Instead of doing it all yourself, you trade jobs with a friend so you each end up with an easier task than you started with — that trade is what integration by parts does to a hard integral.",
+    uses: {
+      electrician: "Computing energy stored or dissipated when voltage and current are both changing together, like a capacitor charging through a varying source, can require integration by parts.",
+      engineer: "Finding the center of mass of a component whose density or shape is described by a product of functions, like x·e^x, typically needs integration by parts.",
+      designer: "Calculating accumulated motion in an animation where two changing factors multiply together, like decaying speed times a growing size, can require this technique."
+    }
+  },
+  "c2-trigint": {
+    eli5: "If a wave pattern repeats itself in a lopsided way (an odd power), you can peel off one copy of the wave and swap the rest for something easier. If it's evenly balanced (an even power), you flatten the whole thing into simpler waves first.",
+    uses: {
+      electrician: "Computing average or RMS power from AC voltage and current waveforms requires integrating sin² or cos² terms — exactly the even-power case.",
+      engineer: "Analyzing vibration energy or acoustic intensity from oscillating signals means integrating powers of sine and cosine over a cycle.",
+      designer: "Calculating the average brightness of a pulsing light animation over one full cycle means integrating a squared sine wave."
+    }
+  },
+  "c2-trigsub": {
+    eli5: "A square root with a hidden circle inside it is wearing a disguise. Trig substitution is like putting on special glasses that make the disguise fall away so the circle underneath is easy to work with.",
+    uses: {
+      electrician: "Calculating the magnetic field or inductance around a circular coil often produces integrals with √(a²−x²) terms that need trig substitution.",
+      engineer: "Finding the arc length or surface area of a curved or domed structure, like a tank head or dome roof, frequently produces this exact radical form.",
+      designer: "Computing exact fill areas inside circular or elliptical UI elements, like a circular progress ring, can lead to these same radical integrals."
+    }
+  },
+  "c2-pf": {
+    eli5: "A smoothie is a blend of fruits you can't separate by looking at it. Partial fractions is un-blending a mixed math expression back into the individual simple fruits it was made from.",
+    uses: {
+      electrician: "Analyzing circuit response with Laplace transforms almost always ends with a rational function that must be broken into partial fractions to convert back into a real-world time signal.",
+      engineer: "Control-system design, finding how a system responds over time from its transfer function, relies on partial fractions to invert the transform.",
+      designer: "Decomposing a complex blending curve defined as a ratio of polynomials into simpler pieces uses the exact same partial-fraction breakdown."
+    }
+  },
+  "c2-strategy": {
+    eli5: "It's like a doctor doing triage: you don't run every test on every patient — you glance at the symptoms first, then pick the one test that actually fits.",
+    uses: {
+      electrician: "Quickly recognizing whether a circuit equation calls for a simple lookup, a substitution, or a full partial-fraction breakdown saves real time when troubleshooting.",
+      engineer: "On the job, problems rarely come with a label — recognizing the shape of an integral quickly separates an efficient analysis from an hours-long one.",
+      designer: "Choosing the fastest way to compute a curve's length or fill area, exact formula versus approximation, is the same triage skill applied to a design tool's math engine."
+    }
+  },
+  "c2-numint": {
+    eli5: "If a coastline is too wiggly to measure with a straight ruler, you can lay down a bunch of short straight or gently curved planks along it and add up their lengths — that's numerical integration.",
+    uses: {
+      electrician: "Estimating total energy usage from a real, noisy power-meter reading, not a clean formula, means numerically integrating the recorded data points.",
+      engineer: "When a load or stress function comes from sensor data instead of a clean formula, Simpson's or the trapezoid rule is how you still get an accurate total.",
+      designer: "Estimating the length of a hand-drawn or freeform bezier path for animation timing uses the same trapezoid-style approximation."
+    }
+  },
+  "c2-improper": {
+    eli5: "An infinitely long trumpet can still only hold a little bit of paint if it narrows fast enough — improper integrals are how you check whether an endless shape still adds up to a finite amount.",
+    uses: {
+      electrician: "Total energy dissipated by a capacitor discharging forever, in theory, is computed as an improper integral — the exponential decay guarantees a finite answer.",
+      engineer: "Checking whether a system's response settles with finite total energy as time goes to infinity, a key stability check, is literally an improper integral test.",
+      designer: "An animation that decays forever but should feel finished, like a spring settling, relies on the same convergence idea — the leftover motion shrinks fast enough to feel done."
+    }
+  },
+
+  "c2-area": {
+    eli5: "Picture two wiggly rivers running side by side — the land between them is what you're measuring, strip by strip, all the way down.",
+    uses: {
+      electrician: "Comparing total energy delivered by two different voltage or current profiles over time means finding the area between their curves.",
+      engineer: "Calculating material saved or removed, like the extra metal cut away when machining a part to a new profile, is the area between the old and new curve.",
+      designer: "Measuring the visual gap or overlap between two curved shapes in a layout is this exact same idea."
+    }
+  },
+  "c2-disks": {
+    eli5: "Imagine slicing a vase into thin coin-shaped discs and stacking them back up — adding up all those coins gives you the vase's total volume. If the vase is hollow, each coin is a washer with a hole in the middle.",
+    uses: {
+      electrician: "Estimating the volume of insulation or potting compound needed to fill a tapered enclosure uses the disk/washer method.",
+      engineer: "Calculating the volume, and therefore weight or material cost, of a machined part with a curved profile, like a nozzle or turbine blade, is a textbook disk/washer problem.",
+      designer: "Figuring out how much material a lathe-turned or rotationally symmetric object, like a vase or a knob, will need uses exactly this method."
+    }
+  },
+  "c2-shells": {
+    eli5: "Think of tree rings: each thin ring wraps all the way around the trunk, and stacking up all the rings' wood gives you the tree's total volume.",
+    uses: {
+      electrician: "Estimating the length of wire needed to wind a coil of a certain shape around a core uses the same wrap-around-and-stack shell logic.",
+      engineer: "Calculating volume for a part that's awkward to slice perpendicular to its axis, like a component with an irregular radial profile, is exactly when shells beat disks.",
+      designer: "Estimating material for a rolled or coiled object, like a rolled poster's core, uses the shell method's unroll-it-flat logic."
+    }
+  },
+  "c2-arc": {
+    eli5: "If you walked along a winding trail, your pedometer would count more steps than a bird flying straight across — arc length is measuring the trail itself, following every twist and turn.",
+    uses: {
+      electrician: "Estimating how much cable or conduit is needed to follow a curved installation path, around a ceiling arc for example, is an arc-length calculation.",
+      engineer: "Determining the actual material needed to form a curved bracket or pipe bend, not just the straight-line distance, requires arc length.",
+      designer: "Calculating exactly how much stroke material a curved SVG or laser-cut shape needs uses this same formula."
+    }
+  },
+  "c2-work": {
+    eli5: "If lifting one heavy box takes some effort, lifting a box that gets lighter as you go, like emptying a bucket while carrying it, takes a changing amount of effort at every step — work adds up all those changing efforts.",
+    uses: {
+      electrician: "Calculating energy needed to charge a capacitor from a varying voltage source, since the 'force' changes as charge builds up, is a work integral.",
+      engineer: "Determining the energy required to compress a spring or pump fluid out of an irregular tank are classic work-integral problems in mechanical design.",
+      designer: "Simulating realistic physics in an interactive product, like a spring-loaded toggle or a drag-resistance slider, means modeling the same changing-force work calculation."
+    }
+  },
+  "c2-avg": {
+    eli5: "If you froze a choppy ocean and let it settle flat, the flat water level is the 'average value' — same total water, just evened out.",
+    uses: {
+      electrician: "RMS voltage and average power calculations for AC circuits are both average-value-of-a-function problems.",
+      engineer: "Finding the average stress across a beam's cross-section, or the average temperature across a heated plate, uses this exact formula.",
+      designer: "Computing the average brightness across a gradient or image region for accessibility contrast checks is an average-value calculation."
+    }
+  },
+
+  "c2-sep": {
+    eli5: "It's like sorting laundry before doing a wash — you can't run the machine (integrate) until all the 'y' clothes are in one pile and all the 'x' clothes are in the other.",
+    uses: {
+      electrician: "The charging and discharging curve of an RC circuit, capacitor voltage over time, comes directly from solving a separable differential equation.",
+      engineer: "Modeling how fast a tank drains or a rod cools over time starts as a separable differential equation.",
+      designer: "Building a believable 'settle into place' animation, where speed depends on how far you still have to go, is modeled with a separable differential equation."
+    }
+  },
+  "c2-growth": {
+    eli5: "Imagine popcorn where half the unpopped kernels pop every five minutes, forever — no matter how much you started with, the amount left always cuts in half on the same clock. That's exponential decay.",
+    uses: {
+      electrician: "Capacitor and inductor charge/discharge curves follow exactly this exponential growth/decay model — the basis of RC and RL time-constant calculations.",
+      engineer: "Predicting a hot part's cooling rate to room temperature, or radioactive decay for safety calculations, uses Newton's law of cooling directly.",
+      designer: "Natural-feeling 'ease-out' animations, fast at first and slowing down forever, are often literally built from this exact exponential decay formula."
+    }
+  },
+
+  "c2-seq": {
+    eli5: "A frog hops halfway to a wall each time — 1/2, then 3/4, then 7/8 of the way there. It never quite touches the wall, but you can tell exactly where it's headed.",
+    uses: {
+      electrician: "Successive readings from a sampled sensor form a sequence — checking whether it settles down tells you if the system is stable.",
+      engineer: "Iterative design methods, each round of a calculation refining the last, rely on the sequence of results converging to a final answer.",
+      designer: "A sequence of animation keyframes that should settle smoothly into a final resting state needs to behave like a converging sequence, not jump around forever."
+    }
+  },
+  "c2-geo": {
+    eli5: "Drop a bouncy ball that always bounces back up to half its last height. It bounces forever, but if you add up every single bounce height, the total distance is still just a normal, finite number.",
+    uses: {
+      electrician: "Total energy dissipated by an oscillating signal that decays by a fixed ratio each cycle, like ringing in a circuit, sums to a geometric series.",
+      engineer: "Total deflection of a structure under repeated, diminishing load cycles can be modeled as a geometric series.",
+      designer: "A bouncing UI animation that repeats with each bounce shrinking by the same fraction has a total settle time and distance calculable via geometric series."
+    }
+  },
+  "c2-div": {
+    eli5: "To stack infinitely many bricks into a tower of a normal, finite height, the bricks have to get smaller and smaller. If they don't shrink toward nothing, the tower just keeps growing forever.",
+    uses: {
+      electrician: "Checking whether a repeated pulse train's total energy stays bounded starts with this quick check: does each pulse's contribution shrink toward zero?",
+      engineer: "Before running a full convergence analysis on an iterative simulation, this is the fast first sanity check on whether the process is even stabilizing.",
+      designer: "Before diving into complex animation math, this is the gut check: does each successive step get smaller? If not, the effect will never settle."
+    }
+  },
+  "c2-int": {
+    eli5: "A staircase and a smooth ramp climbing the same hill either both reach the top or both go on forever — if you know about the ramp, you know about the stairs.",
+    uses: {
+      electrician: "Some circuit stability checks compare a discrete sum of decaying signal contributions to a continuous integral to prove the total settles to a finite value.",
+      engineer: "Fatigue-accumulation models that sum damage contributions over many discrete cycles can be checked for boundedness using this same staircase-vs-ramp comparison.",
+      designer: "Checking whether a repeating pattern of shrinking design elements, like nested cards, has a total size that stays finite uses this same reasoning."
+    }
+  },
+  "c2-cmp": {
+    eli5: "You don't need a stopwatch to know a jogger who never falls behind a marathon runner will also finish the race — you just compare them to something you already understand.",
+    uses: {
+      electrician: "Estimating whether total harmonic content in a distorted signal stays bounded often means comparing it to a known, well-behaved reference series.",
+      engineer: "Comparing a complicated real-world load or error series to a simpler, already-understood model series is a common shortcut in tolerance analysis.",
+      designer: "Judging whether a complex custom animation curve settles as nicely as a known reference easing curve is the same comparison logic, applied visually."
+    }
+  },
+  "c2-alt": {
+    eli5: "A pendulum swings past its resting point, comes back a little short, swings past again a little less — you can always guess how close it is to finally stopping, just from how big the last swing was.",
+    uses: {
+      electrician: "Estimating error in a feedback loop that overshoots and undershoots a target uses this exact bound to know how many correction terms are 'good enough.'",
+      engineer: "Truncating an alternating series approximation, common in vibration models, with a guaranteed error bound tells you exactly how many terms you need for a required precision.",
+      designer: "An oscillating settle animation, overshoot then undershoot then repeat, has a predictable shrinking error at each swing — useful for deciding how many bounces before it looks done."
+    }
+  },
+  "c2-ratio": {
+    eli5: "If your allowance shrinks by 10% every week, all your future allowances add up to a normal total amount. If it stays the same or grows, you could get paid forever and never stop.",
+    uses: {
+      electrician: "Determining whether a feedback system's repeated correction signal shrinks fast enough to be stable, rather than growing out of control, is a ratio-test-style check.",
+      engineer: "Checking whether an iterative numerical solver actually converges, and how fast, uses the same ratio-of-successive-terms logic.",
+      designer: "Verifying that a recursive visual effect, like nested shapes shrinking by a fixed ratio, actually terminates in a finite size uses this exact test."
+    }
+  },
+  "c2-abs": {
+    eli5: "A trustworthy piggy bank total stays the same no matter what order you count the coins in. A shaky total only balances because lucky pluses and minuses happened to land in a specific order — shuffle them and the total can change.",
+    uses: {
+      electrician: "Signal-processing sums that depend on the order terms are added, a red flag for conditional convergence, can give unreliable results on different hardware.",
+      engineer: "Simulation results that are only 'stable' due to a specific calculation order are fragile — engineers prefer methods that converge absolutely so results don't depend on order.",
+      designer: "An animation sequence whose final look depends on the exact order effects are layered, rather than being robust to reordering, is the same kind of fragile behavior worth avoiding."
+    }
+  },
+  "c2-stratseries": {
+    eli5: "It's a field guide for spotting animals: factorial feathers mean one test, polynomial scales mean another — once you know the markings, you know which test to reach for.",
+    uses: {
+      electrician: "Recognizing at a glance whether a signal-analysis problem needs a quick check or a deep convergence proof saves real diagnostic time.",
+      engineer: "In practice there's rarely time to try every test — pattern-matching a problem's shape to the right test quickly is a practical skill, not just an exam one.",
+      designer: "Quickly judging which kind of 'does this settle down nicely' check applies to an animation or layout system saves time versus trial and error."
+    }
+  },
+
+  "c2-power": {
+    eli5: "A power series is like a wifi router: close to its center, the signal (the series) works great, but venture too far and it just cuts out.",
+    uses: {
+      electrician: "Circuit-response models built from power series are only valid within a certain range of input values — outside that range, predictions become meaningless.",
+      engineer: "Small-angle and small-deflection approximation formulas in engineering handbooks are power series valid only within a stated range.",
+      designer: "A simplified formula used to approximate a complex curve in software, for performance, is only accurate within a certain input range — it needs a documented 'valid zone,' like a power series."
+    }
+  },
+  "c2-repr": {
+    eli5: "The geometric series is like a starter LEGO set — every other series in this unit is just that same starter set with pieces swapped, doubled, or reshaped.",
+    uses: {
+      electrician: "Many circuit-response series, like reflections in a mismatched transmission line, are literally built from the geometric series template with a substituted reflection coefficient.",
+      engineer: "Approximation formulas for structural deflection or fluid flow are frequently derived by substituting into the same base geometric series rather than starting from scratch.",
+      designer: "Reusable animation-curve templates that get remixed, substituted, scaled, layered, into dozens of different effects work the same way this template series does."
+    }
+  },
+  "c2-taylor": {
+    eli5: "A Taylor series clones a curve from a single point's 'DNA,' its derivatives there, the same way an artist can sketch a good likeness of your face with just a few careful pencil strokes near where they're looking.",
+    uses: {
+      electrician: "Small-signal circuit analysis linearizes a nonlinear component, like a diode, by using just the first couple of terms of its Taylor series around the operating point.",
+      engineer: "Finite element analysis and most engineering approximation formulas are built on truncated Taylor series — replacing a hard function with a polynomial that's 'close enough' near a point of interest.",
+      designer: "Fast approximate math functions used in real-time graphics, like quick sine or cosine approximations for animation, are often truncated Taylor series chosen for speed over precision."
+    }
+  },
+  "c2-tapp": {
+    eli5: "Your calculator secretly uses a short polynomial recipe, with a guarantee on how wrong it could be, to compute sine or cosine of anything you type in — Taylor series is that recipe.",
+    uses: {
+      electrician: "Estimating a hard-to-compute circuit response by hand, before simulation software, often uses a Taylor approximation with a known error bound.",
+      engineer: "Engineers use truncated Taylor approximations constantly to turn impossible-by-hand calculations into fast estimates, always knowing the guaranteed worst-case error.",
+      designer: "Real-time rendering engines use Taylor-series approximations for trig and lighting because they're fast, with error small enough that nobody notices on screen."
+    }
+  },
+
+  "c2-param": {
+    eli5: "It's a drone's flight log: two columns of numbers, east-west and north-south, recorded over time. Plot them together and you get the flight path — and the steepness at any instant is climb speed divided by ground speed.",
+    uses: {
+      electrician: "Plotting the path an AC signal traces on an oscilloscope in X-Y mode, a Lissajous figure, is literally a parametric curve of two time-based signals.",
+      engineer: "Describing the motion of a robotic arm's end effector, or a cam-driven mechanism's path over time, is a parametric-curve problem — position isn't a simple function of x alone.",
+      designer: "Animating an object along a custom path, not just a straight line, is defined parametrically: x(t) and y(t) together."
+    }
+  },
+  "c2-parlen": {
+    eli5: "It's the difference between the map distance and the odometer reading: drive a scenic loop twice, and your odometer honestly counts both laps even though the map only shows one loop.",
+    uses: {
+      electrician: "Calculating the total length of wire needed to trace a complex path, like a coil wound in a non-circular shape, uses parametric arc length.",
+      engineer: "Determining how far a CNC tool head actually travels along a curved toolpath, important for time and wear estimates, is a parametric arc-length calculation.",
+      designer: "Timing a draw-on path animation so it moves at constant visual speed, not just constant time-per-frame, requires computing the path's parametric arc length."
+    }
+  },
+  "c2-polar": {
+    eli5: "A radar screen doesn't say '3 miles east, 4 miles north' — it just says '5 miles out, in that direction.' Polar coordinates describe points the radar way instead of the street-grid way.",
+    uses: {
+      electrician: "Antenna radiation patterns are plotted in polar coordinates — the classic 'cardioid' microphone or antenna pattern is literally the polar curve from this section.",
+      engineer: "Describing rotationally symmetric or spiral mechanical parts, like cam profiles or spiral gears, is often far simpler in polar form than in x-y coordinates.",
+      designer: "Radial layouts — dial gauges, pie charts, circular navigation menus — are naturally described and positioned using polar coordinates."
+    }
+  },
+  "c2-polarea": {
+    eli5: "A windshield wiper sweeps a thin pizza-slice of clean glass with every tick of the clock — add up all the slices and you get the total area it cleaned.",
+    uses: {
+      electrician: "Calculating the effective coverage area of a rotating sensor, like a radar or a directional antenna's sensitivity zone, uses polar area integration.",
+      engineer: "Determining swept area for rotating machinery, like a wiper blade or fan blade coverage, for clearance and safety calculations is a polar-area problem.",
+      designer: "Calculating the fill area of a radial progress indicator or pie-chart wedge, especially a non-circular one, uses exactly this polar area formula."
+    }
+  }
+};
+CONCEPTS.forEach(c => { const e = EXTRAS[c.id]; if (e) Object.assign(c, e); });
 /* ================= Mini math renderer ================= */
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
@@ -1654,6 +2098,11 @@ function conceptCard(c){
     '<details class="deeper"><summary>Go deeper — full explanation &amp; analogy</summary><div class="deep">' +
     "<p>" + T(c.deep) + "</p>" +
     '<div class="note"><span class="note-lbl">Analogy</span>' + T(c.analogy) + "</div>" +
+    (c.eli5 ? '<div class="eli5"><span class="eli5-lbl">Explained for a 5 year old</span>' + T(c.eli5) + "</div>" : "") +
+    (c.uses ? '<details class="usecases"><summary>Where this shows up — electrician, engineer &amp; designer</summary><div class="uc-grid">' +
+      ["electrician", "engineer", "designer"].filter(r => c.uses[r]).map(r =>
+        '<div class="uc-item"><span class="uc-role">' + r + '</span><p>' + T(c.uses[r]) + "</p></div>").join("") +
+      "</div></details>" : "") +
     (c.kf && c.kf.length ? '<div class="kf">' + c.kf.map(f => M(f)).join('<span class="faint">&nbsp;&nbsp;·&nbsp;&nbsp;</span>') + "</div>" : "") +
     (c.fig ? '<div class="fig figslot" data-fig="' + c.fig + '"></div>' : "") +
     "</div></details></article>";
