@@ -189,6 +189,13 @@ a:hover { text-decoration: underline; }
 .nav button:hover { background: var(--blue-wash); color: var(--ink); }
 .nav button[aria-current="page"] { background: var(--blue-wash); color: var(--ink); border-color: color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
 .nav .ic { font-family: var(--mathfont); width: 20px; text-align: center; color: var(--blue); font-size: 16px; }
+.navbadge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; margin-left: auto;
+  border-radius: 999px; background: var(--spark); color: #241a03;
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.chipnav .navbadge { margin-left: 6px; }
 .nav hr { border: none; border-top: 1px solid var(--line); margin: 10px 6px; }
 .rail-foot { margin-top: 18px; padding: 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); }
 .rail-mastery { margin: 14px 6px 0; }
@@ -497,7 +504,6 @@ footer.pagefoot { margin-top: 44px; padding-top: 14px; border-top: 1px solid var
 </style>
 </head>
 <body>
-
 <div class="layout">
   <aside class="rail" aria-label="Primary navigation">
     <div class="brand"><span class="glyph">∫</span><span class="word">Math<b>Spark</b></span></div>
@@ -546,6 +552,7 @@ const SECTIONS = [
       { id: "power",  label: "Power & Taylor Series" },
       { id: "parpol", label: "Parametric & Polar" }
     ] },
+  { id: "review",     label: "Review",     icon: "↻", nav: true },
   { id: "practice",   label: "Practice",   icon: "✎", nav: true },
   { id: "formulas",   label: "Formulas",   icon: "Σ", nav: true },
   { id: "calculator", label: "Calculator", icon: "≈", nav: true },
@@ -2301,7 +2308,7 @@ const S = {
   fq: "",
   wiz: { node: WIZ.start, path: [] },
   calc: { tangent: false, area: false },
-  prog: Object.assign({ rev: {}, solved: {}, attempts: {} }, loadProg())
+  prog: Object.assign({ rev: {}, solved: {}, attempts: {}, srs: {} }, loadProg())
 };
 const LEARN = ["prereq", "trig", "calc1", "calc2"];
 const secById = id => SECTIONS.find(s => s.id === id);
@@ -2315,6 +2322,32 @@ function weakestConcepts(n){
     .filter(x => x.total > 0 && x.done < x.total)
     .sort((a, b) => (a.done / a.total) - (b.done / b.total) || b.total - a.total)
     .slice(0, n);
+}
+/* ================= Spaced review (Leitner-style) ================= */
+const SRS_DAYS = [0, 1, 3, 7, 14, 30]; // index by box 1-5; index 0 unused
+const DAY_MS = 86400000;
+function srsAdvance(kind, id){
+  const key = kind + ":" + id;
+  const cur = S.prog.srs[key];
+  const box = Math.min((cur ? cur.box : 0) + 1, 5);
+  S.prog.srs[key] = { box, due: Date.now() + SRS_DAYS[box] * DAY_MS };
+}
+function srsDemote(kind, id){
+  const key = kind + ":" + id;
+  const cur = S.prog.srs[key];
+  if (!cur) return; // never entered the schedule yet — a first-attempt miss isn't a "forgot it"
+  const box = Math.max(cur.box - 1, 1);
+  S.prog.srs[key] = { box, due: Date.now() + SRS_DAYS[box] * DAY_MS };
+}
+function dueConcepts(){
+  const now = Date.now();
+  return CONCEPTS.filter(c => { const e = S.prog.srs["c:" + c.id]; return e && e.due <= now; })
+    .sort((a, b) => S.prog.srs["c:" + a.id].due - S.prog.srs["c:" + b.id].due);
+}
+function dueProblemsList(){
+  const now = Date.now();
+  return PROBLEMS.filter(p => { const e = S.prog.srs["p:" + p.id]; return e && e.due <= now; })
+    .sort((a, b) => S.prog.srs["p:" + a.id].due - S.prog.srs["p:" + b.id].due);
 }
 function masteryPct(){
   const total = CONCEPTS.length + PROBLEMS.length;
@@ -2474,7 +2507,9 @@ function conceptCard(c){
   const plabel = (hasOwn ? "Practice this" : "Practice this topic") + " — " + done + "/" + pcount + (pcount === 1 ? " problem" : " problems") + " →";
   return '<article class="card concept">' +
     '<h4>' + esc(c.title) +
-    '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '">' + (rev ? "✓ Reviewed" : "Mark reviewed") + "</button></h4>" +
+    '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '" title="' +
+    (rev ? "Reviewing it again? Click to log another pass and push its next review further out." : "Marks it reviewed and schedules a spaced follow-up.") +
+    '">' + (rev ? "✓ Reviewed" : "Mark reviewed") + "</button></h4>" +
     '<p class="brief">' + T(c.brief) + "</p>" +
     (pcount ? '<button class="practicelink" data-practiceconcept="' + c.id + '">' + esc(plabel) + "</button>" : "") +
     '<details class="deeper"><summary>Go deeper — full explanation &amp; analogy</summary><div class="deep">' +
@@ -2686,12 +2721,45 @@ function viewProgress(){
     "</div>" +
     '<div class="row" style="margin-top:16px"><button class="btn ghost" data-reset>Reset all progress</button></div>';
 }
+function viewReview(){
+  const dueC = dueConcepts(), dueP = dueProblemsList();
+  const total = Object.keys(S.prog.srs).length;
+  let body;
+  if (!dueC.length && !dueP.length){
+    body = '<div class="card empty">' + (total
+      ? "You're all caught up — " + total + " item" + (total === 1 ? "" : "s") + " on a schedule, next one comes due in about " +
+        Math.max(1, Math.ceil((Math.min.apply(null, Object.values(S.prog.srs).map(e => e.due)) - Date.now()) / DAY_MS)) + " day(s)."
+      : "Nothing on the schedule yet. Solve a problem or mark a concept reviewed and it'll land back here later, right when you're about to forget it.") +
+      "</div>";
+  } else {
+    body =
+      (dueC.length ? '<div class="card"><h3>Concepts due — ' + dueC.length + '</h3><div class="stack" style="margin-top:10px">' +
+        dueC.map(c => '<button class="barrow clickable" data-goconcept="' + c.id + '">' +
+          '<span class="bl">' + esc(c.title) + ' <span class="faint">· ' + esc(secById(c.sec).label) + '</span></span>' +
+          '<span class="track"><i style="width:100%;background:var(--mystery)"></i></span>' +
+          '<span class="bv small">box ' + S.prog.srs["c:" + c.id].box + "/5</span></button>").join("") +
+        "</div></div>" : "") +
+      (dueP.length ? '<div class="card" style="margin-top:14px"><h3>Problems due — ' + dueP.length + '</h3><div class="stack" style="margin-top:10px">' +
+        dueP.map(p => { const c = CONCEPTS.find(x => x.id === p.concept);
+          return '<button class="barrow clickable" data-practiceconcept="' + p.concept + '">' +
+            '<span class="bl">' + esc(c ? c.title : p.concept) + ' <span class="faint">· ' + ["", "easy", "medium", "hard"][p.diff] + '</span></span>' +
+            '<span class="track"><i style="width:100%;background:var(--blue)"></i></span>' +
+            '<span class="bv small">box ' + S.prog.srs["p:" + p.id].box + "/5</span></button>"; }).join("") +
+        "</div></div>" : "");
+  }
+  return '<div class="section-head"><div class="eyebrow">Spaced repetition</div><h2>Review</h2>' +
+    '<p class="lede">A Leitner-style schedule: every concept you mark reviewed and every problem you solve correctly comes back later — 1 day, then 3, 7, 14, 30 — so nothing quietly fades right before the exam. A wrong answer on something already scheduled pushes it back sooner instead.</p></div>' +
+    body;
+}
 
 /* ================= Render & wire ================= */
 function navHtml(forRail){
-  return SECTIONS.filter(s => s.nav).map(s =>
-    "<button data-go=\"" + s.id + '" aria-current="' + (S.route === s.id ? "page" : "false") + '">' +
-    (forRail ? '<span class="ic">' + s.icon + "</span>" : "") + esc(s.label) + "</button>").join("");
+  const dueCount = dueConcepts().length + dueProblemsList().length;
+  return SECTIONS.filter(s => s.nav).map(s => {
+    const badge = (s.id === "review" && dueCount) ? '<span class="navbadge">' + dueCount + "</span>" : "";
+    return "<button data-go=\"" + s.id + '" aria-current="' + (S.route === s.id ? "page" : "false") + '">' +
+      (forRail ? '<span class="ic">' + s.icon + "</span>" : "") + esc(s.label) + badge + "</button>";
+  }).join("");
 }
 function render(){
   $("#railnav").innerHTML = navHtml(true);
@@ -2702,6 +2770,7 @@ function render(){
   const v = $("#view");
   if (S.route === "home") v.innerHTML = viewHome();
   else if (LEARN.includes(S.route)) v.innerHTML = viewSection(S.route);
+  else if (S.route === "review") v.innerHTML = viewReview();
   else if (S.route === "practice") v.innerHTML = viewPractice();
   else if (S.route === "formulas") v.innerHTML = viewFormulas();
   else if (S.route === "calculator") v.innerHTML = viewCalculator();
@@ -2747,10 +2816,12 @@ function runCheck(pid){
   const res = checkAnswer(p, inp.value);
   if (res.ok){
     S.prog.solved[pid] = 1;
+    srsAdvance("p", pid);
     fb.innerHTML = '<div class="fb good" role="status"><span class="fbi">✓</span><span><b>Correct.</b> ' + (S.prog.attempts[pid] === 1 ? "First try — exam-ready." : "Locked in.") + " It's now counted in your mastery.</span></div>";
     const badge = document.querySelector('#prob-' + pid + " .pbadges");
     if (badge && !badge.querySelector(".done")) badge.insertAdjacentHTML("afterbegin", '<span class="pill done">✓ solved</span>');
   } else {
+    srsDemote("p", pid);
     fb.innerHTML = '<div class="fb bad" role="status"><span class="fbi">✗</span><span><b>Not yet.</b> ' + esc(res.msg || "Check your algebra — or peek at the hint, then try again.") + "</span></div>";
   }
   saveProg();
@@ -2759,14 +2830,15 @@ function runCheck(pid){
   $("#tbprog").textContent = railPct + "% mastered";
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak]");
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept]");
   if (!t) return;
   if (t.dataset.go){ go(t.dataset.go); }
   else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
   else if (t.dataset.topic){ S.topic = t.dataset.topic; render(); }
   else if (t.dataset.rev){
     const id = t.dataset.rev;
-    if (S.prog.rev[id]) delete S.prog.rev[id]; else S.prog.rev[id] = 1;
+    S.prog.rev[id] = 1;
+    srsAdvance("c", id);
     saveProg(); render();
   }
   else if (t.dataset.check){ runCheck(t.dataset.check); }
@@ -2794,7 +2866,7 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.reset != null){
     if (confirm("Reset all progress? Solved problems, reviews, and attempt counts will be cleared.")){
-      S.prog = { rev: {}, solved: {}, attempts: {} }; saveProg(); render();
+      S.prog = { rev: {}, solved: {}, attempts: {}, srs: {} }; saveProg(); render();
     }
   }
   else if (t.dataset.practiceconcept){
@@ -2804,6 +2876,10 @@ document.addEventListener("click", e => {
     go("practice");
   }
   else if (t.dataset.practiceweak != null){ S.pf = { sec: "weak", diff: 0, status: "all" }; go("practice"); }
+  else if (t.dataset.goconcept){
+    const c = CONCEPTS.find(x => x.id === t.dataset.goconcept);
+    if (c){ S.topic = c.topic || "all"; go(c.sec); }
+  }
   else if (t.dataset.calcEval != null){ calcCompute(); }
   else if (t.dataset.calcPlot != null){ calcPlot(); }
   else if (t.dataset.calcToggle){
@@ -2839,7 +2915,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* Self-test hooks (used by automated QA; harmless in production) */
-window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S };
+window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS };
 render();
 </script>
 
