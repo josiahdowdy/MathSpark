@@ -397,6 +397,7 @@ details[open].mystery > summary::before { transform: rotate(90deg); }
 .pill.d2 { border-color: color-mix(in srgb, var(--spark) 55%, transparent); color: var(--spark-text); }
 .pill.d3 { border-color: color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad-text); }
 .pill.done { background: var(--good); border-color: var(--good); color: #fff; }
+.pill.miss { border-color: color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad-text); }
 .prob .pbody { border-top: 1px solid var(--line); padding: 16px 18px 18px; }
 .ansrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .ansrow input[type="text"] {
@@ -494,6 +495,11 @@ details.sol > summary::-webkit-details-marker { display: none; }
 .calc-x0row { margin-top: 8px; }
 .calc-x0row[hidden] { display: none; }
 
+/* ---------- mock exam ---------- */
+.examclockwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+.examclock { font-family: var(--mono); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.examclock.examclock-low { color: var(--bad-text); }
+
 /* ---------- wizard ---------- */
 .wiz { border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); }
 .wiz .wq { font-family: var(--serif); font-size: 17px; margin: 4px 0 12px; }
@@ -554,6 +560,7 @@ const SECTIONS = [
     ] },
   { id: "review",     label: "Review",     icon: "↻", nav: true },
   { id: "practice",   label: "Practice",   icon: "✎", nav: true },
+  { id: "exam",       label: "Exam",       icon: "⧗", nav: true },
   { id: "formulas",   label: "Formulas",   icon: "Σ", nav: true },
   { id: "calculator", label: "Calculator", icon: "≈", nav: true },
   { id: "progress",   label: "Progress",   icon: "▦", nav: true }
@@ -2309,6 +2316,7 @@ const S = {
   wiz: { node: WIZ.start, path: [] },
   calc: { tangent: false, area: false },
   mixed: [],
+  exam: null,
   prog: Object.assign({ rev: {}, solved: {}, attempts: {}, srs: {} }, loadProg())
 };
 const LEARN = ["prereq", "trig", "calc1", "calc2"];
@@ -2329,6 +2337,68 @@ function mixedProblems(){
   if (!S.mixed.length) shuffleMixed(MIXED_SIZE);
   const found = S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
   return found.length ? found : (shuffleMixed(MIXED_SIZE), S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean));
+}
+/* ================= Mock exam ================= */
+/* A typical MAT 266 split — confirm the exact boundaries against your own syllabus,
+   since ASU sections vary by semester and instructor on exactly where each exam cuts. */
+const EXAM_BLUEPRINTS = [
+  { id: "e1", label: "Exam 1", name: "Integration Techniques", topics: ["tech"], count: 8, minutes: 50,
+    desc: "Integration by parts, trig integrals, trig substitution, partial fractions, and improper integrals." },
+  { id: "e2", label: "Exam 2", name: "Applications & Differential Equations", topics: ["apps", "de"], count: 8, minutes: 50,
+    desc: "Area, volume by disks/shells, work, average value, arc length, and separable differential equations." },
+  { id: "e3", label: "Exam 3", name: "Sequences, Series & Taylor Series", topics: ["series", "power"], count: 10, minutes: 50,
+    desc: "Convergence tests for series, power series, and Taylor / Maclaurin series." },
+  { id: "final", label: "Final Exam", name: "Cumulative", topics: ["tech", "apps", "de", "series", "power", "parpol"], count: 16, minutes: 110,
+    desc: "A mix from every Calc II topic, including parametric & polar — the closest thing to the real final." }
+];
+function examPool(bp){ return PROBLEMS.filter(p => p.sec === "calc2" && bp.topics.includes(p.topic)); }
+let examTimerHandle = null;
+function clearExamTimer(){ if (examTimerHandle){ clearInterval(examTimerHandle); examTimerHandle = null; } }
+function fmtClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
+function examTick(){
+  if (!S.exam || S.exam.submitted){ clearExamTimer(); return; }
+  const el = document.getElementById("examclock");
+  if (!el){ clearExamTimer(); return; }
+  const remaining = S.exam.startedAt + S.exam.durationSec * 1000 - Date.now();
+  if (remaining <= 0){ el.textContent = "0:00"; submitExam(); return; }
+  el.textContent = fmtClock(remaining / 1000);
+  el.classList.toggle("examclock-low", remaining <= 60000);
+}
+function startExamTimer(){ clearExamTimer(); examTick(); examTimerHandle = setInterval(examTick, 1000); }
+function startExam(kind){
+  const bp = EXAM_BLUEPRINTS.find(b => b.id === kind);
+  if (!bp) return;
+  const arr = examPool(bp);
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const chosen = arr.slice(0, Math.min(bp.count, arr.length));
+  S.exam = { kind, problems: chosen.map(p => p.id), startedAt: Date.now(), durationSec: bp.minutes * 60, submitted: false, results: null, endedAt: null };
+  S.route = "exam";
+  render();
+  startExamTimer();
+}
+function submitExam(){
+  clearExamTimer();
+  const results = S.exam.problems.map(pid => {
+    const p = PROBLEMS.find(x => x.id === pid);
+    const inp = document.querySelector('[data-pinput="' + pid + '"]');
+    const given = inp ? inp.value : "";
+    const res = checkAnswer(p, given);
+    S.prog.attempts[pid] = (S.prog.attempts[pid] || 0) + 1;
+    if (res.ok){ S.prog.solved[pid] = 1; srsAdvance("p", pid); }
+    else if (S.prog.srs["p:" + pid]) srsDemote("p", pid);
+    return { pid, given, ok: res.ok };
+  });
+  S.exam.results = results;
+  S.exam.submitted = true;
+  S.exam.endedAt = Date.now();
+  saveProg();
+  render();
 }
 function conceptSolvedCount(c){ return problemsForConcept(c.id).filter(p => S.prog.solved[p.id]).length; }
 function weakestConcepts(n){
@@ -2773,6 +2843,83 @@ function viewReview(){
     '<p class="lede">A Leitner-style schedule: every concept you mark reviewed and every problem you solve correctly comes back later — 1 day, then 3, 7, 14, 30 — so nothing quietly fades right before the exam. A wrong answer on something already scheduled pushes it back sooner instead.</p></div>' +
     body;
 }
+function examChooser(){
+  return '<div class="section-head"><div class="eyebrow">Timed &amp; closed-book</div><h2>Mock Exam</h2>' +
+    '<p class="lede">A timed simulation with no hints and no instant feedback — mapped to a typical MAT 266 split: techniques, then applications &amp; differential equations, then series, then a cumulative final. Confirm the exact boundaries against your own syllabus; they vary by semester and instructor.</p></div>' +
+    '<div class="stack">' +
+    EXAM_BLUEPRINTS.map(bp => {
+      const poolSize = examPool(bp).length, ok = poolSize >= bp.count;
+      return '<article class="card">' +
+        '<div class="spread"><h3>' + esc(bp.label) + ' <span class="dim" style="font-weight:400">— ' + esc(bp.name) + "</span></h3>" +
+        '<span class="small faint num">' + bp.count + " problems · " + bp.minutes + " min</span></div>" +
+        '<p class="dim small" style="margin-top:4px">' + esc(bp.desc) + "</p>" +
+        '<div class="row" style="margin-top:12px"><button class="btn" data-examstart="' + bp.id + '"' + (ok ? "" : " disabled") + ">Start " + esc(bp.label) + " →</button>" +
+        (ok ? "" : '<span class="small faint">Not enough tagged problems yet (' + poolSize + ")</span>") + "</div>" +
+        "</article>";
+    }).join("") +
+    "</div>";
+}
+function examProbCard(p, idx){
+  return '<article class="card examprob" id="prob-' + p.id + '">' +
+    '<div class="small faint num" style="margin-bottom:6px">' + String(idx + 1).padStart(2, "0") + " · " + ["", "easy", "medium", "hard"][p.diff] + "</div>" +
+    '<div class="ptitle">' + T(p.q) + "</div>" +
+    (p.fmt ? '<div class="fmt">Format: ' + esc(p.fmt) + "</div>" : "") +
+    '<div class="ansrow"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" data-pinput="' + p.id + '" placeholder="Type your answer…"></div>' +
+    padButtons(p.id) +
+    '<div class="pv" data-pv="' + p.id + '"></div>' +
+    "</article>";
+}
+function examInProgress(){
+  const bp = EXAM_BLUEPRINTS.find(b => b.id === S.exam.kind);
+  const probs = S.exam.problems.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
+  const remaining = Math.max(0, S.exam.startedAt + S.exam.durationSec * 1000 - Date.now());
+  return '<div class="section-head spread" style="align-items:flex-start">' +
+    '<div><div class="eyebrow">' + esc(bp.label) + " · " + esc(bp.name) + '</div><h2>Mock Exam — in progress</h2>' +
+    '<p class="lede">No hints, no instant feedback — answer everything, then submit. The clock keeps running even if you switch pages.</p></div>' +
+    '<div class="examclockwrap"><span id="examclock" class="examclock">' + fmtClock(remaining / 1000) + '</span><span class="small faint">time remaining</span></div>' +
+    "</div>" +
+    '<div class="kbdhint">Typing shortcuts: <code>x^2</code> → x², <code>sqrt(</code> → √, <code>pi</code> → π, <code>theta</code> → θ, <code>inf</code> → ∞, fractions with <code>/</code>, and <code>arcsin(</code> for sin⁻¹.</div>' +
+    '<div class="stack" style="margin-top:14px">' +
+    probs.map(examProbCard).join("") +
+    "</div>" +
+    '<div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn" data-examsubmit>Submit exam →</button></div>';
+}
+function examResults(){
+  const bp = EXAM_BLUEPRINTS.find(b => b.id === S.exam.kind);
+  const results = S.exam.results;
+  const correct = results.filter(r => r.ok).length, total = results.length;
+  const pct = total ? Math.round(100 * correct / total) : 0;
+  const secsUsed = Math.round((S.exam.endedAt - S.exam.startedAt) / 1000);
+  const timedOut = secsUsed >= S.exam.durationSec;
+  return '<div class="section-head"><div class="eyebrow">' + esc(bp.label) + " · results</div><h2>" + correct + " / " + total + " — " + pct + '%</h2>' +
+    '<p class="lede">' + (timedOut ? "Time ran out and the exam auto-submitted. " : "Submitted with " + fmtClock(Math.max(0, S.exam.durationSec - secsUsed)) + " left on the clock. ") +
+    "Correct answers here count toward your overall mastery and are now on your spaced-review schedule, same as anywhere else in the app.</p></div>" +
+    '<div class="statrow"><div class="stat"><div class="v num">' + correct + " / " + total + '</div><div class="k">correct</div></div>' +
+    '<div class="stat"><div class="v num">' + pct + '%</div><div class="k">score</div></div>' +
+    '<div class="stat"><div class="v num">' + fmtClock(secsUsed) + '</div><div class="k">time used</div></div></div>' +
+    '<div class="row" style="margin:16px 0">' +
+    '<button class="btn" data-examstart="' + bp.id + '">Retake — fresh random set →</button>' +
+    (correct < total ? '<button class="btn ghost" data-examreview>Review your misses (' + (total - correct) + ") →</button>" : "") +
+    '<button class="btn ghost" data-examexit>‹ Back to exam menu</button>' +
+    "</div>" +
+    '<div class="stack">' +
+    results.map((r, idx) => {
+      const p = PROBLEMS.find(x => x.id === r.pid);
+      return '<details class="card prob"><summary><span class="pnum num">' + String(idx + 1).padStart(2, "0") + '</span><span class="ptitle">' + T(p.q) + '</span><span class="pbadges"><span class="pill ' + (r.ok ? "done" : "miss") + '">' + (r.ok ? "✓ correct" : "✗ missed") + "</span></span></summary>" +
+        '<div class="pbody">' +
+        '<div class="small dim">Your answer: <b class="num">' + (r.given.trim() ? esc(r.given) : "(blank)") + "</b></div>" +
+        '<div class="kf" style="margin-top:10px"><b class="small" style="font-family:var(--sans)">Correct answer:&nbsp;</b>' + M(p.disp) + "</div>" +
+        '<details class="sol" style="margin-top:10px"><summary>Show the worked solution</summary><ol class="steps">' +
+        p.sol.map(st => "<li>" + T(st) + "</li>").join("") + "</ol></details>" +
+        "</div></details>";
+    }).join("") +
+    "</div>";
+}
+function viewExam(){
+  if (S.exam && S.exam.submitted) return examResults();
+  if (S.exam && !S.exam.submitted) return examInProgress();
+  return examChooser();
+}
 
 /* ================= Render & wire ================= */
 function navHtml(forRail){
@@ -2793,6 +2940,7 @@ function render(){
   if (S.route === "home") v.innerHTML = viewHome();
   else if (LEARN.includes(S.route)) v.innerHTML = viewSection(S.route);
   else if (S.route === "review") v.innerHTML = viewReview();
+  else if (S.route === "exam") v.innerHTML = viewExam();
   else if (S.route === "practice") v.innerHTML = viewPractice();
   else if (S.route === "formulas") v.innerHTML = viewFormulas();
   else if (S.route === "calculator") v.innerHTML = viewCalculator();
@@ -2802,6 +2950,12 @@ function render(){
   if (S.route === "calculator") calcPlot();
 }
 function go(route){
+  if (S.route === "exam" && S.exam && !S.exam.submitted){
+    if (route === "exam"){ window.scrollTo({ top: 0 }); return; }
+    if (!confirm("Leave the exam in progress? Your answers won't be saved and the attempt will end.")) return;
+    clearExamTimer();
+    S.exam = null;
+  }
   S.route = route;
   if (route !== "calc2") S.topic = S.topic; // topic persists for calc2 returns
   render();
@@ -2852,7 +3006,7 @@ function runCheck(pid){
   $("#tbprog").textContent = railPct + "% mastered";
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept],[data-practicemixed]");
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept],[data-practicemixed],[data-examstart],[data-examsubmit],[data-examreview],[data-examexit]");
   if (!t) return;
   if (t.dataset.go){ go(t.dataset.go); }
   else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
@@ -2907,6 +3061,14 @@ document.addEventListener("click", e => {
     const c = CONCEPTS.find(x => x.id === t.dataset.goconcept);
     if (c){ S.topic = c.topic || "all"; go(c.sec); }
   }
+  else if (t.dataset.examstart){ startExam(t.dataset.examstart); }
+  else if (t.dataset.examsubmit != null){ submitExam(); }
+  else if (t.dataset.examreview != null){
+    const wrong = S.exam.results.filter(r => !r.ok).map(r => r.pid);
+    if (wrong.length){ S.mixed = wrong; S.pf = { sec: "mixed", diff: 0, status: "all" }; }
+    go("practice");
+  }
+  else if (t.dataset.examexit != null){ S.exam = null; render(); }
   else if (t.dataset.calcEval != null){ calcCompute(); }
   else if (t.dataset.calcPlot != null){ calcPlot(); }
   else if (t.dataset.calcToggle){
@@ -2935,6 +3097,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if (pid === "calc-eval") calcCompute();
     else if (pid === "calc-fx") calcPlot();
+    else if (S.route === "exam"){ /* no instant grading mid-exam — Enter just confirms what you typed */ }
     else runCheck(pid);
   } else if (e.target.matches("[data-calc-a],[data-calc-b],[data-calc-x0]")){
     e.preventDefault(); calcPlot();
@@ -2942,7 +3105,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* Self-test hooks (used by automated QA; harmless in production) */
-window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS, shuffleMixed, mixedProblems, MIXED_SIZE };
+window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS, shuffleMixed, mixedProblems, MIXED_SIZE, EXAM_BLUEPRINTS, examPool, startExam, submitExam };
 render();
 </script>
 
