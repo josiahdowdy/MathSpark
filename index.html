@@ -267,6 +267,12 @@ p { margin: 0.5em 0; }
 .concept h4 { display: flex; align-items: baseline; gap: 8px; }
 .concept .brief { color: var(--ink2); margin: 6px 0 2px; }
 .concept .kf { margin-top: 10px; padding: 8px 12px; background: var(--card2); border-radius: 8px; overflow-x: auto; }
+.practicelink {
+  display: inline-flex; align-items: center; font: inherit; cursor: pointer;
+  background: none; border: none; padding: 7px 2px 0; margin: 0;
+  color: var(--simple-text); font-size: 13px; font-weight: 600;
+}
+.practicelink:hover { text-decoration: underline; }
 .concept .kf .math { font-size: 1.02em; }
 details.deeper { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 2px; }
 details.deeper > summary {
@@ -354,6 +360,18 @@ details[open].mystery > summary::before { transform: rotate(90deg); }
 .stat .k { font-size: 11.5px; color: var(--mut); letter-spacing: 0.05em; text-transform: uppercase; }
 
 /* ---------- practice ---------- */
+.filternote {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 13px; color: var(--ink2); background: var(--card2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px;
+}
+.filternote b { color: var(--ink); }
+.clearfilter {
+  font: inherit; font-size: 12px; cursor: pointer; margin-left: auto; flex-shrink: 0;
+  border: 1px solid var(--line2); background: var(--card); color: var(--ink2);
+  border-radius: 999px; padding: 3px 10px;
+}
+.clearfilter:hover { border-color: var(--blue); color: var(--ink); }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
 .filters .flbl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); margin-right: 2px; }
 .filters .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 6px; }
@@ -442,6 +460,13 @@ details.sol > summary::-webkit-details-marker { display: none; }
 .barrow .bv { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
 .barrow .track { height: 12px; border-radius: 4px; }
 .barrow .track > i { border-radius: 4px 4px 4px 4px; background: var(--c1); }
+.barrow.clickable {
+  width: 100%; font: inherit; background: none; border: none; border-radius: 8px;
+  cursor: pointer; padding: 6px 8px; grid-template-columns: minmax(0, 1fr) 100px 60px;
+}
+.barrow.clickable .bl { text-align: left; }
+.barrow.clickable:hover { background: var(--blue-wash); }
+.barrow.clickable:hover .bl { color: var(--ink); }
 @media (max-width: 640px) { .barrow { grid-template-columns: 110px 1fr 70px; } .barrow .bl { font-size: 11.5px; } }
 
 /* ---------- calculator ---------- */
@@ -857,340 +882,340 @@ CONCEPTS.push(
 const PROBLEMS = [
 
 /* ---- Prereqs ---- */
-{ id:"p1", sec:"prereq", diff:1, q:"Simplify completely: $#frac{x^{3}·x^{5}}{x^{2}}$",
+{ id:"p1", sec:"prereq", concept:"pq-exp", diff:1, q:"Simplify completely: $#frac{x^{3}·x^{5}}{x^{2}}$",
   kind:"expr", vars:["x"], dom:[1.2,2.6], ans:["x^6"], disp:"x^{6}",
   hint:"Multiplying powers adds exponents; dividing subtracts.",
   sol:["Add the exponents in the numerator: $x^{3}·x^{5}=x^{8}$.","Subtract the denominator's exponent: $#frac{x^{8}}{x^{2}}=x^{8-2}=x^{6}$."] },
 
-{ id:"p2", sec:"prereq", diff:2, q:"Complete the square: write $x^{2}+6x+13$ in the form $(x+a)^{2}+k$",
+{ id:"p2", sec:"prereq", concept:"pq-cts", diff:2, q:"Complete the square: write $x^{2}+6x+13$ in the form $(x+a)^{2}+k$",
   kind:"expr", vars:["x"], dom:[-1.5,1.5], ans:["(x+3)^2+4","4+(x+3)^2"], disp:"(x+3)^{2}+4",
   fmt:"Type it like (x+3)^2+4",
   hint:"Take half of 6, square it, add and subtract it.",
   sol:["Half of 6 is 3; $3^{2}=9$. Split the constant: $x^{2}+6x+9+4$.","Fold the perfect square: $(x+3)^{2}+4$."] },
 
-{ id:"p3", sec:"prereq", diff:1, q:"Solve for $x$: $ln(x)=2$",
+{ id:"p3", sec:"prereq", concept:"pq-log", diff:1, q:"Solve for $x$: $ln(x)=2$",
   kind:"expr", vars:[], ans:["e^2"], disp:"x=e^{2}", value:7.389056,
   hint:"Exponentiate both sides — e undoes ln.",
   sol:["Apply $e^{(·)}$ to both sides: $e^{ln x}=e^{2}$.","So $x=e^{2}≈7.39$."] },
 
-{ id:"p4", sec:"prereq", diff:1, q:"Solve for $x$: $2^{x}=32$",
+{ id:"p4", sec:"prereq", concept:"pq-solve", diff:1, q:"Solve for $x$: $2^{x}=32$",
   kind:"num", value:5, ans:["5"], disp:"x=5",
   hint:"Write 32 as a power of 2.",
   sol:["$32=2^{5}$, so $2^{x}=2^{5}$.","Equal bases force equal exponents: $x=5$."] },
 
-{ id:"p5", sec:"prereq", diff:3, q:"Divide and rewrite: $#frac{x^{2}+3x+5}{x+1}$ (quotient plus remainder fraction)",
+{ id:"p5", sec:"prereq", concept:"pq-rat", diff:3, q:"Divide and rewrite: $#frac{x^{2}+3x+5}{x+1}$ (quotient plus remainder fraction)",
   kind:"expr", vars:["x"], dom:[0.5,2.5], ans:["x+2+3/(x+1)","(3/(x+1))+x+2"], disp:"x+2+#frac{3}{x+1}",
   fmt:"Type it like x+2+3/(x+1)",
   hint:"Polynomial long division: how many times does x+1 go into x²+3x?",
   sol:["$x+1$ into $x^{2}+3x$: quotient starts with $x$; $x(x+1)=x^{2}+x$, leaving $2x+5$.","$x+1$ into $2x+5$: next term 2; $2(x+1)=2x+2$, leaving remainder 3.","Result: $x+2+#frac{3}{x+1}$. (This is the setup step for integrating improper rational functions.)"] },
 
-{ id:"p6", sec:"prereq", diff:1, q:"If $f(x)=x^{2}$ and $g(x)=x+3$, evaluate $f(g(2))$",
+{ id:"p6", sec:"prereq", concept:"pq-fn", diff:1, q:"If $f(x)=x^{2}$ and $g(x)=x+3$, evaluate $f(g(2))$",
   kind:"num", value:25, ans:["25"], disp:"25",
   hint:"Work inside-out: g first, then f.",
   sol:["Inside first: $g(2)=2+3=5$.","Then $f(5)=5^{2}=25$."] },
 
 /* ---- Trig ---- */
-{ id:"t1", sec:"trig", diff:1, q:"Evaluate: $sin#frac{π}{6}$",
+{ id:"t1", sec:"trig", concept:"tr-unit", diff:1, q:"Evaluate: $sin#frac{π}{6}$",
   kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
   hint:"π/6 is 30°.",
   sol:["$#frac{π}{6}=30°$, one of the special angles.","$sin 30°=#frac{1}{2}$."] },
 
-{ id:"t2", sec:"trig", diff:2, q:"Evaluate: $cos#frac{3π}{4}$",
+{ id:"t2", sec:"trig", concept:"tr-unit", diff:2, q:"Evaluate: $cos#frac{3π}{4}$",
   kind:"num", value:-0.70710678, ans:["-sqrt(2)/2","-1/sqrt(2)","-(sqrt(2))/2"], disp:"-#frac{#sqrt{2}}{2}",
   fmt:"Type it like -sqrt(2)/2 (or use the √ button)",
   hint:"Reference angle π/4; which sign does cosine take in quadrant II?",
   sol:["$#frac{3π}{4}$ sits in quadrant II, reference angle $#frac{π}{4}$.","Cosine is negative in QII: $cos#frac{3π}{4}=-#frac{#sqrt{2}}{2}$."] },
 
-{ id:"t3", sec:"trig", diff:2, q:"Simplify to a single squared trig function: $#frac{1-cos^{2}θ}{cos^{2}θ}$",
+{ id:"t3", sec:"trig", concept:"tr-pyth", diff:2, q:"Simplify to a single squared trig function: $#frac{1-cos^{2}θ}{cos^{2}θ}$",
   kind:"expr", vars:["theta"], dom:[0.4,1.1], ans:["tan(theta)^2","tan^2(theta)","(sin(theta)/cos(theta))^2","sin(theta)^2/cos(theta)^2"], disp:"tan^{2}θ",
   fmt:"Use theta (or the θ button), e.g. tan(theta)^2",
   hint:"The numerator is a Pythagorean identity in disguise.",
   sol:["$1-cos^{2}θ=sin^{2}θ$.","$#frac{sin^{2}θ}{cos^{2}θ}=tan^{2}θ$."] },
 
-{ id:"t4", sec:"trig", diff:2, q:"Rewrite using power reduction: $sin^{2}x =$ ?",
+{ id:"t4", sec:"trig", concept:"tr-double", diff:2, q:"Rewrite using power reduction: $sin^{2}x =$ ?",
   kind:"expr", vars:["x"], dom:[0.3,1.4], ans:["(1-cos(2x))/2","1/2-cos(2x)/2","(1/2)(1-cos(2x))"], disp:"#frac{1-cos 2x}{2}",
   fmt:"Type it like (1-cos(2x))/2",
   hint:"Solve cos 2x = 1 − 2sin²x for sin²x.",
   sol:["Start from $cos 2x=1-2sin^{2}x$.","Solve: $sin^{2}x=#frac{1-cos 2x}{2}$. This is the key move for integrating even trig powers."] },
 
-{ id:"t5", sec:"trig", diff:1, q:"Evaluate: $arctan(1)$",
+{ id:"t5", sec:"trig", concept:"tr-inv", diff:1, q:"Evaluate: $arctan(1)$",
   kind:"num", value:0.78539816, ans:["pi/4"], disp:"#frac{π}{4}",
   fmt:"Answer in radians, e.g. pi/4",
   hint:"Which angle in (−π/2, π/2) has tangent 1?",
   sol:["Need $tan θ=1$ with $θ∈(-#frac{π}{2},#frac{π}{2})$.","$tan#frac{π}{4}=1$, so $arctan(1)=#frac{π}{4}$."] },
 
-{ id:"t6", sec:"trig", diff:2, q:"Solve on $[0,2π)$: $2cos x-1=0$ (list all solutions)",
+{ id:"t6", sec:"trig", concept:"tr-eq", diff:2, q:"Solve on $[0,2π)$: $2cos x-1=0$ (list all solutions)",
   kind:"exact", ans:["pi/3,5pi/3","5pi/3,pi/3"], disp:"x=#frac{π}{3},  #frac{5π}{3}",
   fmt:"Separate answers with a comma: pi/3, 5pi/3",
   hint:"cos x = 1/2. Reference angle π/3 — cosine is positive in which quadrants?",
   sol:["Isolate: $cos x=#frac{1}{2}$, reference angle $#frac{π}{3}$.","Cosine positive in QI and QIV: $x=#frac{π}{3}$ and $x=2π-#frac{π}{3}=#frac{5π}{3}$."] },
 
-{ id:"t7", sec:"trig", diff:1, q:"Given $sin θ=#frac{3}{5}$ with $θ$ in quadrant I, find $tan θ$",
+{ id:"t7", sec:"trig", concept:"tr-tri", diff:1, q:"Given $sin θ=#frac{3}{5}$ with $θ$ in quadrant I, find $tan θ$",
   kind:"num", value:0.75, ans:["3/4","0.75"], disp:"#frac{3}{4}",
   hint:"Draw the 3-4-5 triangle.",
   sol:["Opposite 3, hypotenuse 5 → adjacent $=#sqrt{25-9}=4$.","$tan θ=#frac{opp}{adj}=#frac{3}{4}$. (This triangle-reading skill is exactly how you exit a trig substitution.)"] },
 
 /* ---- Calc I ---- */
-{ id:"c1", sec:"calc1", diff:2, q:"Differentiate: $#frac{d}{dx}#left[x^{3}ln x#right]$",
+{ id:"c1", sec:"calc1", concept:"c1-der", diff:2, q:"Differentiate: $#frac{d}{dx}#left[x^{3}ln x#right]$",
   kind:"expr", vars:["x"], dom:[1.2,2.8], ans:["3x^2ln(x)+x^2","x^2(3ln(x)+1)","x^2+3x^2ln(x)"], disp:"3x^{2}ln x+x^{2}",
   fmt:"Type ln(x) for natural log",
   hint:"Product rule: u′v + uv′.",
   sol:["Product rule with $u=x^{3}$, $v=ln x$: $u′v+uv′=3x^{2}ln x+x^{3}·#frac{1}{x}$.","Simplify the second term: $3x^{2}ln x+x^{2}$."] },
 
-{ id:"c2", sec:"calc1", diff:1, q:"Differentiate: $#frac{d}{dx}sin(x^{2})$",
+{ id:"c2", sec:"calc1", concept:"c1-der", diff:1, q:"Differentiate: $#frac{d}{dx}sin(x^{2})$",
   kind:"expr", vars:["x"], dom:[0.4,1.2], ans:["2xcos(x^2)","cos(x^2)2x"], disp:"2x cos(x^{2})",
   hint:"Chain rule: outside′ at the inside, times inside′.",
   sol:["Outside $sin(·)→cos(·)$ evaluated at $x^{2}$: $cos(x^{2})$.","Times inside′ $=2x$: answer $2x cos(x^{2})$."] },
 
-{ id:"c3", sec:"calc1", diff:2, q:"Evaluate: $#lim_{x→0}#frac{sin 3x}{x}$",
+{ id:"c3", sec:"calc1", concept:"c1-lim", diff:2, q:"Evaluate: $#lim_{x→0}#frac{sin 3x}{x}$",
   kind:"num", value:3, ans:["3"], disp:"3",
   hint:"L'Hôpital (0/0), or the standard limit sin(u)/u → 1.",
   sol:["Form is $#frac{0}{0}$ — L'Hôpital: $#frac{3cos 3x}{1}$.","At $x=0$: $3cos 0=3$."] },
 
-{ id:"c4", sec:"calc1", diff:1, q:"Evaluate: $#int_{0}^{2}3x^{2}\,dx$",
+{ id:"c4", sec:"calc1", concept:"c1-ftc", diff:1, q:"Evaluate: $#int_{0}^{2}3x^{2}\,dx$",
   kind:"num", value:8, ans:["8"], disp:"8",
   hint:"Antiderivative of 3x² is x³; use FTC.",
   sol:["Antiderivative: $x^{3}$.","FTC: $2^{3}-0^{3}=8$."] },
 
-{ id:"c5", sec:"calc1", diff:2, q:"Integrate: $#int x cos(x^{2})\,dx$",
+{ id:"c5", sec:"calc1", concept:"c1-usub", diff:2, q:"Integrate: $#int x cos(x^{2})\,dx$",
   kind:"expr", vars:["x"], dom:[0.4,1.3], reqC:true, ans:["sin(x^2)/2","(1/2)sin(x^2)"], disp:"#frac{1}{2}sin(x^{2})+C",
   fmt:"Include the constant: … + C",
   hint:"u = x² — its derivative (up to a constant) is sitting right there.",
   sol:["Let $u=x^{2}$, $du=2x\,dx$, so $x\,dx=#frac{1}{2}du$.","$#frac{1}{2}#int cos u\,du=#frac{1}{2}sin u+C$.","Back-substitute: $#frac{1}{2}sin(x^{2})+C$."] },
 
-{ id:"c6", sec:"calc1", diff:1, q:"Evaluate: $#lim_{x→∞}#frac{ln x}{x}$",
+{ id:"c6", sec:"calc1", concept:"c1-lhop", diff:1, q:"Evaluate: $#lim_{x→∞}#frac{ln x}{x}$",
   kind:"num", value:0, ans:["0"], disp:"0",
   hint:"∞/∞ — L'Hôpital, or growth rates: ln loses to x.",
   sol:["L'Hôpital on $#frac{∞}{∞}$: $#frac{1/x}{1}=#frac{1}{x}$.","$#frac{1}{x}→0$. Logs grow slower than any power — a fact the series unit reuses constantly."] },
 
-{ id:"c7", sec:"calc1", diff:1, q:"Differentiate: $#frac{d}{dx}arctan(x)$",
+{ id:"c7", sec:"calc1", concept:"c1-table", diff:1, q:"Differentiate: $#frac{d}{dx}arctan(x)$",
   kind:"expr", vars:["x"], dom:[0.3,1.8], ans:["1/(1+x^2)","1/(x^2+1)"], disp:"#frac{1}{1+x^{2}}",
   hint:"It's a table derivative — one of the big five inverse-function facts.",
   sol:["$#frac{d}{dx}arctan x=#frac{1}{1+x^{2}}$ — memorize both directions; the reverse is the arctan integral pattern."] },
 
-{ id:"c8", sec:"calc1", diff:2, q:"Evaluate: $#int_{1}^{e}#frac{dx}{x}$",
+{ id:"c8", sec:"calc1", concept:"c1-table", diff:2, q:"Evaluate: $#int_{1}^{e}#frac{dx}{x}$",
   kind:"num", value:1, ans:["1"], disp:"1",
   hint:"The antiderivative of 1/x is ln|x|.",
   sol:["$#int#frac{dx}{x}=ln|x|+C$.","$ln(e)-ln(1)=1-0=1$."] },
 
 /* ---- Calc II · Integration Techniques ---- */
-{ id:"i1", sec:"calc2", topic:"tech", diff:2, q:"Integrate by parts: $#int x e^{x}\,dx$",
+{ id:"i1", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, q:"Integrate by parts: $#int x e^{x}\,dx$",
   kind:"expr", vars:["x"], dom:[0.2,1.4], reqC:true, ans:["xe^x-e^x","(x-1)e^x","e^x(x-1)"], disp:"xe^{x}-e^{x}+C",
   fmt:"Include + C. Type e^x for the exponential.",
   hint:"LIATE: the algebraic x is u; e^x dx is dv.",
   sol:["$u=x ⟹ du=dx$;  $dv=e^{x}dx ⟹ v=e^{x}$.","$#int u\,dv=uv-#int v\,du=xe^{x}-#int e^{x}dx$.","$=xe^{x}-e^{x}+C$."] },
 
-{ id:"i2", sec:"calc2", topic:"tech", diff:2, q:"A classic: $#int ln x\,dx$",
+{ id:"i2", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, q:"A classic: $#int ln x\,dx$",
   kind:"expr", vars:["x"], dom:[1.3,2.9], reqC:true, ans:["xln(x)-x","x(ln(x)-1)"], disp:"x ln x-x+C",
   fmt:"Include + C",
   hint:"Parts with u = ln x and dv = dx.",
   sol:["$u=ln x ⟹ du=#frac{dx}{x}$;  $dv=dx ⟹ v=x$.","$x ln x-#int x·#frac{dx}{x}=x ln x-#int dx$.","$=x ln x-x+C$."] },
 
-{ id:"i3", sec:"calc2", topic:"tech", diff:3, q:"Trig integral: $#int sin^{3}x\,dx$",
+{ id:"i3", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, q:"Trig integral: $#int sin^{3}x\,dx$",
   kind:"expr", vars:["x"], dom:[0.5,1.4], reqC:true, ans:["cos(x)^3/3-cos(x)","(1/3)cos(x)^3-cos(x)","-cos(x)+cos(x)^3/3"], disp:"#frac{cos^{3}x}{3}-cos x+C",
   fmt:"Include + C. Powers like cos³x: type cos(x)^3",
   hint:"Odd power: peel off one sin x, convert the rest via sin²x = 1 − cos²x, then u = cos x.",
   sol:["$sin^{3}x=(1-cos^{2}x)sin x$.","Let $u=cos x$, $du=-sin x\,dx$: integral becomes $-#int(1-u^{2})du$.","$=-u+#frac{u^{3}}{3}+C=#frac{cos^{3}x}{3}-cos x+C$."] },
 
-{ id:"i4", sec:"calc2", topic:"tech", diff:2, q:"Even power: $#int sin^{2}x\,dx$",
+{ id:"i4", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:2, q:"Even power: $#int sin^{2}x\,dx$",
   kind:"expr", vars:["x"], dom:[0.4,1.3], reqC:true, ans:["x/2-sin(2x)/4","(x-sin(x)cos(x))/2","x/2-sin(x)cos(x)/2"], disp:"#frac{x}{2}-#frac{sin 2x}{4}+C",
   fmt:"Include + C",
   hint:"No factor to peel — power reduction: sin²x = (1 − cos 2x)/2.",
   sol:["$#int#frac{1-cos 2x}{2}dx=#frac{1}{2}#int dx-#frac{1}{2}#int cos 2x\,dx$.","$=#frac{x}{2}-#frac{1}{2}·#frac{sin 2x}{2}+C=#frac{x}{2}-#frac{sin 2x}{4}+C$."] },
 
-{ id:"i5", sec:"calc2", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{#sqrt{9-x^{2}}}$",
+{ id:"i5", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{#sqrt{9-x^{2}}}$",
   kind:"expr", vars:["x"], dom:[0.3,2.2], reqC:true, ans:["arcsin(x/3)"], disp:"arcsin#frac{x}{3}+C",
   fmt:"Include + C. Type arcsin(…) (button available)",
   hint:"Pattern √(a² − x²) with a = 3 — the arcsin form (or run x = 3 sin θ).",
   sol:["Recognize $#int#frac{dx}{#sqrt{a^{2}-x^{2}}}=arcsin#frac{x}{a}+C$ with $a=3$.","(Via trig sub: $x=3sin θ$ collapses the root to $3cos θ$ and the integral to $#int dθ=θ$.)","Answer: $arcsin#frac{x}{3}+C$."] },
 
-{ id:"i6", sec:"calc2", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{x^{2}+4}$",
+{ id:"i6", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{x^{2}+4}$",
   kind:"expr", vars:["x"], dom:[0.3,2.4], reqC:true, ans:["arctan(x/2)/2","(1/2)arctan(x/2)"], disp:"#frac{1}{2}arctan#frac{x}{2}+C",
   fmt:"Include + C",
   hint:"a² + x² with a = 2 — the arctan pattern, and don't drop the 1/a out front.",
   sol:["$#int#frac{dx}{a^{2}+x^{2}}=#frac{1}{a}arctan#frac{x}{a}+C$ with $a=2$.","Answer: $#frac{1}{2}arctan#frac{x}{2}+C$ — forgetting the leading $#frac{1}{2}$ is the classic point-loser."] },
 
-{ id:"i7", sec:"calc2", topic:"tech", diff:3, q:"Partial fractions: $#int#frac{x+4}{x^{2}+3x+2}\,dx$",
+{ id:"i7", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, q:"Partial fractions: $#int#frac{x+4}{x^{2}+3x+2}\,dx$",
   kind:"expr", vars:["x"], dom:[0.5,2.5], reqC:true, ans:["3ln(x+1)-2ln(x+2)","3ln|x+1|-2ln|x+2|"], disp:"3ln|x+1|-2ln|x+2|+C",
   fmt:"Include + C. ln|x+1| can be typed ln(x+1)",
   hint:"Factor the denominator to (x+1)(x+2); find A and B by plugging in x = −1 and x = −2.",
   sol:["Factor: $x^{2}+3x+2=(x+1)(x+2)$; set $#frac{x+4}{(x+1)(x+2)}=#frac{A}{x+1}+#frac{B}{x+2}$.","Clear denominators: $x+4=A(x+2)+B(x+1)$. At $x=-1$: $3=A$. At $x=-2$: $2=-B$, so $B=-2$.","Integrate: $3ln|x+1|-2ln|x+2|+C$."] },
 
-{ id:"i8", sec:"calc2", topic:"tech", diff:2, q:"Trapezoid Rule with $n=2$: approximate $#int_{0}^{2}x^{2}\,dx$",
+{ id:"i8", sec:"calc2", concept:"c2-numint", topic:"tech", diff:2, q:"Trapezoid Rule with $n=2$: approximate $#int_{0}^{2}x^{2}\,dx$",
   kind:"num", value:3, ans:["3"], disp:"3",
   hint:"Δx = 1; weights are 1, 2, 1 times Δx/2.",
   sol:["$Δx=1$; nodes $x=0,1,2$ with $f=0,1,4$.","$T_{2}=#frac{1}{2}[0+2(1)+4]=3$.","Exact value is $#frac{8}{3}≈2.67$ — trapezoids overshoot on this concave-up curve, as expected."] },
 
-{ id:"i9", sec:"calc2", topic:"tech", diff:2, q:"Improper (Type 1): $#int_{1}^{∞}#frac{dx}{x^{2}}$",
+{ id:"i9", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, q:"Improper (Type 1): $#int_{1}^{∞}#frac{dx}{x^{2}}$",
   kind:"num", value:1, ans:["1"], disp:"1",
   hint:"Replace ∞ with t, integrate, let t → ∞.",
   sol:["$#lim_{t→∞}#int_{1}^{t}x^{-2}dx=#lim_{t→∞}#left[-#frac{1}{x}#right]_{1}^{t}$.","$=#lim_{t→∞}#left(1-#frac{1}{t})=1$. Infinite region, finite area — p = 2 > 1 converges."] },
 
-{ id:"i10", sec:"calc2", topic:"tech", diff:2, q:"Improper (Type 2): $#int_{0}^{1}#frac{dx}{#sqrt{x}}$",
+{ id:"i10", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, q:"Improper (Type 2): $#int_{0}^{1}#frac{dx}{#sqrt{x}}$",
   kind:"num", value:2, ans:["2"], disp:"2",
   hint:"The integrand blows up at 0 — limit from the right.",
   sol:["$#lim_{t→0^{+}}#int_{t}^{1}x^{-1/2}dx=#lim_{t→0^{+}}[2#sqrt{x}]_{t}^{1}$.","$=2-0=2$. Converges since $p=#frac{1}{2}<1$ near zero."] },
 
 /* ---- Calc II · Applications ---- */
-{ id:"a1", sec:"calc2", topic:"apps", diff:2, q:"Area between $y=x$ and $y=x^{2}$ on $[0,1]$",
+{ id:"a1", sec:"calc2", concept:"c2-area", topic:"apps", diff:2, q:"Area between $y=x$ and $y=x^{2}$ on $[0,1]$",
   kind:"num", value:0.16666667, ans:["1/6"], disp:"#frac{1}{6}",
   fmt:"Exact fractions like 1/6 are accepted",
   hint:"Which curve is on top between 0 and 1? Integrate top minus bottom.",
   sol:["On $(0,1)$, $x>x^{2}$, so $A=#int_{0}^{1}(x-x^{2})dx$.","$=#left[#frac{x^{2}}{2}-#frac{x^{3}}{3}#right]_{0}^{1}=#frac{1}{2}-#frac{1}{3}=#frac{1}{6}$."] },
 
-{ id:"a2", sec:"calc2", topic:"apps", diff:2, q:"Disks: rotate $y=#sqrt{x}$, $0≤x≤4$, about the x-axis. Volume?",
+{ id:"a2", sec:"calc2", concept:"c2-disks", topic:"apps", diff:2, q:"Disks: rotate $y=#sqrt{x}$, $0≤x≤4$, about the x-axis. Volume?",
   kind:"num", value:25.13274123, ans:["8pi"], disp:"8π",
   fmt:"Answers with π: type 8pi",
   hint:"V = π∫R² dx with R = √x.",
   sol:["$V=π#int_{0}^{4}(#sqrt{x})^{2}dx=π#int_{0}^{4}x\,dx$.","$=π·#frac{16}{2}=8π$."] },
 
-{ id:"a3", sec:"calc2", topic:"apps", diff:3, q:"Washers: rotate the region between $y=x$ and $y=x^{2}$ about the x-axis. Volume?",
+{ id:"a3", sec:"calc2", concept:"c2-disks", topic:"apps", diff:3, q:"Washers: rotate the region between $y=x$ and $y=x^{2}$ about the x-axis. Volume?",
   kind:"num", value:0.41887902, ans:["2pi/15","(2/15)pi"], disp:"#frac{2π}{15}",
   fmt:"Type it like 2pi/15",
   hint:"Outer radius x, inner radius x² — square them separately.",
   sol:["$V=π#int_{0}^{1}#left[(x)^{2}-(x^{2})^{2}#right]dx=π#int_{0}^{1}(x^{2}-x^{4})dx$.","$=π#left(#frac{1}{3}-#frac{1}{5})=#frac{2π}{15}$.","Note $R^{2}-r^{2}$, not $(R-r)^{2}$ — the most common washer error."] },
 
-{ id:"a4", sec:"calc2", topic:"apps", diff:2, q:"Shells: rotate the region under $y=x^{2}$, $0≤x≤1$, about the y-axis. Volume?",
+{ id:"a4", sec:"calc2", concept:"c2-shells", topic:"apps", diff:2, q:"Shells: rotate the region under $y=x^{2}$, $0≤x≤1$, about the y-axis. Volume?",
   kind:"num", value:1.57079633, ans:["pi/2"], disp:"#frac{π}{2}",
   fmt:"Type it like pi/2",
   hint:"V = 2π∫ (radius)(height) dx = 2π∫ x·x² dx.",
   sol:["Shell at position $x$: radius $x$, height $x^{2}$.","$V=2π#int_{0}^{1}x·x^{2}dx=2π·#frac{1}{4}=#frac{π}{2}$."] },
 
-{ id:"a5", sec:"calc2", topic:"apps", diff:2, q:"A spring with $k=200$ N/m is stretched from natural length by 0.5 m. Work done (in J)?",
+{ id:"a5", sec:"calc2", concept:"c2-work", topic:"apps", diff:2, q:"A spring with $k=200$ N/m is stretched from natural length by 0.5 m. Work done (in J)?",
   kind:"num", value:25, ans:["25"], disp:"25 J",
   hint:"W = ∫₀^d kx dx = ½kd².",
   sol:["$W=#int_{0}^{0.5}200x\,dx=100x^{2}#Big|_{0}^{0.5}$.","$=100(0.25)=25$ J."] },
 
-{ id:"a6", sec:"calc2", topic:"apps", diff:2, q:"Average value of $sin x$ on $[0,π]$",
+{ id:"a6", sec:"calc2", concept:"c2-avg", topic:"apps", diff:2, q:"Average value of $sin x$ on $[0,π]$",
   kind:"num", value:0.63661977, ans:["2/pi"], disp:"#frac{2}{π}",
   fmt:"Type it like 2/pi",
   hint:"f_avg = (1/(b−a))∫ f. The integral of sin over one hump is 2.",
   sol:["$f_{avg}=#frac{1}{π}#int_{0}^{π}sin x\,dx$.","$#int_{0}^{π}sin x\,dx=[-cos x]_{0}^{π}=2$.","$f_{avg}=#frac{2}{π}≈0.64$."] },
 
-{ id:"a7", sec:"calc2", topic:"apps", diff:3, q:"Arc length of $y=#frac{2}{3}x^{3/2}$ from $x=0$ to $x=3$",
+{ id:"a7", sec:"calc2", concept:"c2-arc", topic:"apps", diff:3, q:"Arc length of $y=#frac{2}{3}x^{3/2}$ from $x=0$ to $x=3$",
   kind:"num", value:4.66666667, ans:["14/3"], disp:"#frac{14}{3}",
   fmt:"Exact fraction preferred: 14/3",
   hint:"y′ = x^(1/2), so 1 + (y′)² = 1 + x — a perfect setup.",
   sol:["$y′=x^{1/2}$, so $L=#int_{0}^{3}#sqrt{1+x}\,dx$.","$=#left[#frac{2}{3}(1+x)^{3/2}#right]_{0}^{3}=#frac{2}{3}(8-1)=#frac{14}{3}$."] },
 
 /* ---- Calc II · Differential Equations ---- */
-{ id:"d1", sec:"calc2", topic:"de", diff:2, q:"Solve the IVP: $#frac{dy}{dx}=y$, with $y(0)=3$",
+{ id:"d1", sec:"calc2", concept:"c2-sep", topic:"de", diff:2, q:"Solve the IVP: $#frac{dy}{dx}=y$, with $y(0)=3$",
   kind:"expr", vars:["x"], dom:[0.1,1.2], ans:["3e^x"], disp:"y=3e^{x}",
   fmt:"Give y as a function of x, e.g. 3e^x (a leading “y=” is fine)",
   hint:"y′ = ky with k = 1 → y = y₀e^x.",
   sol:["Separate: $#frac{dy}{y}=dx$ → $ln|y|=x+C$ → $y=Ae^{x}$.","$y(0)=3$ forces $A=3$: $y=3e^{x}$."] },
 
-{ id:"d2", sec:"calc2", topic:"de", diff:3, q:"Solve the IVP: $#frac{dy}{dx}=#frac{x}{y}$, with $y(0)=2$",
+{ id:"d2", sec:"calc2", concept:"c2-sep", topic:"de", diff:3, q:"Solve the IVP: $#frac{dy}{dx}=#frac{x}{y}$, with $y(0)=2$",
   kind:"expr", vars:["x"], dom:[0.2,1.6], ans:["sqrt(x^2+4)","(x^2+4)^(1/2)"], disp:"y=#sqrt{x^{2}+4}",
   fmt:"Type it like sqrt(x^2+4)",
   hint:"Separate to y dy = x dx, integrate, then use y(0)=2 to fix C and pick the branch.",
   sol:["$y\,dy=x\,dx ⟹ #frac{y^{2}}{2}=#frac{x^{2}}{2}+C$.","At $(0,2)$: $2=C$, so $y^{2}=x^{2}+4$.","$y(0)=2>0$ selects the positive branch: $y=#sqrt{x^{2}+4}$."] },
 
-{ id:"d3", sec:"calc2", topic:"de", diff:1, q:"A sample has half-life 5 years. Starting at 80 g, how many grams remain after 15 years?",
+{ id:"d3", sec:"calc2", concept:"c2-growth", topic:"de", diff:1, q:"A sample has half-life 5 years. Starting at 80 g, how many grams remain after 15 years?",
   kind:"num", value:10, ans:["10"], disp:"10 g",
   hint:"15 years = 3 half-lives.",
   sol:["Three half-lives: $80→40→20→10$.","Formula check: $80·(#frac{1}{2})^{15/5}=80·#frac{1}{8}=10$ g."] },
 
 /* ---- Calc II · Series ---- */
-{ id:"s1", sec:"calc2", topic:"series", diff:1, q:"Sum exactly: $#sum_{n=0}^{∞}#left(#frac{1}{2})^{n}$",
+{ id:"s1", sec:"calc2", concept:"c2-geo", topic:"series", diff:1, q:"Sum exactly: $#sum_{n=0}^{∞}#left(#frac{1}{2})^{n}$",
   kind:"num", value:2, ans:["2"], disp:"2",
   hint:"Geometric with a = 1, r = 1/2.",
   sol:["Geometric, $|r|<1$: sum $=#frac{a}{1-r}=#frac{1}{1-1/2}$.","$=2$."] },
 
-{ id:"s2", sec:"calc2", topic:"series", diff:2, q:"Sum exactly: $#sum_{n=0}^{∞}5#left(#frac{1}{3})^{n}$",
+{ id:"s2", sec:"calc2", concept:"c2-geo", topic:"series", diff:2, q:"Sum exactly: $#sum_{n=0}^{∞}5#left(#frac{1}{3})^{n}$",
   kind:"num", value:7.5, ans:["15/2","7.5"], disp:"#frac{15}{2}",
   hint:"a = 5, r = 1/3.",
   sol:["$#frac{a}{1-r}=#frac{5}{1-1/3}=#frac{5}{2/3}$.","$=#frac{15}{2}$."] },
 
-{ id:"s3", sec:"calc2", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{n}{2n+1}$",
+{ id:"s3", sec:"calc2", concept:"c2-div", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{n}{2n+1}$",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Divergence Test)",
   fmt:"Type converges or diverges",
   hint:"What do the terms approach?",
   sol:["$#lim_{n→∞}#frac{n}{2n+1}=#frac{1}{2}≠0$.","Terms don't go to zero ⟹ diverges by the Divergence Test. Fastest possible finish."] },
 
-{ id:"s4", sec:"calc2", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{1}{n^{3/2}}$",
+{ id:"s4", sec:"calc2", concept:"c2-int", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{1}{n^{3/2}}$",
   kind:"word", ans:["converges","convergent","c","conv"], disp:"Converges (p-series, p=3/2>1)",
   fmt:"Type converges or diverges",
   hint:"It's a p-series. What's p?",
   sol:["p-series with $p=#frac{3}{2}>1$.","Converges. (Compare: $p=1$, the harmonic series, diverges.)"] },
 
-{ id:"s5", sec:"calc2", topic:"series", diff:2, q:"Classify $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n}$: absolutely convergent, conditionally convergent, or divergent?",
+{ id:"s5", sec:"calc2", concept:"c2-abs", topic:"series", diff:2, q:"Classify $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n}$: absolutely convergent, conditionally convergent, or divergent?",
   kind:"word", ans:["conditionally","conditional","conditionallyconvergent","conditionalconvergence"], disp:"Conditionally convergent",
   fmt:"Type absolutely / conditionally / divergent",
   hint:"AST passes — but what happens to Σ|aₙ|?",
   sol:["Alternating, terms decrease to 0 ⟹ converges by AST (to $ln 2$, in fact).","Absolute values give $#sum#frac{1}{n}$ — the harmonic series — which diverges.","Convergent but not absolutely: conditionally convergent."] },
 
-{ id:"s6", sec:"calc2", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n!}{10^{n}}$ converge or diverge?",
+{ id:"s6", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n!}{10^{n}}$ converge or diverge?",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (L=∞)",
   fmt:"Type converges or diverges",
   hint:"Compute a_{n+1}/a_n — the factorial ratio simplifies to n+1.",
   sol:["$#frac{a_{n+1}}{a_{n}}=#frac{(n+1)!}{10^{n+1}}·#frac{10^{n}}{n!}=#frac{n+1}{10}→∞$.","$L>1$ ⟹ diverges. Factorials outgrow every exponential."] },
 
-{ id:"s7", sec:"calc2", topic:"series", diff:2, q:"Radius of convergence of $#sum_{n=0}^{∞}#frac{x^{n}}{n!}$",
+{ id:"s7", sec:"calc2", concept:"c2-power", topic:"series", diff:2, q:"Radius of convergence of $#sum_{n=0}^{∞}#frac{x^{n}}{n!}$",
   kind:"word", ans:["infinity","infinite","inf","r=infinity","∞"], disp:"R=∞ (converges for all x)",
   fmt:"Type infinity (or ∞)",
   hint:"Ratio test: the x's survive but the factorial ratio goes to 0.",
   sol:["$#left|#frac{a_{n+1}}{a_{n}}#right|=#frac{|x|}{n+1}→0<1$ for every $x$.","Converges everywhere: $R=∞$. (This is $e^{x}$'s series.)"] },
 
-{ id:"s8", sec:"calc2", topic:"series", diff:3, q:"Interval of convergence of $#sum_{n=1}^{∞}#frac{(x-2)^{n}}{n·3^{n}}$",
+{ id:"s8", sec:"calc2", concept:"c2-power", topic:"series", diff:3, q:"Interval of convergence of $#sum_{n=1}^{∞}#frac{(x-2)^{n}}{n·3^{n}}$",
   kind:"exact", ans:["[-1,5)"], disp:"[-1, 5)",
   fmt:"Interval notation, e.g. [-1,5)",
   hint:"Ratio test gives |x−2|<3. Then test x=−1 and x=5 by hand.",
   sol:["Ratio test: $#frac{|x-2|}{3}<1 ⟹ |x-2|<3$, so $R=3$, center 2: candidates $(-1,5)$.","$x=5$: $#sum#frac{1}{n}$ — harmonic, diverges. Endpoint out.","$x=-1$: $#sum#frac{(-1)^{n}}{n}$ — alternating harmonic, converges. Endpoint in.","Interval: $[-1,5)$."] },
 
-{ id:"s9", sec:"calc2", topic:"series", diff:2, q:"Alternating error bound: for $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n^{2}}$, the error after summing 3 terms is at most…?",
+{ id:"s9", sec:"calc2", concept:"c2-alt", topic:"series", diff:2, q:"Alternating error bound: for $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n^{2}}$, the error after summing 3 terms is at most…?",
   kind:"num", value:0.0625, ans:["1/16","0.0625"], disp:"a_{4}=#frac{1}{16}",
   hint:"Error ≤ first omitted term.",
   sol:["First omitted term is $a_{4}=#frac{1}{4^{2}}$.","$|s-s_{3}|≤#frac{1}{16}=0.0625$."] },
 
 /* ---- Calc II · Power & Taylor ---- */
-{ id:"w1", sec:"calc2", topic:"power", diff:2, q:"First three nonzero terms of the Maclaurin series for $sin x$",
+{ id:"w1", sec:"calc2", concept:"c2-taylor", topic:"power", diff:2, q:"First three nonzero terms of the Maclaurin series for $sin x$",
   kind:"expr", vars:["x"], dom:[0.2,0.9], ans:["x-x^3/6+x^5/120","x-x^3/3!+x^5/5!","x-(1/6)x^3+(1/120)x^5"], disp:"x-#frac{x^{3}}{3!}+#frac{x^{5}}{5!}",
   fmt:"Type it like x - x^3/6 + x^5/120 (factorials like 3! also work)",
   hint:"Odd powers, alternating signs, factorial denominators.",
   sol:["$sin x=#sum#frac{(-1)^{n}x^{2n+1}}{(2n+1)!}$.","First three terms: $x-#frac{x^{3}}{6}+#frac{x^{5}}{120}$."] },
 
-{ id:"w2", sec:"calc2", topic:"power", diff:2, q:"Using the geometric template, the Maclaurin series of $#frac{1}{1+x^{2}}$ has general term…? (give the first three terms)",
+{ id:"w2", sec:"calc2", concept:"c2-repr", topic:"power", diff:2, q:"Using the geometric template, the Maclaurin series of $#frac{1}{1+x^{2}}$ has general term…? (give the first three terms)",
   kind:"expr", vars:["x"], dom:[0.1,0.6], ans:["1-x^2+x^4","1-x^2+x^4-x^6"], disp:"1-x^{2}+x^{4}-⋯",
   fmt:"First three terms: 1 - x^2 + x^4",
   hint:"Substitute −x² for x in 1/(1−x) = 1 + x + x² + …",
   sol:["Template: $#frac{1}{1-u}=1+u+u^{2}+⋯$ with $u=-x^{2}$.","$#frac{1}{1+x^{2}}=1-x^{2}+x^{4}-x^{6}+⋯$ — integrate term-by-term and you've built $arctan x$."] },
 
-{ id:"w3", sec:"calc2", topic:"power", diff:2, q:"Evaluate using series (or L'Hôpital twice): $#lim_{x→0}#frac{1-cos x}{x^{2}}$",
+{ id:"w3", sec:"calc2", concept:"c2-tapp", topic:"power", diff:2, q:"Evaluate using series (or L'Hôpital twice): $#lim_{x→0}#frac{1-cos x}{x^{2}}$",
   kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
   hint:"cos x = 1 − x²/2 + x⁴/24 − … Subtract from 1 and divide.",
   sol:["$1-cos x=#frac{x^{2}}{2}-#frac{x^{4}}{24}+⋯$","Divide by $x^{2}$: $#frac{1}{2}-#frac{x^{2}}{24}+⋯→#frac{1}{2}$."] },
 
-{ id:"w4", sec:"calc2", topic:"power", diff:3, q:"The coefficient of $x^{3}$ in the Maclaurin series of $e^{2x}$",
+{ id:"w4", sec:"calc2", concept:"c2-taylor", topic:"power", diff:3, q:"The coefficient of $x^{3}$ in the Maclaurin series of $e^{2x}$",
   kind:"num", value:1.33333333, ans:["4/3","8/6"], disp:"#frac{2^{3}}{3!}=#frac{4}{3}",
   fmt:"Exact fraction: 4/3",
   hint:"e^u = Σ uⁿ/n! with u = 2x — what multiplies x³?",
   sol:["$e^{2x}=#sum#frac{(2x)^{n}}{n!}$, so the $x^{3}$ term is $#frac{(2x)^{3}}{3!}=#frac{8x^{3}}{6}$.","Coefficient: $#frac{8}{6}=#frac{4}{3}$."] },
 
 /* ---- Calc II · Parametric & Polar ---- */
-{ id:"q1", sec:"calc2", topic:"parpol", diff:2, q:"For $x=t^{2}$, $y=t^{3}$: find $#frac{dy}{dx}$ at $t=2$",
+{ id:"q1", sec:"calc2", concept:"c2-param", topic:"parpol", diff:2, q:"For $x=t^{2}$, $y=t^{3}$: find $#frac{dy}{dx}$ at $t=2$",
   kind:"num", value:3, ans:["3"], disp:"3",
   hint:"dy/dx = (dy/dt)/(dx/dt).",
   sol:["$#frac{dy}{dx}=#frac{3t^{2}}{2t}=#frac{3t}{2}$.","At $t=2$: $3$."] },
 
-{ id:"q2", sec:"calc2", topic:"parpol", diff:1, q:"Eliminate the parameter: $x=2t$, $y=4t^{2}$. Write $y$ in terms of $x$",
+{ id:"q2", sec:"calc2", concept:"c2-param", topic:"parpol", diff:1, q:"Eliminate the parameter: $x=2t$, $y=4t^{2}$. Write $y$ in terms of $x$",
   kind:"expr", vars:["x"], dom:[0.4,2.2], ans:["x^2","y=x^2"], disp:"y=x^{2}",
   fmt:"A leading “y=” is optional",
   hint:"Solve x = 2t for t and substitute.",
   sol:["$t=#frac{x}{2}$.","$y=4·#frac{x^{2}}{4}=x^{2}$ — the path is a parabola."] },
 
-{ id:"q3", sec:"calc2", topic:"parpol", diff:1, q:"For $x=3t$, $y=4t$: the speed $#sqrt{(x′)^{2}+(y′)^{2}}$ is…?",
+{ id:"q3", sec:"calc2", concept:"c2-parlen", topic:"parpol", diff:1, q:"For $x=3t$, $y=4t$: the speed $#sqrt{(x′)^{2}+(y′)^{2}}$ is…?",
   kind:"num", value:5, ans:["5"], disp:"5",
   hint:"A 3-4-5 moment.",
   sol:["$x′=3$, $y′=4$: speed $=#sqrt{9+16}=5$.","Arc length over $t∈[0,1]$ would be $#int_{0}^{1}5\,dt=5$ — distance = speed × time when speed is constant."] },
 
-{ id:"q4", sec:"calc2", topic:"parpol", diff:3, q:"Convert to Cartesian and identify: $r=2cos θ$ (give the equation)",
+{ id:"q4", sec:"calc2", concept:"c2-polar", topic:"parpol", diff:3, q:"Convert to Cartesian and identify: $r=2cos θ$ (give the equation)",
   kind:"exact", ans:["(x-1)^2+y^2=1","x^2+y^2=2x","x^2-2x+y^2=0","y^2+(x-1)^2=1"], disp:"(x-1)^{2}+y^{2}=1 — a circle, center (1,0), radius 1",
   fmt:"Type an equation, e.g. (x-1)^2+y^2=1 or x^2+y^2=2x",
   hint:"Multiply both sides by r, then use r² = x² + y² and x = r cos θ.",
   sol:["Multiply by $r$: $r^{2}=2r cos θ$.","Substitute: $x^{2}+y^{2}=2x$.","Complete the square: $(x-1)^{2}+y^{2}=1$ — circle through the origin, center $(1,0)$."] },
 
-{ id:"q5", sec:"calc2", topic:"parpol", diff:3, q:"Area of one petal of the rose $r=cos(2θ)$",
+{ id:"q5", sec:"calc2", concept:"c2-polarea", topic:"parpol", diff:3, q:"Area of one petal of the rose $r=cos(2θ)$",
   kind:"num", value:0.39269908, ans:["pi/8"], disp:"#frac{π}{8}",
   fmt:"Type it like pi/8",
   hint:"One petal runs between consecutive zeros: θ = −π/4 to π/4. Use ½∫r²dθ and power reduction.",
@@ -2282,6 +2307,15 @@ const LEARN = ["prereq", "trig", "calc1", "calc2"];
 const secById = id => SECTIONS.find(s => s.id === id);
 function conceptsOf(sec){ return CONCEPTS.filter(c => c.sec === sec); }
 function problemsOf(sec, topic){ return PROBLEMS.filter(p => p.sec === sec && (!topic || p.topic === topic)); }
+function problemsForConcept(id){ return PROBLEMS.filter(p => p.concept === id); }
+function conceptSolvedCount(c){ return problemsForConcept(c.id).filter(p => S.prog.solved[p.id]).length; }
+function weakestConcepts(n){
+  return CONCEPTS
+    .map(c => { const ps = problemsForConcept(c.id); return { c, total: ps.length, done: ps.filter(p => S.prog.solved[p.id]).length }; })
+    .filter(x => x.total > 0 && x.done < x.total)
+    .sort((a, b) => (a.done / a.total) - (b.done / b.total) || b.total - a.total)
+    .slice(0, n);
+}
 function masteryPct(){
   const total = CONCEPTS.length + PROBLEMS.length;
   const done = Object.keys(S.prog.rev).length + Object.keys(S.prog.solved).length;
@@ -2432,10 +2466,17 @@ const $ = sel => document.querySelector(sel);
 function diffPill(d){ return '<span class="pill d' + d + '">' + ["", "easy", "medium", "hard"][d] + "</span>"; }
 function conceptCard(c){
   const rev = S.prog.rev[c.id];
+  const cps = problemsForConcept(c.id);
+  const hasOwn = cps.length > 0;
+  const pool = hasOwn ? cps : problemsOf(c.sec, c.topic);
+  const pcount = pool.length;
+  const done = pool.filter(p => S.prog.solved[p.id]).length;
+  const plabel = (hasOwn ? "Practice this" : "Practice this topic") + " — " + done + "/" + pcount + (pcount === 1 ? " problem" : " problems") + " →";
   return '<article class="card concept">' +
     '<h4>' + esc(c.title) +
     '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '">' + (rev ? "✓ Reviewed" : "Mark reviewed") + "</button></h4>" +
     '<p class="brief">' + T(c.brief) + "</p>" +
+    (pcount ? '<button class="practicelink" data-practiceconcept="' + c.id + '">' + esc(plabel) + "</button>" : "") +
     '<details class="deeper"><summary>Go deeper — full explanation &amp; analogy</summary><div class="deep">' +
     (c.origin ? '<div class="origin">' + T(c.origin) + "</div>" : "") +
     "<p>" + T(c.deep) + "</p>" +
@@ -2539,15 +2580,32 @@ function probCard(p, idx){
 }
 function viewPractice(){
   const f = S.pf;
-  let list = PROBLEMS.filter(p =>
-    (f.sec === "all" || p.sec === f.sec || (f.sec.startsWith("c2:") && p.sec === "calc2" && p.topic === f.sec.slice(3))) &&
-    (!f.diff || p.diff === f.diff) &&
-    (f.status === "all" || (f.status === "solved") === !!S.prog.solved[p.id]));
+  let base, filterNote = "";
+  if (f.sec.startsWith("concept:")){
+    const cid = f.sec.slice(8), c = CONCEPTS.find(x => x.id === cid);
+    base = problemsForConcept(cid);
+    if (!base.length && c) base = problemsOf(c.sec, c.topic);
+    filterNote = 'Showing problems for <b>' + esc(c ? c.title : cid) + "</b>.";
+  } else if (f.sec === "weak"){
+    const fresh = Object.keys(S.prog.solved).length === 0;
+    const weak = weakestConcepts(5);
+    const ids = new Set();
+    weak.forEach(w => problemsForConcept(w.c.id).forEach(p => ids.add(p.id)));
+    base = PROBLEMS.filter(p => ids.has(p.id));
+    filterNote = weak.length
+      ? (fresh ? "Showing a mixed starter set — " : "Showing a mixed set from your weakest concepts — ") +
+        weak.map(w => esc(w.c.title)).join(", ") + "."
+      : "Every tagged concept is fully solved — nothing weak left to target. Nice work.";
+  } else {
+    base = PROBLEMS.filter(p => f.sec === "all" || p.sec === f.sec || (f.sec.startsWith("c2:") && p.sec === "calc2" && p.topic === f.sec.slice(3)));
+  }
+  const list = base.filter(p => (!f.diff || p.diff === f.diff) && (f.status === "all" || (f.status === "solved") === !!S.prog.solved[p.id]));
   const secChip = (val, lbl) => '<button class="chip" data-pfsec="' + val + '" aria-pressed="' + (f.sec === val) + '">' + lbl + "</button>";
   const diffChip = (val, lbl) => '<button class="chip" data-pfdiff="' + val + '" aria-pressed="' + (f.diff === val) + '">' + lbl + "</button>";
   const stChip = (val, lbl) => '<button class="chip" data-pfst="' + val + '" aria-pressed="' + (f.status === val) + '">' + lbl + "</button>";
   return '<div class="section-head"><div class="eyebrow">Typed answers, like the real exam</div><h2>Practice arena</h2>' +
     '<p class="lede">No multiple choice — type the answer with real math notation. Use the symbol keys or shortcuts, check instantly, and reveal full worked solutions when you need them.</p></div>' +
+    (filterNote ? '<div class="filternote">' + filterNote + ' <button class="clearfilter" data-pfsec="all">Clear filter ×</button></div>' : "") +
     '<div class="filters"><span class="flbl">Section</span>' +
     secChip("all", "All") + secChip("prereq", "Prereqs") + secChip("trig", "Trig") + secChip("calc1", "Calc I") + secChip("calc2", "Calc II") +
     secById("calc2").topics.map(t => secChip("c2:" + t.id, "· " + esc(t.label))).join("") +
@@ -2588,6 +2646,23 @@ function viewProgress(){
       rows.push({ label: s.label, done, total: ps.length });
     }
   });
+  const weak = weakestConcepts(5);
+  const weakCard = '<div class="card" style="margin-top:14px">' +
+    "<h3>Where to focus next</h3>" +
+    '<p class="dim small" style="margin-top:2px">' +
+    (weak.length ? "Your lowest-scoring concepts, ranked — click one to drill it, or pull a mixed set from all five." : "Every concept with practice problems is fully solved. Nothing left to target — nice work.") +
+    "</p>" +
+    (weak.length ? '<div class="stack" style="margin-top:10px">' +
+      weak.map(w => {
+        const pct = Math.round(100 * w.done / w.total);
+        return '<button class="barrow clickable" data-practiceconcept="' + w.c.id + '">' +
+          '<span class="bl">' + esc(w.c.title) + ' <span class="faint">· ' + esc(secById(w.c.sec).label) + '</span></span>' +
+          '<span class="track"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="bv num">' + w.done + " / " + w.total + "</span></button>";
+      }).join("") +
+      '</div><div class="row" style="margin-top:14px"><button class="btn" data-practiceweak>Practice my weak spots — mixed set →</button></div>'
+      : "") +
+    "</div>";
   return '<div class="section-head"><div class="eyebrow">Know thy weaknesses</div><h2>Progress</h2>' +
     '<p class="lede">Solved problems by topic — the short bars are your study list for the next session.</p></div>' +
     '<div class="statrow">' +
@@ -2596,7 +2671,8 @@ function viewProgress(){
     '<div class="stat"><div class="v num">' + attempts + '</div><div class="k">total checks</div></div>' +
     '<div class="stat"><div class="v num">' + acc + '%</div><div class="k">solve rate</div></div>' +
     "</div>" +
-    '<div class="card"><h3 style="margin-bottom:8px">Problems solved by topic</h3>' +
+    weakCard +
+    '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">Problems solved by topic</h3>' +
     rows.map(r => {
       const pct = r.total ? Math.round(100 * r.done / r.total) : 0;
       return '<div class="barrow"><div class="bl">' + esc(r.label) + '</div><div class="track" role="img" aria-label="' + esc(r.label) + ": " + r.done + " of " + r.total + ' solved"><i style="width:' + pct + '%"></i></div><div class="bv">' + r.done + " / " + r.total + "</div></div>";
@@ -2683,7 +2759,7 @@ function runCheck(pid){
   $("#tbprog").textContent = railPct + "% mastered";
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle]");
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak]");
   if (!t) return;
   if (t.dataset.go){ go(t.dataset.go); }
   else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
@@ -2721,6 +2797,13 @@ document.addEventListener("click", e => {
       S.prog = { rev: {}, solved: {}, attempts: {} }; saveProg(); render();
     }
   }
+  else if (t.dataset.practiceconcept){
+    const c = CONCEPTS.find(x => x.id === t.dataset.practiceconcept);
+    const hasOwn = c && problemsForConcept(c.id).length > 0;
+    S.pf = { sec: hasOwn ? "concept:" + c.id : (c && c.topic ? "c2:" + c.topic : (c ? c.sec : "all")), diff: 0, status: "all" };
+    go("practice");
+  }
+  else if (t.dataset.practiceweak != null){ S.pf = { sec: "weak", diff: 0, status: "all" }; go("practice"); }
   else if (t.dataset.calcEval != null){ calcCompute(); }
   else if (t.dataset.calcPlot != null){ calcPlot(); }
   else if (t.dataset.calcToggle){
