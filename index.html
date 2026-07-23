@@ -277,6 +277,7 @@ details.deeper > summary::-webkit-details-marker { display: none; }
 details.deeper > summary::before { content: "▸"; transition: transform 0.15s; font-size: 11px; }
 details[open].deeper > summary::before { transform: rotate(90deg); }
 details.deeper .deep { padding: 6px 2px 4px; color: var(--ink); max-width: 68ch; }
+.origin { font-family: var(--sans); font-size: 12px; font-style: italic; color: var(--mut); margin: 0 0 10px; }
 .note {
   border-left: 3px solid var(--spark); background: var(--spark-wash);
   border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 10px 0 4px;
@@ -1312,9 +1313,12 @@ const TIPS = [
   "Know $ln x ≪ x^{p} ≪ e^{x} ≪ n!$ — half of the series unit is this one inequality.",
   "Endpoints of an interval of convergence are ALWAYS checked separately, by hand, every time."
 ];
-/* ============ Concept extras: ELI5 + mystery + real-world uses ============
+/* ============ Concept extras: origin + ELI5 + mystery + real-world uses ============
    Merged onto CONCEPTS by id. Kept separate from the concept definitions
    so this content can be extended without touching the core data files.
+   "origin" notes are brief, source-checked historical attributions (who,
+   where, when) — hedged honestly where credit is genuinely shared, gradual,
+   or disputed, rather than forcing false precision.
    "uses" entries are project scenarios (a concrete task, then the math
    move it needs). "mystery" entries are contemplative reflections on why
    the math works at all, in dialogue with Christian mystics (chiefly
@@ -1322,6 +1326,7 @@ const TIPS = [
    others) — offered as resonance and wonder, not doctrine or proof. */
 const EXTRAS = {
   "pq-exp": {
+    origin: "René Descartes, France, 1637 — introduced modern exponent notation (a², a³) in La Géométrie. The underlying idea is far older: Babylonian scribes tabulated squares and cubes around 1800 BCE.",
     eli5: "If you clap 3 times, then clap 5 more times, you clapped 8 times total — that's what happens when you multiply x³ times x⁵, the little numbers just add up to x⁸. A negative little number just means 'flip me upside down and turn me into a fraction.'",
     mystery: "Every exponent rule here is really about trust — trusting that a hidden pattern holds true for numbers you'll never individually check, an infinite promise made from a finite handful of examples. Meister Eckhart taught that the soul reaches truth not by exhausting every instance but by resting in the ground where the pattern and the particular are already one and the same thing. There's a small, honest wonder in that: the rule doesn't only describe reality — in some sense it already is the shape reality was going to take.",
     uses: {
@@ -1331,6 +1336,7 @@ const EXTRAS = {
     }
   },
   "pq-log": {
+    origin: "John Napier, Scotland, 1614 — published Mirifici Logarithmorum Canonis Descriptio after two decades of work, aiming to simplify the tedious arithmetic of navigation and astronomy.",
     eli5: "Logs answer 'how many times do I have to double something to get this big number?' If you keep doubling one penny — 1, 2, 4, 8, 16 — a log tells you how many doublings it took.",
     mystery: "A logarithm folds the unimaginably large — millions, billions — down into a number a human mind can actually hold, the way our minds can hold nothing of infinity directly and yet still reach toward it. Nicholas of Cusa built an entire theology on that exact move: since the infinite can never be grasped directly, he taught, we approach it through what he called learned ignorance — humbled, indirect, but genuinely reaching all the same. A log is a small, everyday instance of that same reach.",
     uses: {
@@ -1340,6 +1346,7 @@ const EXTRAS = {
     }
   },
   "pq-cts": {
+    origin: "Muhammad ibn Musa al-Khwarizmi, Baghdad, Abbasid Caliphate, c. 820 CE — gave completing the square its first systematic treatment, with geometric proofs, in the book whose title (Al-Jabr) gave us the word 'algebra.'",
     eli5: "It's like repacking a messy backpack into a neat square box, with one small item left over that doesn't fit — now you can see exactly how big the box is and how far off-center the leftover bit sits.",
     mystery: "Completing the square finds the one still point — the vertex — inside an equation that otherwise only shows you motion, growth, change. Contemplatives across the centuries have described something similar at the center of the soul, Eckhart's 'ground' beneath all its restless activity, untouched by whatever is happening on the surface. It's a strange comfort that even algebra assumes something quiet is buried inside the moving parts, waiting to be found.",
     uses: {
@@ -1349,6 +1356,7 @@ const EXTRAS = {
     }
   },
   "pq-rat": {
+    origin: "François Viète, France, 1591 — his In Artem Analyticem Isagoge introduced systematic symbolic algebra, the toolkit rational-expression manipulation is built from.",
     eli5: "It's like splitting a pizza fairly: you figure out how many whole slices each person's share equals, and if there's a little bit left over, that's the remainder.",
     mystery: "You can't add two fractions honestly until you find what they share — a common denominator, a common measure hiding underneath their apparent difference. It's a small parable worth sitting with: real unity, of the kind mystics kept describing, is rarely forcing two things to match. More often it's uncovering the ground they already shared before anyone started the arithmetic.",
     uses: {
@@ -1358,6 +1366,7 @@ const EXTRAS = {
     }
   },
   "pq-fn": {
+    origin: "Gottfried Wilhelm Leibniz, Germany, 1673 — coined the word 'function.' The now-familiar f(x) notation came later, from Leonhard Euler, Switzerland, 1734.",
     eli5: "A function is a machine: put a number in, get a number out. Composition is feeding one machine's output straight into a second machine. An inverse is a machine that undoes what the first one did, like rewind.",
     mystery: "A function takes anything you give it and answers faithfully, every single time, according to its own nature — x² never once wonders whether to behave like x² today. Eckhart described God's activity in creation with a similar ceaseless constancy, and pictured God as perfectly at home in the soul's innermost ground, with the rest of the world merely the place God goes out walking. A function's quiet reliability is a small, mechanical echo of that same kind of faithfulness.",
     uses: {
@@ -1367,6 +1376,7 @@ const EXTRAS = {
     }
   },
   "pq-solve": {
+    origin: "Muhammad ibn Musa al-Khwarizmi, Baghdad, Abbasid Caliphate, c. 820 CE — his systematic methods for solving linear and quadratic equations founded algebra as a discipline.",
     eli5: "Solving an equation is like peeling an onion: you undo the outside layer first, then the next, until just the number you want is left standing alone.",
     mystery: "Solving is a kind of undressing — stripping an equation, operation by operation, until the one true thing underneath stands alone and undisguised. Eckhart's word for this in the soul was Gelassenheit, releasement: letting go of everything added-on and accidental until what remains is the bare, irreducible ground. Algebra teaches the hand a small version of what Eckhart asked of the whole self — stop adding, start subtracting, and trust what's left when you do.",
     uses: {
@@ -1377,6 +1387,7 @@ const EXTRAS = {
   },
 
   "tr-unit": {
+    origin: "Hipparchus, Nicaea (Greece/Anatolia), c. 140 BCE — built the first known trigonometric table, founding the discipline. The sine function itself comes from Aryabhata, India, 499 CE.",
     eli5: "Imagine spinning a bike pedal around in a circle. Sine tells you how high the pedal is off the ground, and cosine tells you how far forward or back it is. The unit circle just makes the pedal's arm exactly 1 unit long.",
     mystery: "One circle, radius exactly one, and from it every wave, every rotation, every oscillation in the physical universe can be built. There's an old contemplative image, older than any single mystic, of God as a circle whose center is everywhere and circumference nowhere — used by Nicholas of Cusa and others precisely because a circle was the shape reason found most fitting for describing what has no edge and no single location. Sine and cosine, in a sense, are the shadow that circle casts.",
     uses: {
@@ -1386,6 +1397,7 @@ const EXTRAS = {
     }
   },
   "tr-pyth": {
+    origin: "Pythagoras, Samos, Greece, c. 500 BCE — the underlying theorem, though the relationship was already known to Babylonian scribes centuries earlier. It was recast in trig form as the discipline matured under Hipparchus and Ptolemy.",
     eli5: "No matter how you tilt a ladder against a wall, its height and its base distance always relate the same fixed way — this identity is just that rule written in sine and cosine instead of feet.",
     mystery: "Squares of sine and cosine always sum to exactly one, no matter the angle, no matter how the two values individually shift — their combined truth never wavers. It's a strange kind of faithfulness: two things constantly changing, held together by a constant that never does. Eckhart taught that beneath the soul's many changing powers — reason, will, memory — there remains one unmoved ground; sin²θ + cos²θ = 1 might be algebra's smallest fingerprint of the very same idea.",
     uses: {
@@ -1395,6 +1407,7 @@ const EXTRAS = {
     }
   },
   "tr-double": {
+    origin: "Ptolemy, Alexandria, Roman Egypt, c. 150 CE — his Almagest contains the angle-addition relationships that are the direct ancestors of the double-angle identities.",
     eli5: "If you know how tall you are, this trick tells you how tall you'd be at exactly double your current 'spin angle' — no new measuring, just a shortcut formula.",
     mystery: "A single angle, doubled, and the whole wave transforms — yet the double-angle identities reveal that the 'new' wave was already latent inside the old one, fully determined, needing nothing genuinely new added to it, only unfolded. Contemplatives sometimes describe the spiritual life the same way: not a search for something absent, but an unfolding of something already fully present, only waiting to be recognized.",
     uses: {
@@ -1404,6 +1417,7 @@ const EXTRAS = {
     }
   },
   "tr-inv": {
+    origin: "Daniel Bernoulli, Switzerland, 1729 — first known symbol for an inverse trig function. The modern sin⁻¹ notation came from John Herschel, England, 1813.",
     eli5: "If sine tells you 'how high is the swing at this angle,' arcsine answers the reverse question: 'the swing is this high — what angle is it at?'",
     mystery: "Inverse trig functions exist to answer a question forward motion can't answer for itself — sine can tell you where you are, but only arcsine can tell you how you got there. There's something here of the mystic's own claimed experience: that the God being sought is, paradoxically, also the one doing the seeking. Eckhart's teaching that the eye by which the soul looks for God is the very eye by which God already looks back is not so far from a function and its inverse quietly needing each other to mean anything at all.",
     uses: {
@@ -1413,6 +1427,7 @@ const EXTRAS = {
     }
   },
   "tr-eq": {
+    origin: "Nasir al-Din al-Tusi, Maragheh, Persia, 13th century — his Treatise on the Quadrilateral established trigonometry as a discipline in its own right, independent of astronomy.",
     eli5: "It's a treasure hunt: you're told 'the ride is at height 0.5' and you have to find every angle on the whole wheel where that's true — there's more than one spot.",
     mystery: "One equation, infinitely many correct answers, spaced forever around the circle — a trig equation is quietly honest about something calculus keeps admitting: truth here isn't a single point but a pattern repeating without end. It's a modest but real echo of what apophatic mystics insisted about God — that no single formula, no single answer, could ever exhaust what's actually there. You keep circling back and keep finding more.",
     uses: {
@@ -1422,6 +1437,7 @@ const EXTRAS = {
     }
   },
   "tr-tri": {
+    origin: "Abu al-Wafa al-Buzjani, Baghdad, c. 980 CE — first to systematically study trigonometric identities and establish relations between all six functions.",
     eli5: "Once you know one angle and one side of a right triangle, the triangle basically fills itself in — like a puzzle where one piece tells you where all the others go.",
     mystery: "A right triangle is rigid the moment you know almost nothing about it — one angle, one side, and the rest is already fixed, latent, waiting only to be read off. It's a small, homely image of what Julian of Norwich saw in her vision of a hazelnut resting in her open palm: something small enough to hold in one hand, and yet everything that is, already contained and sustained inside it.",
     uses: {
@@ -1432,6 +1448,7 @@ const EXTRAS = {
   },
 
   "c1-lim": {
+    origin: "The intuition goes back to Archimedes' method of exhaustion, Syracuse, c. 250 BCE. The rigorous modern definition came much later — Bernard Bolzano, Prague, Bohemia, 1817, and Karl Weierstrass, Germany, 1861.",
     eli5: "It's like walking toward a door that might be locked — a limit is where you're headed, even if you never actually get to open it. If the door IS there and unlocked, that's continuity.",
     mystery: "A limit lets you speak with total confidence about a place you can prove you'll never actually stand — you know exactly what's behind that locked door without ever opening it. This sits close to the technical heart of apophatic theology: naming what is true of the infinite God not by direct vision, which a finite mind cannot manage, but by the unwavering trajectory of approach. Eckhart's Godhead beyond God, the ground beneath even the names we give the divine, is approached the same way calculus approaches a limit — never reached, and yet somehow genuinely known.",
     uses: {
@@ -1441,6 +1458,7 @@ const EXTRAS = {
     }
   },
   "c1-lhop": {
+    origin: "Johann Bernoulli, Switzerland, discovered the rule and sent it to Guillaume de l'Hôpital in a 1694 letter. L'Hôpital published it under his own name in France, 1696, as part of a paid arrangement between them.",
     eli5: "If two racers cross the finish line at the exact same moment, you can't tell who was 'winning' from the finish photo alone — so you check who was running faster right at that instant instead.",
     mystery: "At the one exact instant a fraction looks like pure nonsense — zero divided by zero, information seemingly canceled into meaninglessness — L'Hôpital's rule finds an answer hiding in the rates, not the raw numbers. The anonymous author of The Cloud of Unknowing, a medieval guide to contemplative prayer, insisted the deepest truths are approached exactly at the point where ordinary knowing runs out, reached by a different way of attending rather than more information. 0/0 isn't a mathematical dead end; more often it's exactly where the real answer was quietly waiting.",
     uses: {
@@ -1450,6 +1468,7 @@ const EXTRAS = {
     }
   },
   "c1-der": {
+    origin: "Isaac Newton, England, and Gottfried Leibniz, Germany, independently, 1665–1676 — the famous, bitter co-discovery of calculus. The product rule appears first in Leibniz's notes, 1675.",
     eli5: "A derivative is a speedometer for anything that changes — the product and chain rules are just the correct way to read the speedometer when two things are changing together, like a car with a spinning wheel.",
     mystery: "A derivative captures a truth about right now using information gathered from instants infinitesimally on either side of it — points that, strictly speaking, are not now at all. Sit with that paradox for a moment: the present, calculus insists, can only be known by looking at what is not quite present. Eckhart taught something startlingly similar about eternity and the instant — that the eternal now is as near to this present moment as this present moment is to itself, fully available in an instant that never stops slipping past.",
     uses: {
@@ -1459,6 +1478,7 @@ const EXTRAS = {
     }
   },
   "c1-table": {
+    origin: "Isaac Newton, England, and Gottfried Leibniz, Germany, independently, 1665–1676 — the same co-discovery of calculus. Leibniz's notation (d/dx, ∫) is what modern textbooks still use.",
     eli5: "It's like a two-way dictionary: you learn that 'sin' translates to 'cos' going one direction, and if you ever need to translate back, you just read the dictionary backwards.",
     mystery: "That every derivative has a matching antiderivative — that the whole vocabulary of change has a whole vocabulary of accumulation running exactly backward beneath it — is not something calculus proves so much as something calculus discovers already true. Two languages, perfectly mirrored, and no one designed the mirror. It's the kind of built-in symmetry that led Eckhart to insist creation itself is a kind of speech, every creature a word spoken; if so, perhaps it isn't strange that its grammar comes in matched, reversible pairs.",
     uses: {
@@ -1468,6 +1488,7 @@ const EXTRAS = {
     }
   },
   "c1-ftc": {
+    origin: "Isaac Newton, England, and Gottfried Leibniz, Germany, independently, c. 1666–1677 — building on earlier partial results from James Gregory, Scotland, 1668, and Isaac Barrow, England, 1670.",
     eli5: "Your car's speedometer, how fast you're going right now, and your odometer, how far you've gone in total, are secretly connected — this theorem is the exact rule connecting them.",
     mystery: "The Fundamental Theorem is the strange promise that two totally different questions — how fast is it changing right now, and how much has accumulated in total — turn out to be the same question asked two ways. Slope and area, instant and eternity, collapse into one fact. In him all things hold together is how one ancient hymn put the same intuition about the deepest order of things — that beneath apparent multiplicity there runs a single sustaining unity, holding the parts together. FTC is a small, provable instance of exactly that kind of holding-together.",
     uses: {
@@ -1477,6 +1498,7 @@ const EXTRAS = {
     }
   },
   "c1-usub": {
+    origin: "Grew directly out of Gottfried Leibniz's differential notation, Germany, 1670s–80s, and was formalized as a standard technique in Leonhard Euler's calculus textbooks, Switzerland, 1748.",
     eli5: "It's like unwrapping a present: the tricky integral is gift-wrapped inside a simpler one, and u-substitution is just carefully peeling the wrapping paper off so you can see what's really inside.",
     mystery: "u-substitution works because a hard problem was never really itself — it was always secretly a simpler problem, wearing the outer shape of a harder one, waiting for someone patient enough to see through the disguise. Eckhart's whole teaching on detachment, Gelassenheit, is a spiritual version of the very same move: let go of the outer form something has taken, and what's underneath was simpler, truer, and closer to the ground all along.",
     uses: {
@@ -1487,6 +1509,7 @@ const EXTRAS = {
   },
 
   "c2-ibp": {
+    origin: "Brook Taylor, England, 1715 — published in Methodus Incrementorum Directa et Inversa, building on Gottfried Leibniz's product rule, Germany, 1670s.",
     eli5: "Imagine you're stuck cleaning a huge messy room. Instead of doing it all yourself, you trade jobs with a friend so you each end up with an easier task than you started with — that trade is what integration by parts does to a hard integral.",
     mystery: "Integration by parts doesn't solve the hard integral directly — it trades it for a different, easier one, on the honest admission that some problems are only solved by first admitting you can't solve them exactly as given. There's real spiritual wisdom hiding inside a technique built entirely on strategic surrender: Eckhart's Gelassenheit again — the soul that lets go of insisting on its own terms is very often the soul that finally makes progress.",
     uses: {
@@ -1496,6 +1519,7 @@ const EXTRAS = {
     }
   },
   "c2-trigint": {
+    origin: "Systematized by Leonhard Euler, Switzerland, in his landmark integral calculus textbooks, 1748–1768.",
     eli5: "If a wave pattern repeats itself in a lopsided way (an odd power), you can peel off one copy of the wave and swap the rest for something easier. If it's evenly balanced (an even power), you flatten the whole thing into simpler waves first.",
     mystery: "Odd powers of sine peel apart easily; even powers refuse to budge until you change your entire vocabulary, power reduction, not more force. Some doors won't open no matter how hard you push, and open at once when you stop pushing and try turning the handle a different way. Mystics have long described real spiritual progress the same way — not won by more effort in the same direction, but by an entirely different kind of attention.",
     uses: {
@@ -1505,6 +1529,7 @@ const EXTRAS = {
     }
   },
   "c2-trigsub": {
+    origin: "Part of the same systematic treatment of integration techniques developed by Leonhard Euler, Switzerland, mid-1700s.",
     eli5: "A square root with a hidden circle inside it is wearing a disguise. Trig substitution is like putting on special glasses that make the disguise fall away so the circle underneath is easy to work with.",
     mystery: "A stubborn radical, √(a²−x²), turns out to be a circle wearing a disguise, and the substitution simply removes the disguise, adding nothing new. So much of contemplative practice, across many traditions, is described the very same way: not the acquisition of something new, but the slow removal of what had been covering a truth that was there all along.",
     uses: {
@@ -1514,6 +1539,7 @@ const EXTRAS = {
     }
   },
   "c2-pf": {
+    origin: "Johann Bernoulli, Switzerland, and Gottfried Leibniz, Germany, both independently, 1702 — with the general theory completed by Leonhard Euler, Switzerland, 1748.",
     eli5: "A smoothie is a blend of fruits you can't separate by looking at it. Partial fractions is un-blending a mixed math expression back into the individual simple fruits it was made from.",
     mystery: "A rational function is a mixture, and mixtures here can always be un-mixed back into their separate, simple components, without residue, without waste — nothing is ever truly lost in the blending; it can be recovered exactly. There's a strange kind of grace built into the algebra: complexity, at least in this domain, always turns out to be reversible.",
     uses: {
@@ -1523,6 +1549,7 @@ const EXTRAS = {
     }
   },
   "c2-strategy": {
+    origin: "Not a single discovery — a study strategy distilled from techniques developed across the calculus tradition, from Newton and Leibniz (England/Germany, 1660s–70s) through Euler's systematic textbooks (Switzerland, 1700s).",
     eli5: "It's like a doctor doing triage: you don't run every test on every patient — you glance at the symptoms first, then pick the one test that actually fits.",
     mystery: "There is no master formula that solves every integral, only a trained eye that recognizes which of several partial approaches fits the pattern in front of it. Wisdom, in most contemplative traditions, is described the same way — not one rule for every situation, but a formed capacity for discernment, learned slowly, that senses which response the moment actually calls for.",
     uses: {
@@ -1532,6 +1559,7 @@ const EXTRAS = {
     }
   },
   "c2-numint": {
+    origin: "Named for Thomas Simpson, England, 1743 — though the identical logic was already used by Johannes Kepler, Germany, 1615, to estimate wine barrel volumes, and by James Gregory, Scotland, 1668.",
     eli5: "If a coastline is too wiggly to measure with a straight ruler, you can lay down a bunch of short straight or gently curved planks along it and add up their lengths — that's numerical integration.",
     mystery: "When no exact answer exists, mathematics doesn't refuse to help — it offers a disciplined, honest approximation instead, its error carefully bounded, never pretending to more certainty than it actually has. There's real humility built into numerical methods, the same epistemic humility Nicholas of Cusa made central to faith itself: not despairing that certainty is unavailable, but proceeding faithfully, precisely, inside the limits of what can genuinely be known.",
     uses: {
@@ -1541,6 +1569,7 @@ const EXTRAS = {
     }
   },
   "c2-improper": {
+    origin: "Augustin-Louis Cauchy, France, 1821 — gave improper integrals their first rigorous treatment in Cours d'Analyse.",
     eli5: "An infinitely long trumpet can still only hold a little bit of paint if it narrows fast enough — improper integrals are how you check whether an endless shape still adds up to a finite amount.",
     mystery: "An infinite region, and yet a finite answer: Gabriel's Horn, the classic example, has infinite surface area but finite volume — a shape whose outside could never be painted in full, yet could be filled with a bounded amount of paint. Blaise Pascal, mathematician and mystic both, wrote of the infinite spaces that surrounded him with something close to holy dread; calculus's quiet reply, centuries later, is that infinity does not automatically mean unbounded or ungraspable. Sometimes it is neither, and both, at once.",
     uses: {
@@ -1551,6 +1580,7 @@ const EXTRAS = {
   },
 
   "c2-area": {
+    origin: "A direct application of Isaac Newton (England) and Gottfried Leibniz's (Germany) new integral calculus, 1670s.",
     eli5: "Picture two wiggly rivers running side by side — the land between them is what you're measuring, strip by strip, all the way down.",
     mystery: "The space between two curves is measured the same way no matter how wildly the individual curves behave — only the gap between them, the relationship, ultimately matters to the answer. It's a quiet reminder that presence is very often better understood relationally than in isolation: not what something is by itself, but what it is next to what stands beside it.",
     uses: {
@@ -1560,6 +1590,7 @@ const EXTRAS = {
     }
   },
   "c2-disks": {
+    origin: "Archimedes, Syracuse, Sicily, c. 225 BCE, computed volumes of spheres and paraboloids by precursor methods; formalized as integral calculus by Newton and Leibniz, England/Germany, 1670s.",
     eli5: "Imagine slicing a vase into thin coin-shaped discs and stacking them back up — adding up all those coins gives you the vase's total volume. If the vase is hollow, each coin is a washer with a hole in the middle.",
     mystery: "A solid of revolution is built from something with no thickness at all, an infinitely thin disk, repeated infinitely many times until real volume, real substance, appears out of what individually had none. Something is built here from what looks, at any single instant, like almost nothing — and it's hard not to hear a faint echo of the oldest theological claim there is: being called forth where, by every reasonable appearance, there was nothing yet to build with.",
     uses: {
@@ -1569,6 +1600,7 @@ const EXTRAS = {
     }
   },
   "c2-shells": {
+    origin: "No single named discoverer — a natural technique that emerged as integral calculus matured through the 1700s–1800s, after Newton and Leibniz's original work in England and Germany.",
     eli5: "Think of tree rings: each thin ring wraps all the way around the trunk, and stacking up all the rings' wood gives you the tree's total volume.",
     mystery: "Cut a cylindrical shell and it unrolls flat — the curved becomes straight, the three-dimensional becomes a plane you can measure with ordinary geometry. Every complicated shape, this method quietly insists, has a simpler shape hiding just underneath its surface, waiting to be unrolled. Eckhart's ground beneath the soul's many faculties works the same way: simplicity, underneath, is always closer than the complexity on top would suggest.",
     uses: {
@@ -1578,6 +1610,7 @@ const EXTRAS = {
     }
   },
   "c2-arc": {
+    origin: "William Neile, England, 1657 — rectified the semicubical parabola at just 19 years old, the first algebraic curve (besides the line) ever measured exactly. Published by John Wallis, 1659.",
     eli5: "If you walked along a winding trail, your pedometer would count more steps than a bird flying straight across — arc length is measuring the trail itself, following every twist and turn.",
     mystery: "Arc length adds up infinitely many infinitesimally short straight steps until it can tell you, with total precision, the true length of a curve that never once actually goes straight. The straight and the curved turn out not to be opposites at all — the curved is simply the straight, taken in steps too small for the eye to separate. Contemplatives have long insisted the eternal isn't the opposite of the momentary either, but is somehow woven through each passing instant, too fine-grained for ordinary attention to catch on its own.",
     uses: {
@@ -1587,6 +1620,7 @@ const EXTRAS = {
     }
   },
   "c2-work": {
+    origin: "The integral formula follows from Newton (England) and Leibniz's (Germany) calculus, 1670s. The physics term 'work' itself was coined later by Gaspard-Gustave Coriolis, France, 1829.",
     eli5: "If lifting one heavy box takes some effort, lifting a box that gets lighter as you go, like emptying a bucket while carrying it, takes a changing amount of effort at every step — work adds up all those changing efforts.",
     mystery: "Work adds up a force that is, at almost every single instant, slightly different from the instant before it — and yet the total is one clean, exact number, as if all that variation had been quietly gathered into a single unified sum without losing anything along the way. Multiplicity resolving into unity without loss is a pattern mystics kept finding wherever they looked; here it is, sitting quietly inside a physics formula too.",
     uses: {
@@ -1596,6 +1630,7 @@ const EXTRAS = {
     }
   },
   "c2-avg": {
+    origin: "Augustin-Louis Cauchy, France, 1820s — part of his broader project rebuilding calculus on rigorous foundations.",
     eli5: "If you froze a choppy ocean and let it settle flat, the flat water level is the 'average value' — same total water, just evened out.",
     mystery: "The average value theorem promises something almost eerie: for a continuous function there is always some exact point where the function actually equals its own average — the abstraction is not just a summary of the real values, it is, somewhere, one of them. The mean is not merely a description offered from outside; it is also, somewhere inside, genuinely true. It's a small, provable instance of the immanent and the general turning out, at least once, to be exactly the same thing.",
     uses: {
@@ -1606,6 +1641,7 @@ const EXTRAS = {
   },
 
   "c2-sep": {
+    origin: "Gottfried Leibniz, Germany, 1691 — first described the technique of separating variables to solve a differential equation.",
     eli5: "It's like sorting laundry before doing a wash — you can't run the machine (integrate) until all the 'y' clothes are in one pile and all the 'x' clothes are in the other.",
     mystery: "A differential equation describes only a rate, a tendency, a leaning — never a destination — and yet solving it hands you the entire future shape of the thing, all at once, forever. The rule for the very next instant, applied faithfully, turns out to already contain the whole unfolding story. Eckhart taught that the birth of God in the soul isn't a single event in history but something eternally happening right now, in the ground of the soul — future and present folded into a single instant, the way a differential equation folds a curve's whole life into its rate of change at any one point.",
     uses: {
@@ -1615,6 +1651,7 @@ const EXTRAS = {
     }
   },
   "c2-growth": {
+    origin: "Isaac Newton, England, published the cooling law anonymously in 1701. The exponential-growth math behind it traces to Jacob Bernoulli's work on compound interest, Switzerland, 1683.",
     eli5: "Imagine popcorn where half the unpopped kernels pop every five minutes, forever — no matter how much you started with, the amount left always cuts in half on the same clock. That's exponential decay.",
     mystery: "Exponential decay loses the same fraction at every step, forever — half of whatever remains, no matter how much or how little that is — which makes the process scale-free, looking identical whether you study its first second or its ten-thousandth. There's a kind of humility built right into the mathematics: it treats every present moment with exactly the same seriousness, never coasting, never rushing, just steadily, faithfully proportional. Contemplatives across traditions have prized precisely this — not dramatic, occasional devotion, but the same quiet fidelity applied evenly to every single moment.",
     uses: {
@@ -1625,6 +1662,7 @@ const EXTRAS = {
   },
 
   "c2-seq": {
+    origin: "Augustin-Louis Cauchy, France, 1821 — gave sequence convergence its rigorous footing, though sequences themselves (arithmetic, geometric) were studied millennia earlier by Babylonian and Greek mathematicians.",
     eli5: "A frog hops halfway to a wall each time — 1/2, then 3/4, then 7/8 of the way there. It never quite touches the wall, but you can tell exactly where it's headed.",
     mystery: "A sequence can walk toward a destination forever without ever once arriving, and yet be, in every meaningful mathematical sense, headed there with total certainty. Approach without arrival, and yet real, guaranteed convergence — it's very close to how mystics have described the soul's relationship to the infinite God: never fully grasped in this life, and yet the direction, the convergence itself, was never really in doubt.",
     uses: {
@@ -1634,6 +1672,7 @@ const EXTRAS = {
     }
   },
   "c2-geo": {
+    origin: "Archimedes, Syracuse, Sicily, c. 250–200 BCE — summed 1/4 + 1/16 + 1/64 + ⋯ to prove his Quadrature of the Parabola, one of the very first infinite series ever summed in history.",
     eli5: "Drop a bouncy ball that always bounces back up to half its last height. It bounces forever, but if you add up every single bounce height, the total distance is still just a normal, finite number.",
     mystery: "Add infinitely many numbers, literally forever, and sometimes you land on an ordinary, finite, entirely unremarkable number, like 2. Run through the right pattern, infinity doesn't explode into the unbounded — it settles, quietly, into something you could hold in one hand. It's a small mathematical parable against the fear that the infinite must always overwhelm a finite mind that meets it. Sometimes the infinite comes to rest, gently, inside a number you already knew.",
     uses: {
@@ -1643,6 +1682,7 @@ const EXTRAS = {
     }
   },
   "c2-div": {
+    origin: "Augustin-Louis Cauchy, France, 1821 — part of his systematic series-convergence theory in Cours d'Analyse.",
     eli5: "To stack infinitely many bricks into a tower of a normal, finite height, the bricks have to get smaller and smaller. If they don't shrink toward nothing, the tower just keeps growing forever.",
     mystery: "Before anything else can be asked of an infinite sum, one thing must first be true: each individual piece must be shrinking toward nothing. Only what is willing to become small, it seems, can ever be gathered into something vast. Every mystical tradition that prizes self-emptying — kenosis, in the Christian language of Philippians, the pouring-out that precedes real union — recognized this same order of operations long before anyone wrote down the divergence test.",
     uses: {
@@ -1652,6 +1692,7 @@ const EXTRAS = {
     }
   },
   "c2-int": {
+    origin: "Jointly credited to Colin Maclaurin, Scotland, 1742, and Augustin-Louis Cauchy, France, 1821 — hence its formal name, the Cauchy–Maclaurin test.",
     eli5: "A staircase and a smooth ramp climbing the same hill either both reach the top or both go on forever — if you know about the ramp, you know about the stairs.",
     mystery: "An infinite staircase and a smooth, unbroken ramp climbing the very same hill either both reach the top or neither does — the discrete and the continuous, in this one respect, are forced to share a single fate. It's a small but genuine instance of a much larger claim mystics have made repeatedly: that behind the world's apparent discontinuities — moments, steps, separate selves — runs one continuous, unbroken reality the discontinuities were only ever a way of describing.",
     uses: {
@@ -1661,6 +1702,7 @@ const EXTRAS = {
     }
   },
   "c2-cmp": {
+    origin: "Part of Augustin-Louis Cauchy's rigorous series-convergence project, France, 1821.",
     eli5: "You don't need a stopwatch to know a jogger who never falls behind a marathon runner will also finish the race — you just compare them to something you already understand.",
     mystery: "You can know the fate of something you cannot fully compute, with total certainty, simply by comparing it faithfully to something you already understand. Direct vision, this test quietly argues, isn't the only road to real knowledge — relationship to what's already known can be enough. Nicholas of Cusa's whole method was exactly this: not claiming to see the infinite God directly, but reasoning faithfully by comparison and proportion — a learned ignorance that still arrives at real, if indirect, knowledge.",
     uses: {
@@ -1670,6 +1712,7 @@ const EXTRAS = {
     }
   },
   "c2-alt": {
+    origin: "Gottfried Leibniz, Germany, 1682 — hence the test's common name, the Leibniz test.",
     eli5: "A pendulum swings past its resting point, comes back a little short, swings past again a little less — you can always guess how close it is to finally stopping, just from how big the last swing was.",
     mystery: "An alternating series overshoots, corrects, overshoots a little less, corrects again — swinging back and forth around a truth it never quite touches, yet unmistakably converging toward, and calculus can tell you exactly how close it already is at any point along the way. It's an oddly precise portrait of the contemplative life many mystics described: not a straight line to God but a series of corrections, overreach and return, each pass a little truer than the last, real progress guaranteed even without full arrival in this life.",
     uses: {
@@ -1679,6 +1722,7 @@ const EXTRAS = {
     }
   },
   "c2-ratio": {
+    origin: "Ratio test: Jean le Rond d'Alembert, France, 1768. Root test: Augustin-Louis Cauchy, France, 1821.",
     eli5: "If your allowance shrinks by 10% every week, all your future allowances add up to a normal total amount. If it stays the same or grows, you could get paid forever and never stop.",
     mystery: "Ratio and root tests both ask the same quiet question of an infinite sum: are you, term after term, growing smaller and more humble, or are you not? Whether the sum can ever be gathered into something finite depends entirely on the answer. There's an old spiritual instinct hiding in that too — that what refuses to diminish, to make room, cannot ultimately be received into anything larger than itself.",
     uses: {
@@ -1688,6 +1732,7 @@ const EXTRAS = {
     }
   },
   "c2-abs": {
+    origin: "Bernhard Riemann, Germany, proved the rearrangement theorem in his 1854 habilitation thesis, published posthumously in 1868.",
     eli5: "A trustworthy piggy bank total stays the same no matter what order you count the coins in. A shaky total only balances because lucky pluses and minuses happened to land in a specific order — shuffle them and the total can change.",
     mystery: "Absolute convergence is the trustworthy kind, a sum that holds together no matter what order its pieces are added in. Conditional convergence is fragile — real in one arrangement, yet Riemann proved it capable of equaling literally any other number at all if you dare rearrange the very same infinite list of terms. It's an unsettling fact, and it suggests something mystics already knew by other means: that truths built only on a particular sequence of events are far less solid than truths that would hold in any order at all — the difference between what merely happened to you, and what is unconditionally true of you.",
     uses: {
@@ -1697,6 +1742,7 @@ const EXTRAS = {
     }
   },
   "c2-stratseries": {
+    origin: "Not a single discovery — a study strategy synthesized from the individual tests on this page, each credited separately (Leibniz, Germany, 1682; d'Alembert, France, 1768; Cauchy, France, 1821; and others).",
     eli5: "It's a field guide for spotting animals: factorial feathers mean one test, polynomial scales mean another — once you know the markings, you know which test to reach for.",
     mystery: "No single test decides every series — instead there's a trained capacity to recognize which question a given pattern is actually asking, learned only by seeing enough of them, never by memorizing one master rule. It mirrors what contemplatives call discernment: not a rulebook applied mechanically, but a formed sensitivity to the particular shape of the moment actually in front of you.",
     uses: {
@@ -1707,6 +1753,7 @@ const EXTRAS = {
   },
 
   "c2-power": {
+    origin: "Isaac Newton, England, 1660s–70s, was an early, prolific user of power series. The rigorous radius-of-convergence concept came later from Augustin-Louis Cauchy, France, 1821.",
     eli5: "A power series is like a wifi router: close to its center, the signal (the series) works great, but venture too far and it just cuts out.",
     mystery: "A power series is fully alive and true only within a certain radius of its center — venture too far, and the very same formula that was perfectly accurate becomes worthless, even meaningless. Truth, at least of this mathematical kind, is not automatically true everywhere; it is true here, faithfully, close to its source, and it asks you to know the difference. There's something worth sitting with in that: fidelity to a center, and real honesty about how far that fidelity actually reaches.",
     uses: {
@@ -1716,6 +1763,7 @@ const EXTRAS = {
     }
   },
   "c2-repr": {
+    origin: "Isaac Newton, England, and James Gregory, Scotland, 1660s–70s — both prolific early users of building new series from old ones by substitution and manipulation.",
     eli5: "The geometric series is like a starter LEGO set — every other series in this unit is just that same starter set with pieces swapped, doubled, or reshaped.",
     mystery: "One elementary series, 1 + x + x² + x³ + ⋯, turns out to be the hidden ancestor of nearly every other series in this unit, related to it by nothing more than substitution, scaling, and calculus applied patiently to the same simple root. Multiplicity folding back into a single origin is one of the oldest intuitions mystics have had about reality itself — Eckhart's insistence that all creatures flow out from the same single Source and, in their innermost ground, never actually left it.",
     uses: {
@@ -1725,6 +1773,7 @@ const EXTRAS = {
     }
   },
   "c2-taylor": {
+    origin: "Brook Taylor, England, 1715, published the general method. James Gregory, Scotland, had found special cases as early as 1671, and Colin Maclaurin, Scotland, popularized the centered-at-zero case in 1742.",
     eli5: "A Taylor series clones a curve from a single point's 'DNA,' its derivatives there, the same way an artist can sketch a good likeness of your face with just a few careful pencil strokes near where they're looking.",
     mystery: "A Taylor series is, without exaggeration, one of the strangest facts in mathematics: the entire future behavior of a function, every value it will ever take, infinitely far from where you're standing, is already completely determined by the derivatives at one single point. The whole is genuinely, provably contained in the part, for anyone who knows how to read it. Julian of Norwich once saw the whole of creation as something no bigger than a hazelnut resting in her palm, and understood it endured for one reason alone: because it was loved, and so upheld. A Taylor series is the closest thing mathematics has to that same vision.",
     uses: {
@@ -1734,6 +1783,7 @@ const EXTRAS = {
     }
   },
   "c2-tapp": {
+    origin: "Joseph-Louis Lagrange — born Turin (then the Kingdom of Sardinia, now Italy), working in Paris, France — gave the error bound in Théorie des fonctions analytiques, 1797.",
     eli5: "Your calculator secretly uses a short polynomial recipe, with a guarantee on how wrong it could be, to compute sine or cosine of anything you type in — Taylor series is that recipe.",
     mystery: "That a few terms of an infinite series, sometimes only two or three, can approximate the true, exact, infinitely complex answer closely enough for any purpose you'll ever need is either an act of enormous mathematical mercy or a sign the 'infinitely complex' thing was never as chaotic as it first looked. A little truth, taken from close to the center, turns out to already be most of the truth — very close to what Eckhart meant by finding God fully present in one humble, wholly attentive moment, not needing the whole of eternity in order to be met by what eternity actually is.",
     uses: {
@@ -1744,6 +1794,7 @@ const EXTRAS = {
   },
 
   "c2-param": {
+    origin: "Isaac Newton, England, 1671 — described curves generated by motion over time in Method of Fluxions, published 1736.",
     eli5: "It's a drone's flight log: two columns of numbers, east-west and north-south, recorded over time. Plot them together and you get the flight path — and the steepness at any instant is climb speed divided by ground speed.",
     mystery: "A parametric curve is not just a shape, it's a shape plus a story: a record not only of where something has been but of the exact order and rate at which it got there. Two people can trace an identical path and still, parametrically, have lived through entirely different journeys. It's a small mathematical argument for something contemplatives have always insisted — that the path matters as much as the destination, and that the becoming is watched over as closely as the arrival.",
     uses: {
@@ -1753,6 +1804,7 @@ const EXTRAS = {
     }
   },
   "c2-parlen": {
+    origin: "Follows from William Neile's arc length formula (England, 1657), extended to parametric form as calculus matured through the 1700s.",
     eli5: "It's the difference between the map distance and the odometer reading: drive a scenic loop twice, and your odometer honestly counts both laps even though the map only shows one loop.",
     mystery: "Loop the same curve twice and arc length honestly counts it twice — it measures the true journey actually taken, not merely the shape left behind on a map. The odometer, unlike the map, never lies about how much ground was actually, faithfully covered, even in circles, even in retracing the same territory in search of something further in than the last time through.",
     uses: {
@@ -1762,6 +1814,7 @@ const EXTRAS = {
     }
   },
   "c2-polar": {
+    origin: "Jacob Bernoulli, Switzerland, 1691 — coined the terms 'pole' and 'polar axis' and gave the first general treatment. Isaac Newton, England, had used a more limited version in 1671.",
     eli5: "A radar screen doesn't say '3 miles east, 4 miles north' — it just says '5 miles out, in that direction.' Polar coordinates describe points the radar way instead of the street-grid way.",
     mystery: "In polar coordinates, distance and direction from a single fixed center are enough to describe absolutely any point in the entire plane — everything located and known purely in relation to one origin. It's one of the oldest images contemplatives have used for describing the whole created order in relation to its Creator: not a grid of independent coordinates each standing alone, but everything positioned, meaningfully, only in relation to the one center everything else is ultimately measured from.",
     uses: {
@@ -1771,6 +1824,7 @@ const EXTRAS = {
     }
   },
   "c2-polarea": {
+    origin: "Follows from Jacob Bernoulli's polar coordinates (Switzerland, 1691) combined with Newton and Leibniz's integral calculus (England/Germany, 1670s); systematized in Euler's textbooks, Switzerland, 1740s–60s.",
     eli5: "A windshield wiper sweeps a thin pizza-slice of clean glass with every tick of the clock — add up all the slices and you get the total area it cleaned.",
     mystery: "A rose curve, r = cos(kθ), sweeps out from a single fixed center, closes its own petals, and returns — visiting every angle and coming home having traced something genuinely symmetrical, genuinely lovely, purely as a consequence of one small trigonometric rule repeating faithfully. Nothing about the rule looks, on paper, like it should produce something so unexpectedly beautiful. Contemplatives have long insisted that faithful, humble repetition, the same small act of attention returned to again and again, is exactly how beauty of that kind actually gets made — in a soul as much as on a page.",
     uses: {
@@ -2383,6 +2437,7 @@ function conceptCard(c){
     '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '">' + (rev ? "✓ Reviewed" : "Mark reviewed") + "</button></h4>" +
     '<p class="brief">' + T(c.brief) + "</p>" +
     '<details class="deeper"><summary>Go deeper — full explanation &amp; analogy</summary><div class="deep">' +
+    (c.origin ? '<div class="origin">' + T(c.origin) + "</div>" : "") +
     "<p>" + T(c.deep) + "</p>" +
     '<div class="note"><span class="note-lbl">Analogy</span>' + T(c.analogy) + "</div>" +
     (c.eli5 ? '<div class="eli5"><span class="eli5-lbl">Explained for a 5 year old</span>' + T(c.eli5) + "</div>" : "") +
