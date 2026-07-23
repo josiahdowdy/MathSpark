@@ -2308,13 +2308,28 @@ const S = {
   fq: "",
   wiz: { node: WIZ.start, path: [] },
   calc: { tangent: false, area: false },
+  mixed: [],
   prog: Object.assign({ rev: {}, solved: {}, attempts: {}, srs: {} }, loadProg())
 };
 const LEARN = ["prereq", "trig", "calc1", "calc2"];
+const MIXED_SIZE = 12;
 const secById = id => SECTIONS.find(s => s.id === id);
 function conceptsOf(sec){ return CONCEPTS.filter(c => c.sec === sec); }
 function problemsOf(sec, topic){ return PROBLEMS.filter(p => p.sec === sec && (!topic || p.topic === topic)); }
 function problemsForConcept(id){ return PROBLEMS.filter(p => p.concept === id); }
+function shuffleMixed(n){
+  const arr = PROBLEMS.filter(p => p.sec === "calc2");
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  S.mixed = arr.slice(0, Math.min(n, arr.length)).map(p => p.id);
+}
+function mixedProblems(){
+  if (!S.mixed.length) shuffleMixed(MIXED_SIZE);
+  const found = S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
+  return found.length ? found : (shuffleMixed(MIXED_SIZE), S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean));
+}
 function conceptSolvedCount(c){ return problemsForConcept(c.id).filter(p => S.prog.solved[p.id]).length; }
 function weakestConcepts(n){
   return CONCEPTS
@@ -2631,6 +2646,9 @@ function viewPractice(){
       ? (fresh ? "Showing a mixed starter set — " : "Showing a mixed set from your weakest concepts — ") +
         weak.map(w => esc(w.c.title)).join(", ") + "."
       : "Every tagged concept is fully solved — nothing weak left to target. Nice work.";
+  } else if (f.sec === "mixed"){
+    base = mixedProblems();
+    filterNote = "Interleaved set — " + base.length + " problems shuffled at random from across every Calc II technique (integration methods, applications, DE, series, Taylor, parametric &amp; polar), in random order. Nothing tells you which method a problem needs — that's the closest thing to exam day.";
   } else {
     base = PROBLEMS.filter(p => f.sec === "all" || p.sec === f.sec || (f.sec.startsWith("c2:") && p.sec === "calc2" && p.topic === f.sec.slice(3)));
   }
@@ -2640,10 +2658,13 @@ function viewPractice(){
   const stChip = (val, lbl) => '<button class="chip" data-pfst="' + val + '" aria-pressed="' + (f.status === val) + '">' + lbl + "</button>";
   return '<div class="section-head"><div class="eyebrow">Typed answers, like the real exam</div><h2>Practice arena</h2>' +
     '<p class="lede">No multiple choice — type the answer with real math notation. Use the symbol keys or shortcuts, check instantly, and reveal full worked solutions when you need them.</p></div>' +
-    (filterNote ? '<div class="filternote">' + filterNote + ' <button class="clearfilter" data-pfsec="all">Clear filter ×</button></div>' : "") +
+    (filterNote ? '<div class="filternote">' + filterNote +
+      (f.sec === "mixed" ? ' <button class="clearfilter" data-practicemixed>↻ New shuffle</button>' : "") +
+      ' <button class="clearfilter" data-pfsec="all">Clear filter ×</button></div>' : "") +
     '<div class="filters"><span class="flbl">Section</span>' +
     secChip("all", "All") + secChip("prereq", "Prereqs") + secChip("trig", "Trig") + secChip("calc1", "Calc I") + secChip("calc2", "Calc II") +
     secById("calc2").topics.map(t => secChip("c2:" + t.id, "· " + esc(t.label))).join("") +
+    '<button class="chip" data-practicemixed aria-pressed="' + (f.sec === "mixed") + '">Interleaved (all techniques)</button>' +
     '<span class="sep"></span><span class="flbl">Difficulty</span>' + diffChip(0, "All") + diffChip(1, "Easy") + diffChip(2, "Medium") + diffChip(3, "Hard") +
     '<span class="sep"></span>' + stChip("all", "All") + stChip("unsolved", "Unsolved") + stChip("solved", "Solved") +
     "</div>" +
@@ -2695,8 +2716,9 @@ function viewProgress(){
           '<span class="track"><i style="width:' + pct + '%"></i></span>' +
           '<span class="bv num">' + w.done + " / " + w.total + "</span></button>";
       }).join("") +
-      '</div><div class="row" style="margin-top:14px"><button class="btn" data-practiceweak>Practice my weak spots — mixed set →</button></div>'
-      : "") +
+      '</div><div class="row" style="margin-top:14px"><button class="btn" data-practiceweak>Practice my weak spots — mixed set →</button>' +
+      '<button class="btn ghost" data-practicemixed>Interleaved practice — all techniques →</button></div>'
+      : '<div class="row" style="margin-top:14px"><button class="btn ghost" data-practicemixed>Interleaved practice — all techniques →</button></div>') +
     "</div>";
   return '<div class="section-head"><div class="eyebrow">Know thy weaknesses</div><h2>Progress</h2>' +
     '<p class="lede">Solved problems by topic — the short bars are your study list for the next session.</p></div>' +
@@ -2830,7 +2852,7 @@ function runCheck(pid){
   $("#tbprog").textContent = railPct + "% mastered";
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept]");
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept],[data-practicemixed]");
   if (!t) return;
   if (t.dataset.go){ go(t.dataset.go); }
   else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
@@ -2876,6 +2898,11 @@ document.addEventListener("click", e => {
     go("practice");
   }
   else if (t.dataset.practiceweak != null){ S.pf = { sec: "weak", diff: 0, status: "all" }; go("practice"); }
+  else if (t.dataset.practicemixed != null){
+    shuffleMixed(MIXED_SIZE);
+    S.pf = { sec: "mixed", diff: 0, status: "all" };
+    go("practice");
+  }
   else if (t.dataset.goconcept){
     const c = CONCEPTS.find(x => x.id === t.dataset.goconcept);
     if (c){ S.topic = c.topic || "all"; go(c.sec); }
@@ -2915,7 +2942,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* Self-test hooks (used by automated QA; harmless in production) */
-window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS };
+window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS, shuffleMixed, mixedProblems, MIXED_SIZE };
 render();
 </script>
 
