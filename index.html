@@ -222,7 +222,7 @@ a:hover { text-decoration: underline; }
 
 main { padding: 30px clamp(16px, 4vw, 44px) 72px; max-width: 1020px; width: 100%; margin: 0 auto; }
 @media (max-width: 919px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .rail { display: none; }
   .topbar { display: block; }
   main { padding-top: 18px; }
@@ -1070,6 +1070,18 @@ const PROBLEMS = [
   hint:"The integrand blows up at 0 — limit from the right.",
   sol:["$#lim_{t→0^{+}}#int_{t}^{1}x^{-1/2}dx=#lim_{t→0^{+}}[2#sqrt{x}]_{t}^{1}$.","$=2-0=2$. Converges since $p=#frac{1}{2}<1$ near zero."] },
 
+{ id:"i11", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, q:"Trig integral: $#int sec^{4}x\,tan^{2}x\,dx$",
+  kind:"expr", vars:["x"], dom:[0.3,1.2], reqC:true, ans:["tan(x)^3/3+tan(x)^5/5","(1/3)tan(x)^3+(1/5)tan(x)^5"], disp:"#frac{tan^{3}x}{3}+#frac{tan^{5}x}{5}+C",
+  fmt:"Include + C. Powers like tan³x: type tan(x)^3",
+  hint:"Peel off a sec²x (it's what's left after differentiating tan x); convert the remaining even power of sec via sec²x = 1 + tan²x, then substitute u = tan x.",
+  sol:["$sec^{4}x\,tan^{2}x=sec^{2}x·tan^{2}x·sec^{2}x$ — keep one $sec^{2}x$ aside and rewrite the rest via $sec^{2}x=1+tan^{2}x$.","Let $u=tan x$, $du=sec^{2}x\,dx$: the integral becomes $#int u^{2}(1+u^{2})du=#int(u^{2}+u^{4})du$.","$=#frac{u^{3}}{3}+#frac{u^{5}}{5}+C=#frac{tan^{3}x}{3}+#frac{tan^{5}x}{5}+C$."] },
+
+{ id:"i12", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:3, q:"Evaluate: $#int#frac{dx}{#sqrt{x^{2}-9}}$",
+  kind:"expr", vars:["x"], dom:[3.5,5.5], reqC:true, ans:["ln(x+sqrt(x^2-9))"], disp:"ln#left|x+#sqrt{x^{2}-9}#right|+C",
+  fmt:"Include + C. Type ln(x+sqrt(x^2-9))",
+  hint:"√(x²−a²) with a=3 is the secant case — the third trig-sub pattern. It resolves to a natural-log form, not another inverse trig function.",
+  sol:["Pattern $#sqrt{x^{2}-a^{2}}$ with $a=3$ signals the secant substitution $x=3sec θ$.","$dx=3sec θ\,tan θ\,dθ$ and $#sqrt{x^{2}-9}=3tan θ$, so the integral collapses to $#int sec θ\,dθ=ln|sec θ+tan θ|+C$.","Converting back to $x$ gives the standard closed form: $ln|x+#sqrt{x^{2}-9}|+C$."] },
+
 /* ---- Calc II · Applications ---- */
 { id:"a1", sec:"calc2", concept:"c2-area", topic:"apps", diff:2, q:"Area between $y=x$ and $y=x^{2}$ on $[0,1]$",
   kind:"num", value:0.16666667, ans:["1/6"], disp:"#frac{1}{6}",
@@ -1181,6 +1193,36 @@ const PROBLEMS = [
   kind:"num", value:0.0625, ans:["1/16","0.0625"], disp:"a_{4}=#frac{1}{16}",
   hint:"Error ≤ first omitted term.",
   sol:["First omitted term is $a_{4}=#frac{1}{4^{2}}$.","$|s-s_{3}|≤#frac{1}{16}=0.0625$."] },
+
+{ id:"s10", sec:"calc2", concept:"c2-div", topic:"series", diff:2, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{3n^{2}+1}{n^{2}+5}$",
+  kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Divergence Test)",
+  fmt:"Type converges or diverges",
+  hint:"Divide top and bottom by the highest power of n and take the limit.",
+  sol:["$#lim_{n→∞}#frac{3n^{2}+1}{n^{2}+5}=#lim_{n→∞}#frac{3+1/n^{2}}{1+5/n^{2}}=3$.","Limit is 3, not 0 ⟹ diverges by the Divergence Test — no need for anything fancier."] },
+
+{ id:"s11", sec:"calc2", concept:"c2-int", topic:"series", diff:3, q:"Converges or diverges? $#sum_{n=2}^{∞}#frac{1}{n\,ln n}$",
+  kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Integral Test)",
+  fmt:"Type converges or diverges",
+  hint:"The Divergence Test won't settle this one (terms → 0) — set up ∫ dx/(x ln x) with u = ln x.",
+  sol:["Terms → 0, so the Divergence Test is silent — try the Integral Test: $#int_{2}^{∞}#frac{dx}{x\,ln x}$.","Let $u=ln x$, $du=#frac{dx}{x}$: the integral becomes $#int#frac{du}{u}=ln|u|=ln(ln x)$.","$#lim_{t→∞}ln(ln t)=∞$ — the improper integral diverges, so by the Integral Test the series diverges too. Classic example of why terms→0 alone never proves convergence."] },
+
+{ id:"s12", sec:"calc2", concept:"c2-abs", topic:"series", diff:2, q:"Classify $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{n^{2}}$: absolutely convergent, conditionally convergent, or divergent?",
+  kind:"word", ans:["absolutely","absolute","absolutelyconvergent","absoluteconvergence"], disp:"Absolutely convergent",
+  fmt:"Type absolutely / conditionally / divergent",
+  hint:"Check Σ|aₙ| first — does the un-alternated p-series converge on its own?",
+  sol:["Take absolute values: $#sum#frac{1}{n^{2}}$ is a p-series with $p=2>1$ — it converges on its own.","Since the series of absolute values already converges, the original series is absolutely convergent (no need to separately check the AST)."] },
+
+{ id:"s13", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n}{2^{n}}$ converge or diverge?",
+  kind:"word", ans:["converges","convergent","c","conv"], disp:"Converges (L=1/2)",
+  fmt:"Type converges or diverges",
+  hint:"Form a_{n+1}/a_n and simplify — the 2ⁿ's do most of the work.",
+  sol:["$#frac{a_{n+1}}{a_{n}}=#frac{n+1}{2^{n+1}}·#frac{2^{n}}{n}=#frac{n+1}{2n}$.","$#lim_{n→∞}#frac{n+1}{2n}=#frac{1}{2}$.","$L=#frac{1}{2}<1$ ⟹ converges."] },
+
+{ id:"s14", sec:"calc2", concept:"c2-alt", topic:"series", diff:2, q:"Does $#sum_{n=1}^{∞}(-1)^{n}#frac{n}{n+1}$ converge or diverge?",
+  kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (terms don't → 0)",
+  fmt:"Type converges or diverges",
+  hint:"Before reaching for the Alternating Series Test, check the condition every series must pass first: does |aₙ| even go to 0?",
+  sol:["$#lim_{n→∞}#frac{n}{n+1}=1≠0$.","The Alternating Series Test needs $b_{n}→0$ — that fails here, so AST doesn't even apply.","Since the terms themselves don't go to 0, it diverges by the Divergence Test. (A common trap: seeing the (−1)ⁿ and reaching for AST without checking this first.)"] },
 
 /* ---- Calc II · Power & Taylor ---- */
 { id:"w1", sec:"calc2", concept:"c2-taylor", topic:"power", diff:2, q:"First three nonzero terms of the Maclaurin series for $sin x$",
