@@ -500,6 +500,18 @@ details.sol > summary::-webkit-details-marker { display: none; }
 .examclock { font-family: var(--mono); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
 .examclock.examclock-low { color: var(--bad-text); }
 
+/* ---------- solve ---------- */
+.solveinput {
+  width: 100%; resize: vertical; font-family: var(--mono); font-size: 15px; line-height: 1.5;
+  color: var(--ink); background: var(--card2); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 9px 12px;
+}
+.solveinput:focus { border-color: var(--blue); outline: 2px solid var(--blue-wash); }
+.inlink {
+  font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer;
+  background: none; border: none; padding: 0; margin: 0;
+}
+
 /* ---------- wizard ---------- */
 .wiz { border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); }
 .wiz .wq { font-family: var(--serif); font-size: 17px; margin: 4px 0 12px; }
@@ -560,6 +572,7 @@ const SECTIONS = [
     ] },
   { id: "review",     label: "Review",     icon: "↻", nav: true },
   { id: "practice",   label: "Practice",   icon: "✎", nav: true },
+  { id: "solve",      label: "Solve",      icon: "≟", nav: true },
   { id: "exam",       label: "Exam",       icon: "⧗", nav: true },
   { id: "formulas",   label: "Formulas",   icon: "Σ", nav: true },
   { id: "calculator", label: "Calculator", icon: "≈", nav: true },
@@ -2434,6 +2447,7 @@ const S = {
   calc: { tangent: false, area: false },
   mixed: [],
   exam: null,
+  solve: { query: "", results: null },
   prog: Object.assign({ rev: {}, solved: {}, attempts: {}, srs: {} }, loadProg())
 };
 const LEARN = ["prereq", "trig", "calc1", "calc2"];
@@ -2454,6 +2468,72 @@ function mixedProblems(){
   if (!S.mixed.length) shuffleMixed(MIXED_SIZE);
   const found = S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean);
   return found.length ? found : (shuffleMixed(MIXED_SIZE), S.mixed.map(id => PROBLEMS.find(p => p.id === id)).filter(Boolean));
+}
+/* ================= Solve: match against the verified bank ================= */
+/* Not a solver — a search. Strips this app's own math markup (and common plain-text
+   shorthand) down to comparable tokens, then scores overlap against every problem's
+   question text and every concept's title/brief/tagged-problem vocabulary. Never
+   invents an answer: it only ever surfaces content that's already hand-verified
+   elsewhere in the app. */
+const SEARCH_STOPWORDS = new Set(["the","a","an","of","is","are","find","evaluate","what","for","and","to","on","in","at","with","give","gives","write","using","use","by","this","that","does","do","it","its","or","as","from","if","you","your","solve","determine","compute","calculate","over","minus","plus","times","divided","when","obtained"]);
+function searchTokens(raw){
+  let s = String(raw).toLowerCase();
+  s = s.replace(/#(frac|sqrt|int|sum|lim|left|right|big)/g, " ");
+  s = s.replace(/∫/g, " integral ").replace(/[∑σ]/g, " sum ").replace(/√/g, " sqrt ")
+       .replace(/π/g, " pi ").replace(/θ/g, " theta ").replace(/∞/g, " infinity ")
+       .replace(/[≤≥<>±…⋯]/g, " ");
+  // common natural-language phrasings → the notation-derived vocabulary stored problems use
+  s = s.replace(/square\s*root\s*of/g, " sqrt ").replace(/\bsqrt\s*of\b/g, " sqrt ")
+       .replace(/\bsquared\b/g, " 2").replace(/\bcubed\b/g, " 3")
+       .replace(/\bto the power of\b/g, " ^ ");
+  s = s.replace(/[{}$,;:!?()[\]|]/g, " ");
+  s = s.replace(/[_^]/g, " ");
+  s = s.replace(/[^a-z0-9.\s]/g, " ");
+  return s.split(/\s+/).map(t => t.trim()).filter(t => t.length > 0 && !SEARCH_STOPWORDS.has(t));
+}
+function tokenScore(queryTokens, targetTokens){
+  if (!queryTokens.length || !targetTokens.length) return 0;
+  const targetSet = new Set(targetTokens);
+  let hits = 0, numHits = 0;
+  for (const t of queryTokens){
+    if (targetSet.has(t)){ hits++; if (/^[0-9.]+$/.test(t)) numHits++; }
+  }
+  return (hits + numHits * 1.5) / queryTokens.length;
+}
+function matchProblems(qTokens, n){
+  if (qTokens.length < 2) return [];
+  return PROBLEMS.map(p => ({ p, score: tokenScore(qTokens, searchTokens(p.q)) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n);
+}
+function conceptSearchText(c){
+  return c.title + " " + (c.brief || "") + " " + problemsForConcept(c.id).map(p => p.q).join(" ");
+}
+function matchConceptsByText(qTokens, n){
+  if (qTokens.length < 2) return [];
+  return CONCEPTS.map(c => ({ c, score: tokenScore(qTokens, searchTokens(conceptSearchText(c))) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n);
+}
+function solveSearch(query){
+  const qTokens = searchTokens(query);
+  if (qTokens.length < 2) return { tooShort: true, probMatches: [], conceptMatches: [], topProbScore: 0 };
+  const probMatches = matchProblems(qTokens, 6);
+  const topProbScore = probMatches.length ? probMatches[0].score : 0;
+  const conceptScores = new Map();
+  matchConceptsByText(qTokens, 8).forEach(({ c, score }) => conceptScores.set(c.id, Math.max(conceptScores.get(c.id) || 0, score)));
+  probMatches.forEach(({ p, score }) => {
+    const c = CONCEPTS.find(x => x.id === p.concept);
+    if (c) conceptScores.set(c.id, Math.max(conceptScores.get(c.id) || 0, score * 0.9));
+  });
+  const conceptMatches = [...conceptScores.entries()]
+    .map(([id, score]) => ({ c: CONCEPTS.find(x => x.id === id), score }))
+    .filter(x => x.c)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+  return { tooShort: false, probMatches, conceptMatches, topProbScore };
 }
 /* ================= Mock exam ================= */
 /* A typical MAT 266 split — confirm the exact boundaries against your own syllabus,
@@ -3037,6 +3117,34 @@ function viewExam(){
   if (S.exam && !S.exam.submitted) return examInProgress();
   return examChooser();
 }
+function viewSolve(){
+  const q = S.solve.query || "";
+  const r = S.solve.results;
+  let body = "";
+  if (r && r.tooShort){
+    body = '<div class="card empty">Give it a bit more to go on — a few words plus the numbers or expression usually does it.</div>';
+  } else if (r && r.probMatches.length && r.topProbScore >= 0.6){
+    const shown = r.probMatches.filter(x => x.score >= r.topProbScore * 0.55).slice(0, 3);
+    body = '<div class="card"><h3>Closest match' + (shown.length > 1 ? "es" : "") + ' in the problem bank</h3>' +
+      '<p class="dim small" style="margin-top:2px">This searches MathSpark\'s own hand-verified problems — it doesn\'t compute a fresh answer for you.</p></div>' +
+      '<div class="stack" style="margin-top:14px">' + shown.map((x, i) => probCard(x.p, i)).join("") + "</div>";
+  } else if (r && r.conceptMatches.length){
+    const shown = r.conceptMatches.slice(0, 2);
+    body = '<div class="card"><h3>Looks like it might be about…</h3>' +
+      '<p class="dim small" style="margin-top:2px">No close problem match yet, but this looks related to one of these concepts — the "Practice this" link on each card pulls up similar problems.</p></div>' +
+      '<div class="stack" style="margin-top:14px">' + shown.map(x => conceptCard(x.c)).join("") + "</div>";
+  } else if (r){
+    body = '<div class="card empty">No confident match for that yet — the problem bank keeps growing, but it isn\'t everything. Try <button class="inlink" data-go="practice">browsing Practice</button> by unit, searching the <button class="inlink" data-go="formulas">Formula sheet</button>, or the <button class="inlink" data-go="calc2">series wizard</button>.</div>';
+  }
+  return '<div class="section-head"><div class="eyebrow">Paste or type it in</div><h2>Solve</h2>' +
+    '<p class="lede">Paste or type a problem and MathSpark points you to the closest match already worked out here, or the technique it looks like. It searches the existing verified problem bank rather than computing a brand-new answer — so it\'s always exam-accurate, never a guess. (No camera/photo input yet — see the chat for why and what\'s next.)</p></div>' +
+    '<div class="card"><textarea class="solveinput" data-pinput="solve-q" rows="3" placeholder="e.g. Find the volume when y=sqrt(x) from 0 to 4 is rotated about the x-axis">' + esc(q) + "</textarea>" +
+    padButtons("solve-q", true) +
+    '<div class="pv" data-pv="solve-q"></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" data-solvefind>Find it →</button></div>' +
+    "</div>" +
+    (body ? '<div style="margin-top:14px">' + body + "</div>" : "");
+}
 
 /* ================= Render & wire ================= */
 function navHtml(forRail){
@@ -3058,6 +3166,7 @@ function render(){
   else if (LEARN.includes(S.route)) v.innerHTML = viewSection(S.route);
   else if (S.route === "review") v.innerHTML = viewReview();
   else if (S.route === "exam") v.innerHTML = viewExam();
+  else if (S.route === "solve") v.innerHTML = viewSolve();
   else if (S.route === "practice") v.innerHTML = viewPractice();
   else if (S.route === "formulas") v.innerHTML = viewFormulas();
   else if (S.route === "calculator") v.innerHTML = viewCalculator();
@@ -3123,7 +3232,7 @@ function runCheck(pid){
   $("#tbprog").textContent = railPct + "% mastered";
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept],[data-practicemixed],[data-examstart],[data-examsubmit],[data-examreview],[data-examexit]");
+  const t = e.target.closest("[data-go],[data-gopractice],[data-topic],[data-rev],[data-check],[data-hint],[data-ins],[data-pfsec],[data-pfdiff],[data-pfst],[data-wiz],[data-reset],[data-calc-eval],[data-calc-plot],[data-calc-toggle],[data-practiceconcept],[data-practiceweak],[data-goconcept],[data-practicemixed],[data-examstart],[data-examsubmit],[data-examreview],[data-examexit],[data-solvefind]");
   if (!t) return;
   if (t.dataset.go){ go(t.dataset.go); }
   else if (t.dataset.gopractice){ S.pf = { sec: t.dataset.gopractice, diff: 0, status: "all" }; go("practice"); }
@@ -3186,6 +3295,12 @@ document.addEventListener("click", e => {
     go("practice");
   }
   else if (t.dataset.examexit != null){ S.exam = null; render(); }
+  else if (t.dataset.solvefind != null){
+    const inp = document.querySelector('[data-pinput="solve-q"]');
+    const query = inp ? inp.value : "";
+    S.solve = { query, results: solveSearch(query) };
+    render();
+  }
   else if (t.dataset.calcEval != null){ calcCompute(); }
   else if (t.dataset.calcPlot != null){ calcPlot(); }
   else if (t.dataset.calcToggle){
@@ -3211,6 +3326,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   if (e.target.matches("[data-pinput]")){
     const pid = e.target.dataset.pinput;
+    if (pid === "solve-q") return; // multi-line textarea — Enter inserts a newline, the button runs the search
     e.preventDefault();
     if (pid === "calc-eval") calcCompute();
     else if (pid === "calc-fx") calcPlot();
@@ -3222,7 +3338,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* Self-test hooks (used by automated QA; harmless in production) */
-window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS, shuffleMixed, mixedProblems, MIXED_SIZE, EXAM_BLUEPRINTS, examPool, startExam, submitExam };
+window.MS = { normalize, evalStr, checkAnswer, exprEquiv, PROBLEMS, CONCEPTS, FORMULAS, SECTIONS, M, T, S, srsAdvance, srsDemote, dueConcepts, dueProblemsList, SRS_DAYS, DAY_MS, shuffleMixed, mixedProblems, MIXED_SIZE, EXAM_BLUEPRINTS, examPool, startExam, submitExam, searchTokens, tokenScore, matchProblems, matchConceptsByText, solveSearch };
 render();
 </script>
 
