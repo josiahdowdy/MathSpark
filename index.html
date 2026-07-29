@@ -512,6 +512,19 @@ details.sol > summary::-webkit-details-marker { display: none; }
   background: none; border: none; padding: 0; margin: 0;
 }
 
+/* ---------- deps (prerequisite links) ---------- */
+.depsrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.deps-lbl { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); margin-right: 2px; }
+.depchip {
+  font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 999px; padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--blue) 40%, var(--line2)); background: var(--blue-wash); color: var(--blue-deep);
+}
+.depchip:hover { border-color: var(--blue); text-decoration: underline; }
+.concept.concept-flash {
+  background-color: var(--spark-wash); box-shadow: 0 0 0 2px var(--spark) inset;
+  transition: background-color 0.6s ease, box-shadow 0.6s ease;
+}
+
 /* ---------- wizard ---------- */
 .wiz { border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); }
 .wiz .wq { font-family: var(--serif); font-size: 17px; margin: 4px 0 12px; }
@@ -1026,43 +1039,43 @@ const PROBLEMS = [
   sol:["$#int#frac{dx}{x}=ln|x|+C$.","$ln(e)-ln(1)=1-0=1$."] },
 
 /* ---- Calc II · Integration Techniques ---- */
-{ id:"i1", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, q:"Integrate by parts: $#int x e^{x}\,dx$",
+{ id:"i1", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, deps:["c1-der"], q:"Integrate by parts: $#int x e^{x}\,dx$",
   kind:"expr", vars:["x"], dom:[0.2,1.4], reqC:true, ans:["xe^x-e^x","(x-1)e^x","e^x(x-1)"], disp:"xe^{x}-e^{x}+C",
   fmt:"Include + C. Type e^x for the exponential.",
   hint:"LIATE: the algebraic x is u; e^x dx is dv.",
   sol:["Integration by parts undoes the product rule: $#int u\,dv=uv-#int v\,du$. You need it here because $xe^{x}$ is a product of two different function types (algebraic × exponential) that no single u-sub can untangle.","Pick $u$ and $dv$ using LIATE (Logs, Inverse trig, Algebraic, Trig, Exponential — whichever type comes first in that list becomes $u$): $x$ is algebraic, $e^{x}$ is exponential, so $u=x$ wins, leaving $dv=e^{x}dx$.","Differentiate $u$ and integrate $dv$: $du=dx$ (it got simpler — that's the whole point of this choice), and $v=e^{x}$.","Plug into the formula: $#int xe^{x}dx=xe^{x}-#int e^{x}dx$. The remaining integral is strictly easier than the one you started with — that's the sign the u/dv split was chosen correctly.","$#int e^{x}dx=e^{x}$, so the final answer is $xe^{x}-e^{x}+C$."] },
 
-{ id:"i2", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, q:"A classic: $#int ln x\,dx$",
+{ id:"i2", sec:"calc2", concept:"c2-ibp", topic:"tech", diff:2, deps:["c1-der"], q:"A classic: $#int ln x\,dx$",
   kind:"expr", vars:["x"], dom:[1.3,2.9], reqC:true, ans:["xln(x)-x","x(ln(x)-1)"], disp:"x ln x-x+C",
   fmt:"Include + C",
   hint:"Parts with u = ln x and dv = dx.",
   sol:["There's only one visible function here, but IBP still applies — split $ln x\,dx$ into $u=ln x$ and $dv=dx$ (treat the invisible '1' multiplying $ln x$ as the part you integrate).","Why $u=ln x$? Because $ln x$ has no elementary antiderivative you'd want to compute directly, but its derivative ($1/x$) is simple — differentiating it is progress, integrating it isn't.","$du=#frac{dx}{x}$, and $dv=dx⟹v=x$.","Apply the formula: $#int ln x\,dx=x ln x-#int x·#frac{dx}{x}$. Notice the $x$'s cancel in the new integral — that cancellation is exactly why this split works.","$#int x·#frac{dx}{x}=#int dx=x$, so the answer is $x ln x-x+C$."] },
 
-{ id:"i3", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, q:"Trig integral: $#int sin^{3}x\,dx$",
+{ id:"i3", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, deps:["c1-usub","tr-pyth"], q:"Trig integral: $#int sin^{3}x\,dx$",
   kind:"expr", vars:["x"], dom:[0.5,1.4], reqC:true, ans:["cos(x)^3/3-cos(x)","(1/3)cos(x)^3-cos(x)","-cos(x)+cos(x)^3/3"], disp:"#frac{cos^{3}x}{3}-cos x+C",
   fmt:"Include + C. Powers like cos³x: type cos(x)^3",
   hint:"Odd power: peel off one sin x, convert the rest via sin²x = 1 − cos²x, then u = cos x.",
   sol:["For an ODD power of sine (or cosine) alone, there's a reliable trick: peel off ONE factor to pair with $dx$ (it becomes part of a u-substitution), and rewrite the remaining EVEN power using the Pythagorean identity so everything left is in terms of the OTHER function.","Split $sin^{3}x=sin^{2}x·sin x$, then swap the even power: $sin^{2}x=1-cos^{2}x$, giving $sin^{3}x=(1-cos^{2}x)sin x$.","Why this exact split? Because the leftover $sin x\,dx$ is exactly $-d(cos x)$ — it's set up to be a clean substitution the moment you let $u=cos x$.","Let $u=cos x$, so $du=-sin x\,dx$, i.e. $sin x\,dx=-du$. The integral becomes $#int(1-u^{2})(-du)=-#int(1-u^{2})du$.","Integrate term by term: $-#int(1-u^{2})du=-u+#frac{u^{3}}{3}+C$.","Substitute back $u=cos x$: $#frac{cos^{3}x}{3}-cos x+C$."] },
 
-{ id:"i4", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:2, q:"Even power: $#int sin^{2}x\,dx$",
+{ id:"i4", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:2, deps:["tr-double"], q:"Even power: $#int sin^{2}x\,dx$",
   kind:"expr", vars:["x"], dom:[0.4,1.3], reqC:true, ans:["x/2-sin(2x)/4","(x-sin(x)cos(x))/2","x/2-sin(x)cos(x)/2"], disp:"#frac{x}{2}-#frac{sin 2x}{4}+C",
   fmt:"Include + C",
   hint:"No factor to peel — power reduction: sin²x = (1 − cos 2x)/2.",
   sol:["EVEN powers can't use the peel-and-substitute trick from the odd-power case (there's no single factor to spare for $du$), so instead you lower the power using a power-reduction identity.","That identity comes from the double-angle formula $cos 2x=1-2sin^{2}x$, solved for $sin^{2}x$: $sin^{2}x=#frac{1-cos 2x}{2}$.","Substitute: $#int sin^{2}x\,dx=#int#frac{1-cos 2x}{2}dx=#frac{1}{2}#int dx-#frac{1}{2}#int cos 2x\,dx$. The power is gone — now it's just two easy integrals.","$#int dx=x$. For $#int cos 2x\,dx$, remember the inside function $2x$ means you divide by its derivative (2) after integrating: $#int cos 2x\,dx=#frac{sin 2x}{2}$.","Combine: $#frac{x}{2}-#frac{1}{2}·#frac{sin 2x}{2}+C=#frac{x}{2}-#frac{sin 2x}{4}+C$."] },
 
-{ id:"i5", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{#sqrt{9-x^{2}}}$",
+{ id:"i5", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, deps:["tr-pyth"], q:"Evaluate: $#int#frac{dx}{#sqrt{9-x^{2}}}$",
   kind:"expr", vars:["x"], dom:[0.3,2.2], reqC:true, ans:["arcsin(x/3)"], disp:"arcsin#frac{x}{3}+C",
   fmt:"Include + C. Type arcsin(…) (button available)",
   hint:"Pattern √(a² − x²) with a = 3 — the arcsin form (or run x = 3 sin θ).",
   sol:["Whenever you see $#sqrt{a^{2}-x^{2}}$, it's a signal for the substitution $x=a\,sin θ$ — chosen because it makes $a^{2}-x^{2}$ collapse into a perfect square via the Pythagorean identity $1-sin^{2}θ=cos^{2}θ$.","Here $a=3$. With $x=3sin θ$: $dx=3cos θ\,dθ$, and $9-x^{2}=9-9sin^{2}θ=9cos^{2}θ$, so $#sqrt{9-x^{2}}=3cos θ$.","Substitute everything in: $#int#frac{3cos θ\,dθ}{3cos θ}=#int dθ=θ$. The $cos θ$'s cancel completely — that's the substitution doing its job.","Convert back to $x$: since $x=3sin θ$, $sin θ=#frac{x}{3}$, so $θ=arcsin#frac{x}{3}$.","This pattern is common enough to just recognize on sight: $#int#frac{dx}{#sqrt{a^{2}-x^{2}}}=arcsin#frac{x}{a}+C$. Answer: $arcsin#frac{x}{3}+C$."] },
 
-{ id:"i6", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, q:"Evaluate: $#int#frac{dx}{x^{2}+4}$",
+{ id:"i6", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:2, deps:["tr-pyth"], q:"Evaluate: $#int#frac{dx}{x^{2}+4}$",
   kind:"expr", vars:["x"], dom:[0.3,2.4], reqC:true, ans:["arctan(x/2)/2","(1/2)arctan(x/2)"], disp:"#frac{1}{2}arctan#frac{x}{2}+C",
   fmt:"Include + C",
   hint:"a² + x² with a = 2 — the arctan pattern, and don't drop the 1/a out front.",
   sol:["The pattern $a^{2}+x^{2}$ in a denominator signals the substitution $x=a\,tan θ$, which turns the sum into a perfect square via $1+tan^{2}θ=sec^{2}θ$.","Here $a=2$. With $x=2tan θ$: $dx=2sec^{2}θ\,dθ$, and $x^{2}+4=4tan^{2}θ+4=4sec^{2}θ$.","Substitute: $#int#frac{2sec^{2}θ\,dθ}{4sec^{2}θ}=#frac{1}{2}#int dθ=#frac{θ}{2}$. The $sec^{2}θ$'s cancel, leaving a constant multiple of $dθ$.","Convert back: $tan θ=#frac{x}{2}$, so $θ=arctan#frac{x}{2}$, giving $#frac{1}{2}arctan#frac{x}{2}+C$.","Worth recognizing directly next time: $#int#frac{dx}{a^{2}+x^{2}}=#frac{1}{a}arctan#frac{x}{a}+C$ — and that leading $#frac{1}{a}$ is the single most commonly dropped piece on exams."] },
 
-{ id:"i7", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, q:"Partial fractions: $#int#frac{x+4}{x^{2}+3x+2}\,dx$",
+{ id:"i7", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, deps:["pq-rat"], q:"Partial fractions: $#int#frac{x+4}{x^{2}+3x+2}\,dx$",
   kind:"expr", vars:["x"], dom:[0.5,2.5], reqC:true, ans:["3ln(x+1)-2ln(x+2)","3ln|x+1|-2ln|x+2|"], disp:"3ln|x+1|-2ln|x+2|+C",
   fmt:"Include + C. ln|x+1| can be typed ln(x+1)",
   hint:"Factor the denominator to (x+1)(x+2); find A and B by plugging in x = −1 and x = −2.",
@@ -1073,29 +1086,29 @@ const PROBLEMS = [
   hint:"Δx = 1; weights are 1, 2, 1 times Δx/2.",
   sol:["The Trapezoid Rule approximates area by replacing the smooth curve with straight-line segments between sample points, then summing the trapezoids — useful whenever an exact antiderivative is hard to find (or you're just given data points instead of a formula).","With $n=2$ subintervals over $[0,2]$, each has width $Δx=#frac{2-0}{2}=1$, giving three evenly spaced nodes: $x=0,1,2$.","Evaluate $f(x)=x^{2}$ at each node: $f(0)=0$, $f(1)=1$, $f(2)=4$.","The formula weights the endpoints once and every interior point twice (each interior point is shared by two trapezoids): $T_{n}=#frac{Δx}{2}[f(x_{0})+2f(x_{1})+⋯+2f(x_{n-1})+f(x_{n})]$.","Plug in: $T_{2}=#frac{1}{2}[0+2(1)+4]=#frac{1}{2}(6)=3$.","Sanity check against the exact value $#int_{0}^{2}x^{2}dx=#frac{8}{3}≈2.67$: the trapezoid estimate (3) overshoots — makes sense, since straight-line segments sit ABOVE a concave-up curve like $x^{2}$, so trapezoids always overestimate on this shape."] },
 
-{ id:"i9", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, q:"Improper (Type 1): $#int_{1}^{∞}#frac{dx}{x^{2}}$",
+{ id:"i9", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, deps:["c1-lim"], q:"Improper (Type 1): $#int_{1}^{∞}#frac{dx}{x^{2}}$",
   kind:"num", value:1, ans:["1"], disp:"1",
   hint:"Replace ∞ with t, integrate, let t → ∞.",
   sol:["An integral with an infinite limit isn't a 'normal' integral — it's DEFINED as a limit. Replace ∞ with a finite variable $t$, integrate normally, then let $t→∞$ and see whether the result settles on a number.","$#int_{1}^{∞}#frac{dx}{x^{2}}=#lim_{t→∞}#int_{1}^{t}x^{-2}dx$.","Find the antiderivative: $#int x^{-2}dx=-x^{-1}=-#frac{1}{x}$.","Apply FTC on $[1,t]$: $#left[-#frac{1}{x}#right]_{1}^{t}=-#frac{1}{t}-(-1)=1-#frac{1}{t}$.","Take the limit: as $t→∞$, $#frac{1}{t}→0$, so the whole expression $→1$.","Because that limit is finite, the integral CONVERGES to 1 — matching the general rule for $#int_{1}^{∞}x^{-p}dx$: it converges exactly when $p>1$ (here $p=2$)."] },
 
-{ id:"i10", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, q:"Improper (Type 2): $#int_{0}^{1}#frac{dx}{#sqrt{x}}$",
+{ id:"i10", sec:"calc2", concept:"c2-improper", topic:"tech", diff:2, deps:["c1-lim"], q:"Improper (Type 2): $#int_{0}^{1}#frac{dx}{#sqrt{x}}$",
   kind:"num", value:2, ans:["2"], disp:"2",
   hint:"The integrand blows up at 0 — limit from the right.",
   sol:["This is a DIFFERENT kind of improper integral: the interval $[0,1]$ is finite, but the function itself blows up at $x=0$ (dividing by $#sqrt{0}=0$). Whenever the integrand is undefined at an endpoint, treat it as a limit too — but sneak up on the bad POINT instead of on infinity.","Replace the bad endpoint 0 with $t$ and let $t→0^{+}$ (from the right, since the domain only exists for $x>0$): $#lim_{t→0^{+}}#int_{t}^{1}x^{-1/2}dx$.","Find the antiderivative: $#int x^{-1/2}dx=2x^{1/2}=2#sqrt{x}$.","Apply FTC on $[t,1]$: $[2#sqrt{x}]_{t}^{1}=2#sqrt{1}-2#sqrt{t}=2-2#sqrt{t}$.","Take the limit as $t→0^{+}$: $2#sqrt{t}→0$, so the expression $→2$.","Finite limit ⟹ converges, to 2 (general rule: $#int_{0}^{1}x^{-p}dx$ converges exactly when $p<1$ — here $p=#frac{1}{2}$)."] },
 
-{ id:"i11", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, q:"Trig integral: $#int sec^{4}x\,tan^{2}x\,dx$",
+{ id:"i11", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:3, deps:["c1-usub","tr-pyth"], q:"Trig integral: $#int sec^{4}x\,tan^{2}x\,dx$",
   kind:"expr", vars:["x"], dom:[0.3,1.2], reqC:true, ans:["tan(x)^3/3+tan(x)^5/5","(1/3)tan(x)^3+(1/5)tan(x)^5"], disp:"#frac{tan^{3}x}{3}+#frac{tan^{5}x}{5}+C",
   fmt:"Include + C. Powers like tan³x: type tan(x)^3",
   hint:"Peel off a sec²x (it's what's left after differentiating tan x); convert the remaining even power of sec via sec²x = 1 + tan²x, then substitute u = tan x.",
   sol:["Trig integrals mixing $sec$ and $tan$ powers follow their own peel-and-convert strategy, parallel to the sin/cos case: whenever the power of secant is EVEN, peel off one $sec^{2}x$ to pair with $dx$ (since $#frac{d}{dx}tan x=sec^{2}x$, that factor is exactly what turns into $du$), and rewrite the rest via $sec^{2}x=1+tan^{2}x$ so everything left is in terms of $tan x$.","$sec^{4}x\,tan^{2}x=sec^{2}x·tan^{2}x·sec^{2}x$ — keep one $sec^{2}x$ aside for $du$, and convert the other: $sec^{2}x=1+tan^{2}x$.","So the integrand becomes $(1+tan^{2}x)·tan^{2}x·sec^{2}x\,dx$.","Let $u=tan x$, so $du=sec^{2}x\,dx$ — exactly the factor set aside. The integral becomes $#int(1+u^{2})u^{2}\,du=#int(u^{2}+u^{4})du$.","Integrate term by term: $#frac{u^{3}}{3}+#frac{u^{5}}{5}+C$.","Substitute back $u=tan x$: $#frac{tan^{3}x}{3}+#frac{tan^{5}x}{5}+C$."] },
 
-{ id:"i12", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:3, q:"Evaluate: $#int#frac{dx}{#sqrt{x^{2}-9}}$",
+{ id:"i12", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:3, deps:["tr-pyth"], q:"Evaluate: $#int#frac{dx}{#sqrt{x^{2}-9}}$",
   kind:"expr", vars:["x"], dom:[3.5,5.5], reqC:true, ans:["ln(x+sqrt(x^2-9))"], disp:"ln#left|x+#sqrt{x^{2}-9}#right|+C",
   fmt:"Include + C. Type ln(x+sqrt(x^2-9))",
   hint:"√(x²−a²) with a=3 is the secant case — the third trig-sub pattern. It resolves to a natural-log form, not another inverse trig function.",
   sol:["The pattern $#sqrt{x^{2}-a^{2}}$ (variable squared MINUS constant squared) is the third and last trig-substitution case, using $x=a\,sec θ$ — chosen because $sec^{2}θ-1=tan^{2}θ$ turns the expression under the root into a perfect square.","Here $a=3$. With $x=3sec θ$: $dx=3sec θ\,tan θ\,dθ$, and $x^{2}-9=9sec^{2}θ-9=9tan^{2}θ$, so $#sqrt{x^{2}-9}=3tan θ$.","Substitute everything in: $#int#frac{3sec θ\,tan θ\,dθ}{3tan θ}=#int sec θ\,dθ$. The $tan θ$'s cancel, leaving one of the standard trig integrals.","$#int sec θ\,dθ=ln|sec θ+tan θ|+C$ is a memorized result (its derivation uses a multiply-by-1 trick), not something to re-derive under time pressure.","Convert back to $x$ using a right triangle: if $sec θ=#frac{x}{3}$ (hypotenuse $x$, adjacent 3), the opposite side is $#sqrt{x^{2}-9}$, so $tan θ=#frac{#sqrt{x^{2}-9}}{3}$.","Substitute: $ln#left|#frac{x}{3}+#frac{#sqrt{x^{2}-9}}{3}#right|+C$. The constant $#frac{1}{3}$ factors out of the log as $ln#frac{1}{3}$, which is just another constant absorbed into $C$ — leaving the clean textbook form $ln|x+#sqrt{x^{2}-9}|+C$."] },
 
-{ id:"i13", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, q:"Partial fractions (repeated factor): $#int#frac{2x+3}{(x+1)^{2}}\,dx$",
+{ id:"i13", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, deps:["pq-rat"], q:"Partial fractions (repeated factor): $#int#frac{2x+3}{(x+1)^{2}}\,dx$",
   kind:"expr", vars:["x"], dom:[0.3,2.3], reqC:true, ans:["2ln(x+1)-1/(x+1)","2ln|x+1|-1/(x+1)"], disp:"2ln|x+1|-#frac{1}{x+1}+C",
   fmt:"Include + C. ln|x+1| can be typed ln(x+1); the second term is -1/(x+1)",
   hint:"A repeated factor (x+1)² needs TWO terms in the decomposition, not one: A/(x+1) + B/(x+1)² — not just A/(x+1)².",
@@ -1106,6 +1119,30 @@ const PROBLEMS = [
   fmt:"Exact fraction 8/3 (or a decimal like 2.667)",
   hint:"Simpson's weighting pattern for n=2 is 1,4,1 (times Δx/3) — very different from Trapezoid's 1,2,1 (times Δx/2).",
   sol:["Simpson's Rule fits a PARABOLA through each pair of subintervals instead of a straight line (like Trapezoid does), which is why it's exact for any function that's already a polynomial of degree ≤3 — including this one.","With $n=2$ subintervals on $[0,2]$: $Δx=1$, nodes $x=0,1,2$, giving $f=0,1,4$.","Simpson's weighting pattern is 1, 4, 2, 4, 2, …, 4, 1 (endpoints get weight 1, interior points alternate 4 and 2) — with only one interior point here, it's just 1, 4, 1: $S_{2}=#frac{Δx}{3}[f(x_{0})+4f(x_{1})+f(x_{2})]$.","Plug in: $S_{2}=#frac{1}{3}[0+4(1)+4]=#frac{8}{3}$.","Compare to the exact value $#int_{0}^{2}x^{2}dx=#frac{8}{3}$ — a perfect match. Simpson's Rule is exact for any polynomial up to degree 3, which is why it converges so much faster than Trapezoid in practice (Trapezoid only got 3 on this same problem — a real overshoot)."] },
+
+{ id:"i15", sec:"calc2", concept:"c2-pf", topic:"tech", diff:3, deps:["pq-rat"], q:"Partial fractions (irreducible quadratic): $#int#frac{x+1}{x(x^{2}+1)}\,dx$",
+  kind:"expr", vars:["x"], dom:[0.4,2.5], reqC:true, ans:["ln(x)-(1/2)ln(x^2+1)+arctan(x)","ln(x)-ln(x^2+1)/2+arctan(x)"], disp:"ln|x|-#frac{1}{2}ln(x^{2}+1)+arctan x+C",
+  fmt:"Include + C. Type ln(x)-(1/2)ln(x^2+1)+arctan(x)",
+  hint:"The denominator has a linear factor (x) and an irreducible quadratic factor (x²+1) — the quadratic factor needs a Bx+C numerator on top, not just a constant.",
+  sol:["A factor that's an IRREDUCIBLE quadratic (can't be factored further over the reals — here $x^{2}+1$ has no real roots) needs a LINEAR numerator over it, $Bx+C$, not just a constant: $#frac{x+1}{x(x^{2}+1)}=#frac{A}{x}+#frac{Bx+C}{x^{2}+1}$.","Why a linear numerator? A constant alone, $#frac{B}{x^{2}+1}$, can only ever contribute an even-power numerator after clearing denominators — it can't reach the odd-power ($x^{1}$) terms that might be needed. $Bx$ fills that gap.","Clear denominators by multiplying through by $x(x^{2}+1)$: $x+1=A(x^{2}+1)+(Bx+C)x$.","Plug in $x=0$ to instantly isolate $A$ (it kills every other term): $0+1=A(0+1)⟹A=1$.","Expand the rest and match coefficients: $A(x^{2}+1)+(Bx+C)x=(A+B)x^{2}+Cx+A$. Matching the $x^{2}$ coefficients: $0=A+B⟹B=-1$. Matching the $x^{1}$ coefficients: $1=C$.","Integrate each piece separately: $#int#frac{1}{x}dx=ln|x|$. For $#int#frac{-x+1}{x^{2}+1}dx$, split it into $-#int#frac{x}{x^{2}+1}dx+#int#frac{1}{x^{2}+1}dx$ — the first is a disguised u-sub ($u=x^{2}+1$) giving $-#frac{1}{2}ln(x^{2}+1)$, and the second is the memorized arctan pattern giving $arctan x$.","Combine everything: $ln|x|-#frac{1}{2}ln(x^{2}+1)+arctan x+C$."] },
+
+{ id:"i16", sec:"calc2", concept:"c2-trigint", topic:"tech", diff:2, q:"Trig integral: $#int tan^{3}x\,dx$",
+  kind:"expr", vars:["x"], dom:[0.3,1.2], reqC:true, ans:["tan(x)^2/2+ln(cos(x))","(1/2)tan(x)^2+ln(cos(x))"], disp:"#frac{tan^{2}x}{2}+ln|cos x|+C",
+  fmt:"Include + C. Type tan(x)^2/2+ln(cos(x))",
+  hint:"Peel off one factor of tan²x using tan²x = sec²x − 1, the same Pythagorean move used for odd powers of sine and cosine.",
+  sol:["Odd powers of tangent get the same treatment as odd powers of sine or cosine: peel off enough factors to leave a Pythagorean identity behind. Rewrite $tan^{2}x=sec^{2}x-1$: $tan^{3}x=tan x·tan^{2}x=tan x(sec^{2}x-1)=tan x\,sec^{2}x-tan x$.","Split into two separate integrals: $#int tan^{3}x\,dx=#int tan x\,sec^{2}x\,dx-#int tan x\,dx$.","The first piece is a disguised u-sub: let $u=tan x$, so $du=sec^{2}x\,dx$ — exactly what's sitting there. $#int tan x\,sec^{2}x\,dx=#int u\,du=#frac{u^{2}}{2}=#frac{tan^{2}x}{2}$.","The second piece, $#int tan x\,dx$, is a standard memorized result: $#int tan x\,dx=#int#frac{sin x}{cos x}dx=-ln|cos x|+C$ (a u-sub with $u=cos x$).","Combine, being careful with the minus sign in front of the second integral: $#frac{tan^{2}x}{2}-(-ln|cos x|)=#frac{tan^{2}x}{2}+ln|cos x|+C$.","Quick derivative check: $#frac{d}{dx}#left[#frac{tan^{2}x}{2}+ln|cos x|#right]=tan x\,sec^{2}x-tan x=tan x(sec^{2}x-1)=tan x·tan^{2}x=tan^{3}x$ — back to the original integrand."] },
+
+{ id:"i17", sec:"calc2", concept:"c2-trigsub", topic:"tech", diff:3, deps:["pq-cts"], q:"Evaluate (complete the square first): $#int#frac{dx}{#sqrt{x^{2}-4x+13}}$",
+  kind:"expr", vars:["x"], dom:[0.5,3.5], reqC:true, ans:["ln(x-2+sqrt(x^2-4x+13))"], disp:"ln#left|x-2+#sqrt{x^{2}-4x+13}#right|+C",
+  fmt:"Include + C. Type ln(x-2+sqrt(x^2-4x+13))",
+  hint:"Neither the a²−x², x²−a², nor a²+x² trig-sub pattern applies until you complete the square inside the root first — then it becomes a tan θ substitution.",
+  sol:["Before any trig substitution can apply, the expression under the root has to look like (variable)² plus or minus (constant)² — this one doesn't, yet, because of the extra $-4x$ term. Complete the square first: $x^{2}-4x+13=(x^{2}-4x+4)+9=(x-2)^{2}+9$.","Now it matches the $u^{2}+a^{2}$ pattern, with $u=x-2$ and $a=3$ — the tan θ case, since $1+tan^{2}θ=sec^{2}θ$ turns a sum of squares into a perfect square.","This is the same family of result as $#int#frac{dx}{#sqrt{x^{2}-a^{2}}}$ (the secant case from an earlier problem), just for the $u^{2}+a^{2}$ version: it resolves to the same clean log form, $#int#frac{du}{#sqrt{u^{2}+a^{2}}}=ln#left|u+#sqrt{u^{2}+a^{2}}#right|+C$.","Substitute back $u=x-2$ (and note $#sqrt{u^{2}+a^{2}}=#sqrt{(x-2)^{2}+9}=#sqrt{x^{2}-4x+13}$, exactly the original root): $ln#left|(x-2)+#sqrt{x^{2}-4x+13}#right|+C$.","Whenever a root contains a quadratic that ISN'T a pure square, completing the square first is the move that unlocks trig substitution — the same algebra skill used to find a circle's center and radius from its expanded equation."] },
+
+{ id:"i18", sec:"calc2", concept:"c2-numint", topic:"tech", diff:2, deps:["c1-der"], q:"Trapezoid error bound: for $#int_{0}^{2}x^{2}\,dx$ with $n=2$, the error bound $#frac{(b-a)^{3}}{12n^{2}}max|f''(x)|$ gives at most…?",
+  kind:"num", value:0.33333333, ans:["1/3","0.333"], disp:"#frac{1}{3}",
+  fmt:"Exact fraction: 1/3",
+  hint:"f(x)=x², so f′(x)=2x and f″(x)=2 — a constant, so its max on [0,2] is trivial to find.",
+  sol:["The Trapezoid Rule's error is bounded by a formula that only needs the SECOND derivative of $f$: $|E_{T}|≤#frac{(b-a)^{3}}{12n^{2}}max|f''(x)|$ — bigger curvature (larger $f''$) means a straight line misses the curve by more, which is exactly what this bound captures.","Find $f''$ using ordinary derivative rules: $f(x)=x^{2}⟹f'(x)=2x⟹f''(x)=2$ — a constant, so it doesn't even depend on $x$.","Since $f''(x)=2$ everywhere, its maximum on $[0,2]$ is trivially $2$ — there's no searching for a worst-case point needed here.","Plug into the bound with $a=0$, $b=2$, $n=2$: $#frac{(2-0)^{3}}{12(2)^{2}}·2=#frac{8}{48}·2=#frac{1}{6}·2=#frac{1}{3}$.","Because $f''$ is CONSTANT (not just bounded), this error bound isn't just an upper limit here — it's exactly the true error. Check against the earlier direct computation: the Trapezoid estimate there came out to 3, while the exact integral is $#frac{8}{3}$, and $|3-#frac{8}{3}|=#frac{1}{3}$ — a perfect match."] },
 
 /* ---- Calc II · Applications ---- */
 { id:"a1", sec:"calc2", concept:"c2-area", topic:"apps", diff:2, q:"Area between $y=x$ and $y=x^{2}$ on $[0,1]$",
@@ -1149,7 +1186,7 @@ const PROBLEMS = [
   hint:"y′ = x^(1/2), so 1 + (y′)² = 1 + x — a perfect setup.",
   sol:["Arc length measures the actual distance traveled along a curve — sum up infinitely many tiny straight-line hypotenuses, each approximating a small piece of the curve. The formula $L=#int#sqrt{1+(y′)^{2}}\,dx$ comes straight from the Pythagorean theorem applied to a tiny right triangle with legs $dx$ and $dy=y′dx$.","First find $y′$: for $y=#frac{2}{3}x^{3/2}$, the power rule gives $y′=#frac{2}{3}·#frac{3}{2}x^{1/2}=x^{1/2}$.","Square it and add 1: $1+(y′)^{2}=1+x$ — this simplifies unusually cleanly, which is exactly why this curve was chosen for practice (most arc-length integrals get messy fast).","Set up: $L=#int_{0}^{3}#sqrt{1+x}\,dx$.","Antidifferentiate, treating $(1+x)$ as a single chunk (equivalently, a quick mental u-sub with $u=1+x$): $#int#sqrt{1+x}\,dx=#frac{2}{3}(1+x)^{3/2}$.","Evaluate: $#left[#frac{2}{3}(1+x)^{3/2}#right]_{0}^{3}=#frac{2}{3}(4)^{3/2}-#frac{2}{3}(1)^{3/2}=#frac{2}{3}(8)-#frac{2}{3}(1)=#frac{14}{3}$."] },
 
-{ id:"a8", sec:"calc2", concept:"c2-area", topic:"apps", diff:2, q:"Area of the region enclosed by $y=x^{2}$ and $y=2x-x^{2}$ (find the bounds yourself)",
+{ id:"a8", sec:"calc2", concept:"c2-area", topic:"apps", diff:2, deps:["pq-solve"], q:"Area of the region enclosed by $y=x^{2}$ and $y=2x-x^{2}$ (find the bounds yourself)",
   kind:"num", value:0.33333333, ans:["1/3"], disp:"#frac{1}{3}",
   fmt:"Exact fraction: 1/3",
   hint:"First find where the curves cross by setting them equal — that gives your limits of integration.",
@@ -1178,14 +1215,26 @@ const PROBLEMS = [
   hint:"y′ is just a constant here — and there's a way to check your answer without calculus at all.",
   sol:["For a straight line, $y′$ is just the slope — constant, no need to even take a derivative symbolically: $y′=2$.","Plug into the arc length formula: $1+(y′)^{2}=1+4=5$ (also constant, since the slope never changes).","Set up: $L=#int_{0}^{3}#sqrt{5}\,dx$. Since $#sqrt{5}$ doesn't depend on $x$, this is just $#sqrt{5}$ times the width of the interval.","$L=#sqrt{5}·(3-0)=3#sqrt{5}$.","Sanity check without calculus at all: a line's arc length is just the straight-line distance between its endpoints. At $x=0$, $y=1$; at $x=3$, $y=7$. Distance $=#sqrt{(3-0)^{2}+(7-1)^{2}}=#sqrt{9+36}=#sqrt{45}=3#sqrt{5}$ — exactly matches, confirming the formula reduces to plain geometry when the curve is straight."] },
 
+{ id:"a13", sec:"calc2", concept:"c2-disks", topic:"apps", diff:3, q:"Washers: rotate the region between $y=x$ and $y=x^{2}$ about the y-axis. Volume?",
+  kind:"num", value:0.52359878, ans:["pi/6"], disp:"#frac{π}{6}",
+  fmt:"Type it like pi/6",
+  hint:"Rotating about the y-axis means slicing horizontally — rewrite both curves as x in terms of y first.",
+  sol:["This is the same region as an earlier washer problem ($y=x$ and $y=x^{2}$), but rotated about the OTHER axis — which changes everything about the setup, since washers now need to be sliced HORIZONTALLY (perpendicular to the y-axis).","Rewrite both boundary curves as $x$ in terms of $y$: from $y=x$, get $x=y$; from $y=x^{2}$ (with $x≥0$ on this region), get $x=#sqrt{y}$.","At a given height $y$ between 0 and 1, figure out which curve is farther from the y-axis (the outer radius): compare $y$ vs. $#sqrt{y}$. For $0<y<1$, $#sqrt{y}>y$ (e.g. at $y=0.25$, $#sqrt{y}=0.5>0.25$) — so the curve $x=#sqrt{y}$ (from the parabola) is the OUTER boundary, and $x=y$ (from the line) is the INNER one.","Set up the washer integral in terms of $y$: $V=π#int_{0}^{1}#left[(#sqrt{y})^{2}-(y)^{2}#right]dy=π#int_{0}^{1}(y-y^{2})dy$.","Antidifferentiate and evaluate: $π#left[#frac{y^{2}}{2}-#frac{y^{3}}{3}#right]_{0}^{1}=π#left(#frac{1}{2}-#frac{1}{3})=#frac{π}{6}$.","Worth noticing: it's the exact same integrand shape as the x-axis area problem between these two curves — rotating about a different axis after switching variables can land you back on familiar-looking algebra."] },
+
+{ id:"a14", sec:"calc2", concept:"c2-work", topic:"apps", diff:3, q:"A cylindrical tank (radius 1 m, height 3 m) is full of liquid weighing 100 N/m³. Work to pump all the liquid out over the top (in J)?",
+  kind:"num", value:1413.71669, ans:["450pi"], disp:"450π J",
+  fmt:"Type it like 450pi",
+  hint:"A thin horizontal slice at height y (measured from the bottom) has to travel a distance (3 − y) to reach the top — set up work as a function of y.",
+  sol:["Pumping problems are another work-as-an-integral scenario, but with a twist: instead of a force that changes with displacement (springs) or pieces that each travel a different distance because of where they START on a hanging cable, here every thin horizontal SLICE of liquid has to travel a different distance depending on how deep it sits.","Set up a variable $y$ = height above the bottom of the tank, from $y=0$ (bottom) to $y=3$ (top, since the tank is full).","A thin slice at height $y$, thickness $dy$, is a disk of radius 1 (the tank's radius is constant, since it's a cylinder): its volume is $π(1)^{2}dy=π\,dy$, and its weight is $100·π\,dy$ (weight density × volume).","That slice must travel a distance of $(3-y)$ meters upward to reach the top of the tank. Work for that one slice: $dW=(100π\,dy)(3-y)$.","Total work is the integral over the whole tank: $W=#int_{0}^{3}100π(3-y)\,dy$.","Antidifferentiate: $100π#left[3y-#frac{y^{2}}{2}#right]_{0}^{3}$.","Evaluate: $100π#left(9-#frac{9}{2})=100π·#frac{9}{2}=450π$ J — same three-part structure (density × cross-section × distance, all integrated) as the cable problem, just with a disk-shaped slice instead of a point mass."] },
+
 /* ---- Calc II · Differential Equations ---- */
-{ id:"d1", sec:"calc2", concept:"c2-sep", topic:"de", diff:2, q:"Solve the IVP: $#frac{dy}{dx}=y$, with $y(0)=3$",
+{ id:"d1", sec:"calc2", concept:"c2-sep", topic:"de", diff:2, deps:["pq-log"], q:"Solve the IVP: $#frac{dy}{dx}=y$, with $y(0)=3$",
   kind:"expr", vars:["x"], dom:[0.1,1.2], ans:["3e^x"], disp:"y=3e^{x}",
   fmt:"Give y as a function of x, e.g. 3e^x (a leading “y=” is fine)",
   hint:"y′ = ky with k = 1 → y = y₀e^x.",
   sol:["Separable differential equations let you gather all the $y$'s (with $dy$) on one side and all the $x$'s (with $dx$) on the other, then integrate each side independently — it works here because $#frac{dy}{dx}=y$ can be rewritten so $y$ and $dy$ end up together with nothing else.","Separate: divide both sides by $y$ and multiply by $dx$: $#frac{dy}{y}=dx$.","Integrate both sides (each technically gets its own constant, but you only need to track one overall): $#int#frac{dy}{y}=#int dx⟹ln|y|=x+C$.","Solve for $y$ by exponentiating both sides: $|y|=e^{x+C}=e^{C}e^{x}$. Since $e^{C}$ is just some positive constant, rename it $A$ (letting $A$ absorb the sign too): $y=Ae^{x}$.","Use the initial condition to pin down $A$: $y(0)=3$ means $3=Ae^{0}=A$, so $A=3$.","Final answer: $y=3e^{x}$ — the general shape every $y′=ky$ differential equation takes: exponential growth (or decay, if $k$ were negative), with the initial value setting the starting height."] },
 
-{ id:"d2", sec:"calc2", concept:"c2-sep", topic:"de", diff:3, q:"Solve the IVP: $#frac{dy}{dx}=#frac{x}{y}$, with $y(0)=2$",
+{ id:"d2", sec:"calc2", concept:"c2-sep", topic:"de", diff:3, deps:["pq-log"], q:"Solve the IVP: $#frac{dy}{dx}=#frac{x}{y}$, with $y(0)=2$",
   kind:"expr", vars:["x"], dom:[0.2,1.6], ans:["sqrt(x^2+4)","(x^2+4)^(1/2)"], disp:"y=#sqrt{x^{2}+4}",
   fmt:"Type it like sqrt(x^2+4)",
   hint:"Separate to y dy = x dx, integrate, then use y(0)=2 to fix C and pick the branch.",
@@ -1196,10 +1245,16 @@ const PROBLEMS = [
   hint:"15 years = 3 half-lives.",
   sol:["Half-life problems are exponential decay in disguise: every fixed time interval (one half-life), the quantity gets cut exactly in half, regardless of how much was there to start.","Figure out how many half-lives have passed: $15$ years ÷ $5$ years per half-life $=3$ half-lives.","Apply 'cut in half' three times, starting from 80 g: $80→40$ (after 1) $→20$ (after 2) $→10$ (after 3).","This matches the general half-life formula $A(t)=A_{0}·#left(#frac{1}{2})^{t/T}$ with $A_{0}=80$, $T=5$, $t=15$: $80·#left(#frac{1}{2})^{15/5}=80·#left(#frac{1}{2})^{3}=80·#frac{1}{8}=10$ g — same answer, confirming the shortcut."] },
 
-{ id:"d4", sec:"calc2", concept:"c2-growth", topic:"de", diff:2, q:"A population grows continuously (P=P₀e^{kt}) from 200 to 600 over 10 years. What will the population be after 20 years?",
+{ id:"d4", sec:"calc2", concept:"c2-growth", topic:"de", diff:2, deps:["pq-log"], q:"A population grows continuously (P=P₀e^{kt}) from 200 to 600 over 10 years. What will the population be after 20 years?",
   kind:"num", value:1800, ans:["1800"], disp:"1800",
   hint:"You don't need to solve for k as a decimal — notice that 20 years is exactly double the 10-year period you already have data for.",
   sol:["Continuous growth follows $P(t)=P_{0}e^{kt}$, where $P_{0}$ is the starting amount and $k$ is the (unknown, for now) growth rate.","Use the given data to find the growth factor over 10 years: $P(10)=600$ means $200e^{10k}=600$, so $e^{10k}=3$.","Here's the shortcut: you don't actually need $k$ itself. Since 20 years is exactly TWO 10-year periods, $e^{20k}=(e^{10k})^{2}=3^{2}=9$.","So $P(20)=P_{0}·e^{20k}=200·9=1800$.","The long way confirms it: $k=#frac{ln 3}{10}≈0.1099$, and $200e^{20(0.1099)}≈200(9)=1800$ — same answer, but noticing the '20 is double 10' shortcut avoids ever computing a decimal for $k$ at all."] },
+
+{ id:"d5", sec:"calc2", concept:"c2-sep", topic:"de", diff:3, deps:["c2-pf"], q:"Solve the logistic IVP: $#frac{dy}{dx}=y(1-y)$, with $y(0)=#frac{1}{2}$",
+  kind:"expr", vars:["x"], dom:[0.2,1.5], ans:["1/(1+e^(-x))","e^x/(1+e^x)"], disp:"y=#frac{1}{1+e^{-x}}",
+  fmt:"Type it like 1/(1+e^(-x))",
+  hint:"Separate to dy/[y(1-y)] = dx, then partial-fraction the left side before integrating — 1/[y(1-y)] splits into 1/y + 1/(1-y).",
+  sol:["The logistic equation $#frac{dy}{dx}=y(1-y)$ is still separable, but after separating, the left side isn't directly integrable — it needs partial fractions first: $#frac{dy}{y(1-y)}=dx$.","Decompose $#frac{1}{y(1-y)}$: set it equal to $#frac{A}{y}+#frac{B}{1-y}$. Clearing denominators gives $1=A(1-y)+By$; plugging in $y=0$ gives $A=1$, and $y=1$ gives $B=1$. So $#frac{1}{y(1-y)}=#frac{1}{y}+#frac{1}{1-y}$.","Integrate both sides with this decomposition: $#int#left(#frac{1}{y}+#frac{1}{1-y})dy=#int dx⟹ln|y|-ln|1-y|=x+C$ (the second term picks up a minus sign because of the chain rule on $1-y$).","Combine the logs and solve for $y$: $ln#left|#frac{y}{1-y}#right|=x+C⟹#frac{y}{1-y}=Ae^{x}$ for some constant $A$. Cross-multiply and collect $y$ terms: $y=Ae^{x}(1-y)⟹y+Ae^{x}y=Ae^{x}⟹y=#frac{Ae^{x}}{1+Ae^{x}}$.","Apply the initial condition $y(0)=#frac{1}{2}$: $#frac{1}{2}=#frac{A}{1+A}⟹1+A=2A⟹A=1$.","So $y=#frac{e^{x}}{1+e^{x}}$ — dividing numerator and denominator by $e^{x}$ gives the equivalent, more common form $y=#frac{1}{1+e^{-x}}$, the classic S-shaped logistic curve: it starts near $y=0$, passes through $y=#frac{1}{2}$ at $x=0$, and approaches $y=1$ as $x→∞$ — modeling growth that levels off instead of exploding forever, unlike the pure exponential from the earlier DE problems."] },
 
 /* ---- Calc II · Series ---- */
 { id:"s1", sec:"calc2", concept:"c2-geo", topic:"series", diff:1, q:"Sum exactly: $#sum_{n=0}^{∞}#left(#frac{1}{2})^{n}$",
@@ -1212,7 +1267,7 @@ const PROBLEMS = [
   hint:"a = 5, r = 1/3.",
   sol:["Same geometric-series formula, different $a$ and $r$: here $a=5#left(#frac{1}{3})^{0}=5$ (the constant 5 out front IS the first term) and $r=#frac{1}{3}$.","Check convergence first: $|r|=#frac{1}{3}<1$, so the sum formula applies.","Plug into $#frac{a}{1-r}$: $#frac{5}{1-1/3}=#frac{5}{2/3}$.","Dividing by a fraction means multiplying by its reciprocal: $5·#frac{3}{2}=#frac{15}{2}$."] },
 
-{ id:"s3", sec:"calc2", concept:"c2-div", topic:"series", diff:1, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{n}{2n+1}$",
+{ id:"s3", sec:"calc2", concept:"c2-div", topic:"series", diff:1, deps:["c1-lim"], q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{n}{2n+1}$",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Divergence Test)",
   fmt:"Type converges or diverges",
   hint:"What do the terms approach?",
@@ -1230,13 +1285,13 @@ const PROBLEMS = [
   hint:"AST passes — but what happens to Σ|aₙ|?",
   sol:["These three categories aren't independent guesses — they follow a strict two-question process: (1) Does $#sum|a_{n}|$ converge? If yes — absolutely convergent, done. (2) If not, does the ORIGINAL series (with signs) still converge some other way? If yes — conditionally convergent; if no — divergent.","Question 1: take absolute values. $#sum#frac{(-1)^{n+1}}{n}$ becomes $#sum#frac{1}{n}$ — the harmonic series, which diverges (p-series with $p=1$). So it's NOT absolutely convergent.","Question 2: does the signed version converge anyway? This is the alternating harmonic series — check the Alternating Series Test: the terms $#frac{1}{n}$ are positive, decreasing, and $→0$. All three hold, so by AST the series converges.","It converges, but not absolutely — that's the definition of conditionally convergent. (Bonus fact: it converges specifically to $ln 2$, though you don't need that to classify it.)"] },
 
-{ id:"s6", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n!}{10^{n}}$ converge or diverge?",
+{ id:"s6", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, deps:["pq-exp"], q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n!}{10^{n}}$ converge or diverge?",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (L=∞)",
   fmt:"Type converges or diverges",
   hint:"Compute a_{n+1}/a_n — the factorial ratio simplifies to n+1.",
   sol:["The Ratio Test is especially good for series involving factorials or exponentials, since those simplify dramatically when you form the ratio of consecutive terms. Compute $L=#lim_{n→∞}#left|#frac{a_{n+1}}{a_{n}}#right|$; $L<1$ converges, $L>1$ diverges, $L=1$ is inconclusive.","Here $a_{n}=#frac{n!}{10^{n}}$, so $a_{n+1}=#frac{(n+1)!}{10^{n+1}}$. Form the ratio: $#frac{a_{n+1}}{a_{n}}=#frac{(n+1)!}{10^{n+1}}·#frac{10^{n}}{n!}$.","Simplify using $(n+1)!=(n+1)·n!$ and $10^{n+1}=10·10^{n}$ — most of it cancels: $#frac{(n+1)·n!}{10·10^{n}}·#frac{10^{n}}{n!}=#frac{n+1}{10}$.","Take the limit: as $n→∞$, $#frac{n+1}{10}→∞$.","$L=∞>1$, so the series diverges. Intuition: factorials eventually outrun any fixed exponential base, no matter how large that base is — that's exactly why $#frac{n!}{10^{n}}$ can't shrink to 0."] },
 
-{ id:"s7", sec:"calc2", concept:"c2-power", topic:"series", diff:2, q:"Radius of convergence of $#sum_{n=0}^{∞}#frac{x^{n}}{n!}$",
+{ id:"s7", sec:"calc2", concept:"c2-power", topic:"series", diff:2, deps:["pq-exp"], q:"Radius of convergence of $#sum_{n=0}^{∞}#frac{x^{n}}{n!}$",
   kind:"word", ans:["infinity","infinite","inf","r=infinity","∞"], disp:"R=∞ (converges for all x)",
   fmt:"Type infinity (or ∞)",
   hint:"Ratio test: the x's survive but the factorial ratio goes to 0.",
@@ -1253,13 +1308,13 @@ const PROBLEMS = [
   hint:"Error ≤ first omitted term.",
   sol:["For an alternating series that satisfies the AST (decreasing terms → 0), there's a bonus: the ERROR from stopping after a partial sum is guaranteed to be no bigger than the size of the very NEXT (first omitted) term — you don't need to know the true infinite sum to bound how far off you are.","You've summed 3 terms ($n=1,2,3$), so the 'first omitted term' is the $n=4$ term: $a_{4}=#frac{1}{4^{2}}$.","By the Alternating Series Estimation Theorem, $|s-s_{3}|≤a_{4}=#frac{1}{16}$.","As a decimal, that's $0.0625$ — your 3-term partial sum is guaranteed to be within $0.0625$ of the true infinite sum, without doing any more work."] },
 
-{ id:"s10", sec:"calc2", concept:"c2-div", topic:"series", diff:2, q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{3n^{2}+1}{n^{2}+5}$",
+{ id:"s10", sec:"calc2", concept:"c2-div", topic:"series", diff:2, deps:["c1-lim"], q:"Converges or diverges? $#sum_{n=1}^{∞}#frac{3n^{2}+1}{n^{2}+5}$",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Divergence Test)",
   fmt:"Type converges or diverges",
   hint:"Divide top and bottom by the highest power of n and take the limit.",
   sol:["Same first move as any series problem: check the Divergence Test before reaching for anything more complicated. Here both numerator and denominator grow at the same rate ($n^{2}$), which is a strong hint the terms DON'T go to zero.","To evaluate $#lim_{n→∞}#frac{3n^{2}+1}{n^{2}+5}$, divide every term (top and bottom) by the highest power present, $n^{2}$: $#frac{3+1/n^{2}}{1+5/n^{2}}$.","As $n→∞$, the $#frac{1}{n^{2}}$ terms vanish, leaving $#frac{3}{1}=3$.","The limit is 3, not 0 — so by the Divergence Test, the series diverges immediately. No need for the Ratio Test, Comparison Test, or anything else; when the Divergence Test succeeds, you're already done."] },
 
-{ id:"s11", sec:"calc2", concept:"c2-int", topic:"series", diff:3, q:"Converges or diverges? $#sum_{n=2}^{∞}#frac{1}{n\,ln n}$",
+{ id:"s11", sec:"calc2", concept:"c2-int", topic:"series", diff:3, deps:["c2-improper"], q:"Converges or diverges? $#sum_{n=2}^{∞}#frac{1}{n\,ln n}$",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (Integral Test)",
   fmt:"Type converges or diverges",
   hint:"The Divergence Test won't settle this one (terms → 0) — set up ∫ dx/(x ln x) with u = ln x.",
@@ -1271,17 +1326,41 @@ const PROBLEMS = [
   hint:"Check Σ|aₙ| first — does the un-alternated p-series converge on its own?",
   sol:["Same two-question classification process as before, different outcome this time — that's intentional, since real understanding means correctly landing on EITHER answer depending on the series, not just pattern-matching to whichever you saw most recently.","Question 1: take absolute values. $#sum#frac{(-1)^{n+1}}{n^{2}}$ becomes $#sum#frac{1}{n^{2}}$ — a p-series with $p=2>1$, which converges on its own (no alternating signs needed to save it).","Since the absolute-value series ALREADY converges, you're done — no need to separately verify AST. By definition, that makes the original series absolutely convergent.","Contrast with the $#frac{1}{n}$ version seen earlier: the only difference is the exponent (1 vs. 2), but it flips the answer from 'conditionally' to 'absolutely' convergent — precise computation decides it, not a rule of thumb like 'it's alternating, so it must be conditional.'"] },
 
-{ id:"s13", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n}{2^{n}}$ converge or diverge?",
+{ id:"s13", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, deps:["pq-exp"], q:"Ratio test: does $#sum_{n=1}^{∞}#frac{n}{2^{n}}$ converge or diverge?",
   kind:"word", ans:["converges","convergent","c","conv"], disp:"Converges (L=1/2)",
   fmt:"Type converges or diverges",
   hint:"Form a_{n+1}/a_n and simplify — the 2ⁿ's do most of the work.",
   sol:["Ratio Test again, this time landing on convergence — walk the algebra the same way regardless of which answer you expect, and let the limit tell you.","$a_{n}=#frac{n}{2^{n}}$, so $#frac{a_{n+1}}{a_{n}}=#frac{n+1}{2^{n+1}}·#frac{2^{n}}{n}$.","Simplify: the $2^{n}$'s mostly cancel, leaving $#frac{n+1}{2n}$ (one factor of 2 survives in the denominator from $2^{n+1}=2·2^{n}$).","Take the limit as $n→∞$: $#frac{n+1}{2n}=#frac{1+1/n}{2}→#frac{1}{2}$.","$L=#frac{1}{2}<1$, so the series converges. Compare to the earlier factorial example: there, the numerator's factorial eventually beats ANY exponential denominator; here, the numerator only grows linearly, so the exponential denominator ($2^{n}$) easily wins and drags the terms to zero fast enough to converge."] },
 
-{ id:"s14", sec:"calc2", concept:"c2-alt", topic:"series", diff:2, q:"Does $#sum_{n=1}^{∞}(-1)^{n}#frac{n}{n+1}$ converge or diverge?",
+{ id:"s14", sec:"calc2", concept:"c2-alt", topic:"series", diff:2, deps:["c1-lim"], q:"Does $#sum_{n=1}^{∞}(-1)^{n}#frac{n}{n+1}$ converge or diverge?",
   kind:"word", ans:["diverges","divergent","d","div"], disp:"Diverges (terms don't → 0)",
   fmt:"Type converges or diverges",
   hint:"Before reaching for the Alternating Series Test, check the condition every series must pass first: does |aₙ| even go to 0?",
   sol:["This LOOKS like a job for the Alternating Series Test — it has a $(-1)^{n}$ right there — but AST has a precondition you must verify FIRST, and skipping it is a common trap: the terms $b_{n}=#frac{n}{n+1}$ must actually approach 0.","Check that condition before doing anything else: $#lim_{n→∞}#frac{n}{n+1}=#lim_{n→∞}#frac{1}{1+1/n}=1$.","The limit is 1, not 0 — so the necessary condition for AST fails, and AST simply doesn't apply here (it's not that AST says 'diverges'; it's that AST can't be used at all).","But this failure is actually more useful than it looks: if $b_{n}=#frac{n}{n+1}→1$, then the FULL term $a_{n}=(-1)^{n}#frac{n}{n+1}$ doesn't go to 0 either — it keeps oscillating between values near $+1$ and $-1$ forever.","Since the terms themselves don't approach 0, the Divergence Test applies directly: the series diverges. Lesson: always check $a_{n}→0$ FIRST, before reaching for AST or any other test — it's faster, and it catches cases like this one where the alternating dressing is a red herring."] },
+
+{ id:"s15", sec:"calc2", concept:"c2-ratio", topic:"series", diff:2, q:"Ratio test: for $#sum_{n=1}^{∞}#frac{1}{n^{2}}$, what does the ratio test conclude?",
+  kind:"word", ans:["inconclusive","inconclusivetest","cannotdetermine","noconclusion","undetermined"], disp:"Inconclusive (L=1) — though it still converges, by the p-series test",
+  fmt:"Type inconclusive",
+  hint:"Compute the limit L honestly before assuming the ratio test is the right tool for every series.",
+  sol:["Run the Ratio Test mechanically first, the same way regardless of what you expect: $a_{n}=#frac{1}{n^{2}}$, so $#frac{a_{n+1}}{a_{n}}=#frac{n^{2}}{(n+1)^{2}}$.","Take the limit as $n→∞$: dividing top and bottom by $n^{2}$ gives $#frac{1}{(1+1/n)^{2}}→1$.","$L=1$ — and the Ratio Test's own rule says: $L<1$ converges, $L>1$ diverges, but $L=1$ tells you NOTHING. The test simply doesn't have an opinion at this boundary value.","This doesn't mean the series' fate is unknowable — it means THIS test can't decide it, and you need a different one. Recognize the series as a p-series with $p=2$: p-series converge exactly when $p>1$, so this one converges.","Lesson worth remembering: $L=1$ is a genuine dead end for the Ratio Test specifically — it happens for lots of series that DO converge (like this one) and lots that DON'T (like the harmonic series, $p=1$). Seeing $L=1$ is a signal to switch tools, not a signal about convergence itself."] },
+
+{ id:"s16", sec:"calc2", concept:"c2-abs", topic:"series", diff:2, deps:["c1-lim"], q:"Classify $#sum_{n=1}^{∞}(-1)^{n}#frac{n}{2n+1}$: absolutely convergent, conditionally convergent, or divergent?",
+  kind:"word", ans:["divergent","diverges","d","div"], disp:"Divergent (terms don't → 0)",
+  fmt:"Type absolutely / conditionally / divergent",
+  hint:"Before sorting into absolute vs. conditional, confirm the series converges AT ALL — check what the terms approach first.",
+  sol:["The absolute-vs-conditional classification only makes sense for a series that converges in the first place — so before applying the two-question test, it's worth checking the most basic requirement: do the terms even approach 0?","Compute $#lim_{n→∞}#frac{n}{2n+1}$: dividing top and bottom by $n$ gives $#lim_{n→∞}#frac{1}{2+1/n}=#frac{1}{2}$.","The magnitude of the terms approaches $#frac{1}{2}$, not 0 — so the full alternating term $(-1)^{n}#frac{n}{2n+1}$ doesn't approach 0 either; it keeps swinging between values near $+#frac{1}{2}$ and $-#frac{1}{2}$ forever.","By the Divergence Test, a series whose terms don't approach 0 cannot converge — full stop. There's no need to check absolute convergence (Question 1) at all, because the series doesn't even pass the entry requirement for convergence.","So the answer is simply divergent — not conditionally, not absolutely. Those two labels are reserved for series that DO converge; when a series fails to converge outright, 'divergent' is the only correct classification, regardless of the alternating signs."] },
+
+{ id:"s17", sec:"calc2", concept:"c2-alt", topic:"series", diff:2, q:"Does $#sum_{n=1}^{∞}#frac{(-1)^{n+1}}{#sqrt{n}}$ converge, by the Alternating Series Test?",
+  kind:"word", ans:["converges","convergent","c","conv","yes"], disp:"Converges (AST)",
+  fmt:"Type converges or diverges",
+  hint:"Check all three AST boxes explicitly: alternating, decreasing, and → 0 — skipping one is how false conclusions happen.",
+  sol:["The Alternating Series Test needs THREE conditions checked, not just 'it alternates' — write $b_{n}=#frac{1}{#sqrt{n}}$ (the positive part of each term) and verify each one.","Condition 1 — alternating: the $(-1)^{n+1}$ factor makes the signs strictly alternate. ✓","Condition 2 — decreasing: as $n$ increases, $#sqrt{n}$ increases, so $b_{n}=#frac{1}{#sqrt{n}}$ decreases. ✓ (You could also confirm this with a derivative: $#frac{d}{dn}n^{-1/2}=-#frac{1}{2}n^{-3/2}<0$ for $n>0$.)","Condition 3 — approaches 0: $#lim_{n→∞}#frac{1}{#sqrt{n}}=0$, since the denominator grows without bound. ✓","All three conditions hold, so by AST the series converges. Note what AST does NOT tell you: it says nothing about whether the convergence is absolute — taking absolute values here gives $#sum#frac{1}{#sqrt{n}}$, a p-series with $p=#frac{1}{2}<1$, which diverges. So this series is actually only conditionally convergent, but the specific question asked — does AST confirm convergence — is answered: yes."] },
+
+{ id:"s18", sec:"calc2", concept:"c2-int", topic:"series", diff:3, deps:["c1-usub"], q:"Converges or diverges? $#sum_{n=1}^{∞}n\,e^{-n^{2}}$",
+  kind:"word", ans:["converges","convergent","c","conv"], disp:"Converges (Integral Test)",
+  fmt:"Type converges or diverges",
+  hint:"The terms → 0, so the Divergence Test can't help — set up the Integral Test with f(x)=xe^{−x²} and substitute u=−x².",
+  sol:["Check the Divergence Test first, as always: $n\,e^{-n^{2}}→0$ as $n→∞$ (the exponential decay crushes the linear growth). Since the limit IS 0, the Divergence Test gives no information either way — a different test is needed.","The term $n\,e^{-n^{2}}$ isn't a p-series or a geometric series, but it corresponds to a function that's easy to integrate — a good candidate for the Integral Test. Let $f(x)=x\,e^{-x^{2}}$: it's positive, continuous, and decreasing for $x≥1$ (each extra bit of $x$ gets outweighed by the shrinking exponential), so the Integral Test applies.","Set up $#int_{1}^{∞}x\,e^{-x^{2}}dx$. The factor of $x$ sitting next to $e^{-x^{2}}$ is the signature of a u-substitution: let $u=-x^{2}$, so $du=-2x\,dx$, meaning $x\,dx=-#frac{du}{2}$.","Rewrite and antidifferentiate: $#int x\,e^{-x^{2}}dx=-#frac{1}{2}#int e^{u}du=-#frac{1}{2}e^{u}=-#frac{1}{2}e^{-x^{2}}$.","Evaluate the improper integral as a limit: $#lim_{t→∞}#left[-#frac{1}{2}e^{-x^{2}}#right]_{1}^{t}=#lim_{t→∞}#left(-#frac{1}{2}e^{-t^{2}}#right)-#left(-#frac{1}{2}e^{-1}#right)=0+#frac{1}{2e}=#frac{1}{2e}$.","The improper integral converges to a finite value ($#frac{1}{2e}$), so by the Integral Test, the series converges too."] },
 
 /* ---- Calc II · Power & Taylor ---- */
 { id:"w1", sec:"calc2", concept:"c2-taylor", topic:"power", diff:2, q:"First three nonzero terms of the Maclaurin series for $sin x$",
@@ -1296,7 +1375,7 @@ const PROBLEMS = [
   hint:"Substitute −x² for x in 1/(1−x) = 1 + x + x² + …",
   sol:["Rather than computing derivatives from scratch, it's often faster to start from a KNOWN series and manipulate it algebraically — here the geometric series template $#frac{1}{1-u}=1+u+u^{2}+u^{3}+⋯$ (valid for $|u|<1$) is the key building block.","Match the given function to the template: $#frac{1}{1+x^{2}}=#frac{1}{1-(-x^{2})}$, so this is the template with $u=-x^{2}$.","Substitute $u=-x^{2}$ into every term of $1+u+u^{2}+u^{3}+⋯$: $1+(-x^{2})+(-x^{2})^{2}+(-x^{2})^{3}+⋯=1-x^{2}+x^{4}-x^{6}+⋯$ (odd powers of $u$ flip sign, even powers stay positive, since $(-x^{2})$ raised to an even power is positive).","First three terms: $1-x^{2}+x^{4}$.","This substitution trick is powerful — integrating this series term-by-term (legal within the radius of convergence) directly builds the series for $arctan x$, without ever taking a single derivative of arctan itself."] },
 
-{ id:"w3", sec:"calc2", concept:"c2-tapp", topic:"power", diff:2, q:"Evaluate using series (or L'Hôpital twice): $#lim_{x→0}#frac{1-cos x}{x^{2}}$",
+{ id:"w3", sec:"calc2", concept:"c2-tapp", topic:"power", diff:2, deps:["c1-lhop"], q:"Evaluate using series (or L'Hôpital twice): $#lim_{x→0}#frac{1-cos x}{x^{2}}$",
   kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
   hint:"cos x = 1 − x²/2 + x⁴/24 − … Subtract from 1 and divide.",
   sol:["This limit has the indeterminate form $#frac{0}{0}$ (both numerator and denominator → 0 as $x→0$), so L'Hôpital's Rule would work — but a Taylor series often reveals the answer with less work and more insight into WHY it comes out the way it does.","Start from the known Maclaurin series for cosine: $cos x=1-#frac{x^{2}}{2}+#frac{x^{4}}{24}-⋯$.","Substitute into the numerator: $1-cos x=1-#left(1-#frac{x^{2}}{2}+#frac{x^{4}}{24}-⋯#right)=#frac{x^{2}}{2}-#frac{x^{4}}{24}+⋯$ — the leading 1's cancel exactly, leaving a series that starts at $x^{2}$.","Divide every term by $x^{2}$: $#frac{1-cos x}{x^{2}}=#frac{1}{2}-#frac{x^{2}}{24}+⋯$.","As $x→0$, every term except the constant $#frac{1}{2}$ vanishes (they still have positive powers of $x$), so the limit is $#frac{1}{2}$.","This also shows WHY the answer is $#frac{1}{2}$ and not something else: it's literally the coefficient of the $x^{2}$ term in cosine's series (sign flipped by the subtraction) — the series method doesn't just compute the limit, it shows where the number comes from."] },
@@ -1313,10 +1392,22 @@ const PROBLEMS = [
   hint:"Match to 1/(1-u) — here u = 2x, not −x² like the last problem. Every power of u just becomes a power of 2 times a power of x.",
   sol:["Same template as before, $#frac{1}{1-u}=1+u+u^{2}+u^{3}+⋯$, but a different substitution: matching $#frac{1}{1-2x}$ to the template means $u=2x$ this time (not $-x^{2}$).","Substitute $u=2x$ into every term: $1+(2x)+(2x)^{2}+(2x)^{3}+⋯$.","Expand each power carefully — the coefficient 2 gets raised to the same power as $x$: $(2x)^{2}=4x^{2}$, $(2x)^{3}=8x^{3}$.","First four terms: $1+2x+4x^{2}+8x^{3}$.","Notice the pattern in the coefficients: $1,2,4,8,…$ — powers of 2. In general, $#frac{1}{1-2x}=#sum(2x)^{n}=#sum 2^{n}x^{n}$, so the coefficient of $x^{n}$ is always $2^{n}$."] },
 
-{ id:"w6", sec:"calc2", concept:"c2-tapp", topic:"power", diff:2, q:"Evaluate using series: $#lim_{x→0}#frac{e^{x}-1-x}{x^{2}}$",
+{ id:"w6", sec:"calc2", concept:"c2-tapp", topic:"power", diff:2, deps:["c1-lhop"], q:"Evaluate using series: $#lim_{x→0}#frac{e^{x}-1-x}{x^{2}}$",
   kind:"num", value:0.5, ans:["1/2","0.5"], disp:"#frac{1}{2}",
   hint:"e^x = 1 + x + x²/2 + x³/6 + … Subtract off the 1 and the x, then divide.",
   sol:["Same strategy as the cosine limit: another $#frac{0}{0}$ form, and substituting the function's own Maclaurin series turns it into something you can evaluate by inspection.","Start from $e^{x}=1+x+#frac{x^{2}}{2}+#frac{x^{3}}{6}+⋯$.","Subtract $1+x$ from it, exactly as the numerator asks: $e^{x}-1-x=#frac{x^{2}}{2}+#frac{x^{3}}{6}+⋯$ — the constant and linear terms cancel by design, leaving a series that starts at $x^{2}$ (which is exactly why this limit doesn't blow up or vanish trivially).","Divide every term by $x^{2}$: $#frac{e^{x}-1-x}{x^{2}}=#frac{1}{2}+#frac{x}{6}+⋯$.","Let $x→0$: every remaining term with a positive power of $x$ vanishes, leaving just $#frac{1}{2}$.","General pattern worth internalizing: whenever a limit's numerator is built to cancel the first few terms of a known series (here, $e^{x}$'s constant and linear terms), the limit equals the NEXT surviving coefficient, scaled by the matching power of $x$ in the denominator."] },
+
+{ id:"w7", sec:"calc2", concept:"c2-power", topic:"power", diff:3, q:"Radius of convergence of $#sum_{n=0}^{∞}n!\,x^{n}$",
+  kind:"word", ans:["0","r=0"], disp:"R=0 (converges only at x=0)",
+  fmt:"Type 0",
+  hint:"Form the ratio test limit — the factorial doesn't cancel away this time like it did for x^n/n!.",
+  sol:["Same Ratio Test setup as any power series: $a_{n}=n!\,x^{n}$, so $#frac{a_{n+1}}{a_{n}}=#frac{(n+1)!\,x^{n+1}}{n!\,x^{n}}=(n+1)x$.","Take the absolute value and the limit as $n→∞$: $#left|(n+1)x#right|→∞$ for ANY fixed $x≠0$ — unlike the earlier $#frac{x^{n}}{n!}$ example, there's no factorial in the denominator to tame the growth.","For the series to converge, this limit needs to be less than 1 — but it's infinite for every nonzero $x$, so convergence is IMPOSSIBLE unless $x=0$ (where every term is trivially 0 and the 'series' is just $0+0+0+⋯$).","So the series converges only at the single point $x=0$: the radius of convergence is $R=0$.","This is the mirror-image extreme of the $#frac{x^{n}}{n!}$ series (which had $R=∞$) — there, the factorial in the denominator shrank the terms fast enough to beat any $x$; here, the factorial is in the NUMERATOR, growing faster than any fixed power can compensate for, so nothing survives except the trivial center point."] },
+
+{ id:"w8", sec:"calc2", concept:"c2-tapp", topic:"power", diff:3, deps:["c1-table"], q:"Using the Lagrange error bound with $M=3$: bound the error when $e^{0.1}$ is approximated by its degree-2 Maclaurin polynomial (i.e. $R_{2}(0.1)$)",
+  kind:"num", value:0.0005, ans:["0.0005","3/6000","1/2000"], disp:"#frac{1}{2000}=0.0005",
+  fmt:"Decimal 0.0005 (or the fraction 1/2000)",
+  hint:"R_n(x) ≤ M|x|^(n+1)/(n+1)! — here n=2 (degree-2 polynomial), so you need (n+1)! = 3!.",
+  sol:["The Lagrange (remainder) error bound caps how far a degree-$n$ Taylor polynomial can be from the true function value: $|R_{n}(x)|≤#frac{M|x-a|^{n+1}}{(n+1)!}$, where $M$ bounds $|f^{(n+1)}(c)|$ for $c$ between $a$ and $x$.","Here $f(x)=e^{x}$, centered at $a=0$, approximated by a degree-2 ($n=2$) polynomial — so the bound needs the THIRD derivative, $f'''(c)$, for some $c$ between 0 and 0.1.","From the derivative table, $e^{x}$ is its own derivative at every order: $f'''(x)=e^{x}$ too. On the tiny interval $[0,0.1]$, $e^{c}$ is increasing, topping out at $e^{0.1}≈1.105$ — comfortably under the given bound $M=3$ (a clean, safe overestimate rather than the tightest possible one).","Plug into the formula with $n=2$ (so $(n+1)!=3!=6$), $x=0.1$: $|R_{2}(0.1)|≤#frac{3(0.1)^{3}}{3!}=#frac{3(0.001)}{6}$.","Simplify: $#frac{0.003}{6}=0.0005$.","This says the degree-2 Maclaurin polynomial for $e^{x}$ is guaranteed accurate to within $0.0005$ of the true value $e^{0.1}$ — without ever computing $e^{0.1}$ directly, which is the entire point of Taylor approximation."] },
 
 /* ---- Calc II · Parametric & Polar ---- */
 { id:"q1", sec:"calc2", concept:"c2-param", topic:"parpol", diff:2, q:"For $x=t^{2}$, $y=t^{3}$: find $#frac{dy}{dx}$ at $t=2$",
@@ -1335,35 +1426,41 @@ const PROBLEMS = [
   hint:"A 3-4-5 moment.",
   sol:["For a parametrized curve, 'speed' is the rate at which arc length accumulates: $#frac{ds}{dt}=#sqrt{(x′)^{2}+(y′)^{2}}$ — the Pythagorean theorem applied to how fast $x$ and $y$ are each changing.","Differentiate: $x′=3$ and $y′=4$ (both constants, since $x$ and $y$ are linear in $t$ — meaning this parametrization traces a straight line at constant speed).","Plug into the speed formula: $#sqrt{3^{2}+4^{2}}=#sqrt{9+16}=#sqrt{25}=5$.","Because the speed is CONSTANT here (not just at one instant), arc length over any time interval is simply speed × time — e.g. over $t∈[0,1]$, arc length would be $5×1=5$, without ever needing an integral. That shortcut only works because $x′$ and $y′$ don't depend on $t$; for a curving path you'd need to integrate the speed function instead."] },
 
-{ id:"q4", sec:"calc2", concept:"c2-polar", topic:"parpol", diff:3, q:"Convert to Cartesian and identify: $r=2cos θ$ (give the equation)",
+{ id:"q4", sec:"calc2", concept:"c2-polar", topic:"parpol", diff:3, deps:["pq-cts"], q:"Convert to Cartesian and identify: $r=2cos θ$ (give the equation)",
   kind:"exact", ans:["(x-1)^2+y^2=1","x^2+y^2=2x","x^2-2x+y^2=0","y^2+(x-1)^2=1"], disp:"(x-1)^{2}+y^{2}=1 — a circle, center (1,0), radius 1",
   fmt:"Type an equation, e.g. (x-1)^2+y^2=1 or x^2+y^2=2x",
   hint:"Multiply both sides by r, then use r² = x² + y² and x = r cos θ.",
   sol:["Converting a polar equation to Cartesian relies on a small dictionary of substitutions built from how polar coordinates are defined: $x=r cos θ$, $y=r sin θ$, and $r^{2}=x^{2}+y^{2}$ (Pythagorean theorem, since $r$ is a distance).","The equation $r=2cos θ$ has a lone $r$ and a lone $cos θ$ — neither matches the dictionary directly. Fix: multiply both sides by $r$ first, which manufactures the $r^{2}$ and $r cos θ$ combinations the dictionary recognizes.","Multiply by $r$: $r·r=2r cos θ⟹r^{2}=2r cos θ$.","Substitute using the dictionary: $r^{2}→x^{2}+y^{2}$, and $r cos θ→x$, giving $x^{2}+y^{2}=2x$.","Not yet a recognizable shape — rearrange and complete the square in $x$: $x^{2}-2x+y^{2}=0⟹(x-1)^{2}-1+y^{2}=0⟹(x-1)^{2}+y^{2}=1$.","This is a circle of radius 1, centered at $(1,0)$ — passing through the origin, which makes sense since $r=0$ when $θ=π/2$, meaning the polar curve does pass through the pole."] },
 
-{ id:"q5", sec:"calc2", concept:"c2-polarea", topic:"parpol", diff:3, q:"Area of one petal of the rose $r=cos(2θ)$",
+{ id:"q5", sec:"calc2", concept:"c2-polarea", topic:"parpol", diff:3, deps:["tr-double"], q:"Area of one petal of the rose $r=cos(2θ)$",
   kind:"num", value:0.39269908, ans:["pi/8"], disp:"#frac{π}{8}",
   fmt:"Type it like pi/8",
   hint:"One petal runs between consecutive zeros: θ = −π/4 to π/4. Use ½∫r²dθ and power reduction.",
   sol:["The area swept out by a polar curve isn't found the same way as a Cartesian area — instead of stacking rectangles, you sum up thin PIE-SLICE wedges, each with area $#frac{1}{2}r^{2}dθ$ (a sector's area formula, scaled down to an infinitesimal angle).","First find where one petal begins and ends — a rose petal starts and ends wherever $r=0$: $cos(2θ)=0⟹2θ=±#frac{π}{2}⟹θ=±#frac{π}{4}$.","Set up the area integral over that one petal: $A=#frac{1}{2}#int_{-π/4}^{π/4}cos^{2}(2θ)\,dθ$.","Squaring $cos(2θ)$ needs the same power-reduction identity from the trig-integrals unit (with $2θ$ in place of $x$): $cos^{2}(2θ)=#frac{1+cos 4θ}{2}$.","By symmetry (the integrand is even), integrate over $[0,π/4]$ and double it instead — equivalent, but tidier: $A=#int_{0}^{π/4}#frac{1+cos 4θ}{2}dθ$.","Antidifferentiate: $#frac{1}{2}#left[θ+#frac{sin 4θ}{4}#right]_{0}^{π/4}$.","Evaluate: at $θ=π/4$, $sin 4θ=sin π=0$, so the bracket is just $#frac{π}{4}$; at $θ=0$ everything is 0. Result: $#frac{1}{2}·#frac{π}{4}=#frac{π}{8}$."] },
 
-{ id:"q6", sec:"calc2", concept:"c2-parlen", topic:"parpol", diff:3, q:"Arc length of the curve $x=2t^{3}$, $y=3t^{2}$ from $t=0$ to $t=1$",
+{ id:"q6", sec:"calc2", concept:"c2-parlen", topic:"parpol", diff:3, deps:["c1-usub"], q:"Arc length of the curve $x=2t^{3}$, $y=3t^{2}$ from $t=0$ to $t=1$",
   kind:"num", value:3.65685425, ans:["4sqrt(2)-2"], disp:"4#sqrt{2}-2",
   fmt:"Type it like 4sqrt(2)-2",
   hint:"Unlike the straight-line speed problem, x′ and y′ actually depend on t here — you'll need a genuine integral (try u = t²+1).",
   sol:["Unlike the earlier constant-speed example, $x′$ and $y′$ genuinely depend on $t$ here, so arc length actually requires setting up and evaluating $L=#int#sqrt{(x′)^{2}+(y′)^{2}}\,dt$ — no shortcut this time.","Differentiate: $x′=6t^{2}$, $y′=6t$.","Form the speed function: $(x′)^{2}+(y′)^{2}=36t^{4}+36t^{2}=36t^{2}(t^{2}+1)$, so $#sqrt{(x′)^{2}+(y′)^{2}}=6t#sqrt{t^{2}+1}$ (taking $t≥0$ on this interval, so $#sqrt{t^{2}}=t$).","Set up: $L=#int_{0}^{1}6t#sqrt{t^{2}+1}\,dt$. The factor of $t$ next to $#sqrt{t^{2}+1}$ is exactly what a u-substitution needs.","Let $u=t^{2}+1$, $du=2t\,dt$, so $t\,dt=#frac{du}{2}$. Limits: $t=0⟹u=1$; $t=1⟹u=2$. The integral becomes $6#int_{1}^{2}#sqrt{u}·#frac{du}{2}=3#int_{1}^{2}u^{1/2}du$.","Antidifferentiate and evaluate: $3·#frac{2}{3}#left[u^{3/2}#right]_{1}^{2}=2#left(2^{3/2}-1#right)=2(2#sqrt{2}-1)=4#sqrt{2}-2$."] },
 
-{ id:"q7", sec:"calc2", concept:"c2-polar", topic:"parpol", diff:2, q:"Convert to Cartesian and identify: $r=4sin θ$ (give the equation)",
+{ id:"q7", sec:"calc2", concept:"c2-polar", topic:"parpol", diff:2, deps:["pq-cts"], q:"Convert to Cartesian and identify: $r=4sin θ$ (give the equation)",
   kind:"exact", ans:["x^2+(y-2)^2=4","x^2+y^2=4y","x^2+y^2-4y=0"], disp:"x^{2}+(y-2)^{2}=4 — a circle, center (0,2), radius 2",
   fmt:"Type an equation, e.g. x^2+(y-2)^2=4 or x^2+y^2=4y",
   hint:"Same trick as before — multiply both sides by r first, then swap in x² + y² = r² and y = r sin θ.",
   sol:["Same conversion strategy as the cosine version, using $sin θ$ instead: multiply both sides by $r$ first so $r^{2}$ and $r sin θ$ appear, matching the polar-to-Cartesian dictionary ($r^{2}=x^{2}+y^{2}$, $x=r cos θ$, $y=r sin θ$).","Multiply by $r$: $r^{2}=4r sin θ$.","Substitute using the dictionary: $r^{2}→x^{2}+y^{2}$ and $r sin θ→y$, giving $x^{2}+y^{2}=4y$.","Rearrange to complete the square in $y$: $x^{2}+y^{2}-4y=0$. Take the $y$ terms: $y^{2}-4y=(y-2)^{2}-4$.","Substitute back: $x^{2}+(y-2)^{2}-4=0⟹x^{2}+(y-2)^{2}=4$ — a circle of radius 2 centered at $(0,2)$. (General pattern worth remembering: $r=2a\,sin θ$ is always a circle of radius $a$ centered at $(0,a)$, tangent to the x-axis at the origin — and $r=2a\,cos θ$ is the same shape rotated onto the x-axis instead.)"] },
 
-{ id:"q8", sec:"calc2", concept:"c2-polarea", topic:"parpol", diff:3, q:"Area enclosed by the cardioid $r=1+cos θ$ (the full curve, $θ$ from 0 to $2π$)",
+{ id:"q8", sec:"calc2", concept:"c2-polarea", topic:"parpol", diff:3, deps:["tr-double"], q:"Area enclosed by the cardioid $r=1+cos θ$ (the full curve, $θ$ from 0 to $2π$)",
   kind:"num", value:4.71238898, ans:["3pi/2"], disp:"#frac{3π}{2}",
   fmt:"Type it like 3pi/2",
   hint:"Same formula as the rose petal, A = ½∫r²dθ — just square the binomial and integrate term by term over the full 0 to 2π sweep.",
-  sol:["Same polar-area formula as before, $A=#frac{1}{2}#int r^{2}dθ$ — the only new wrinkle is that $r$ is now a binomial, so squaring it takes a little more algebra.","This time the curve is traced over the FULL range $θ∈[0,2π]$ (unlike the single rose petal, which only needed a quarter-turn), since a cardioid is one continuous closed loop.","Square the radius: $r^{2}=(1+cos θ)^{2}=1+2cos θ+cos^{2}θ$.","Set up: $A=#frac{1}{2}#int_{0}^{2π}#left(1+2cos θ+cos^{2}θ#right)dθ$. Split into three easier pieces.","$#int_{0}^{2π}1\,dθ=2π$. $#int_{0}^{2π}2cos θ\,dθ=0$ (a full period of cosine always integrates to 0 — as much positive as negative). For $#int_{0}^{2π}cos^{2}θ\,dθ$, use the same power-reduction identity from the trig integrals unit: $cos^{2}θ=#frac{1+cos 2θ}{2}$, which integrates over a full period to exactly $π$.","Add the three pieces: $2π+0+π=3π$.","Multiply by the outer $#frac{1}{2}$: $A=#frac{1}{2}(3π)=#frac{3π}{2}$."] }
+  sol:["Same polar-area formula as before, $A=#frac{1}{2}#int r^{2}dθ$ — the only new wrinkle is that $r$ is now a binomial, so squaring it takes a little more algebra.","This time the curve is traced over the FULL range $θ∈[0,2π]$ (unlike the single rose petal, which only needed a quarter-turn), since a cardioid is one continuous closed loop.","Square the radius: $r^{2}=(1+cos θ)^{2}=1+2cos θ+cos^{2}θ$.","Set up: $A=#frac{1}{2}#int_{0}^{2π}#left(1+2cos θ+cos^{2}θ#right)dθ$. Split into three easier pieces.","$#int_{0}^{2π}1\,dθ=2π$. $#int_{0}^{2π}2cos θ\,dθ=0$ (a full period of cosine always integrates to 0 — as much positive as negative). For $#int_{0}^{2π}cos^{2}θ\,dθ$, use the same power-reduction identity from the trig integrals unit: $cos^{2}θ=#frac{1+cos 2θ}{2}$, which integrates over a full period to exactly $π$.","Add the three pieces: $2π+0+π=3π$.","Multiply by the outer $#frac{1}{2}$: $A=#frac{1}{2}(3π)=#frac{3π}{2}$."] },
+
+{ id:"q9", sec:"calc2", concept:"c2-param", topic:"parpol", diff:3, deps:["c1-der"], q:"For $x=t^{2}$, $y=t^{3}$: find $#frac{d^{2}y}{dx^{2}}$ at $t=2$",
+  kind:"num", value:0.375, ans:["3/8","0.375"], disp:"#frac{3}{8}",
+  fmt:"Exact fraction: 3/8",
+  hint:"The second derivative is NOT found by just differentiating dy/dx with respect to x directly — take d/dt of (dy/dx), then divide by dx/dt again.",
+  sol:["A common trap: $#frac{d^{2}y}{dx^{2}}$ is NOT the same as differentiating $#frac{dy}{dx}$ with respect to $x$ directly (there's no formula for $x$ in terms of $t$ conveniently sitting around) — instead, differentiate with respect to $t$ first, then divide by $#frac{dx}{dt}$ again: $#frac{d^{2}y}{dx^{2}}=#frac{#frac{d}{dt}#left(#frac{dy}{dx}#right)}{dx/dt}$.","First find $#frac{dy}{dx}$ itself, the same way as any parametric first derivative: $#frac{dx}{dt}=2t$, $#frac{dy}{dt}=3t^{2}$, so $#frac{dy}{dx}=#frac{3t^{2}}{2t}=#frac{3t}{2}$.","Now differentiate THAT expression with respect to $t$ (not $x$): $#frac{d}{dt}#left(#frac{3t}{2})=#frac{3}{2}$ — an ordinary derivative rule from Calc I, just applied to a function of $t$ instead of $x$.","Divide by $#frac{dx}{dt}=2t$ again, exactly as the formula says: $#frac{d^{2}y}{dx^{2}}=#frac{3/2}{2t}=#frac{3}{4t}$.","Evaluate at $t=2$: $#frac{3}{4(2)}=#frac{3}{8}$."] }
 ];
 /* ============ Formula sheet ============ */
 const FORMULAS = [
@@ -2787,7 +2884,7 @@ function conceptCard(c){
   const pcount = pool.length;
   const done = pool.filter(p => S.prog.solved[p.id]).length;
   const plabel = (hasOwn ? "Practice this" : "Practice this topic") + " — " + done + "/" + pcount + (pcount === 1 ? " problem" : " problems") + " →";
-  return '<article class="card concept">' +
+  return '<article class="card concept" id="concept-' + c.id + '">' +
     '<h4>' + esc(c.title) +
     '<button class="donebtn" data-rev="' + c.id + '" aria-pressed="' + (!!rev) + '" title="' +
     (rev ? "Reviewing it again? Click to log another pass and push its next review further out." : "Marks it reviewed and schedules a spaced follow-up.") +
@@ -2877,6 +2974,16 @@ function padButtons(pid, skipConst){
   return '<div class="pad" role="group" aria-label="Math symbols">' +
     use.map(k => '<button type="button" data-ins="' + esc(k[1]) + '" data-pid="' + pid + '" title="Insert ' + esc(k[1]) + '">' + esc(k[0]) + "</button>").join("") + "</div>";
 }
+function depsRow(p){
+  if (!p.deps || !p.deps.length) return "";
+  const chips = p.deps.map(id => {
+    const c = CONCEPTS.find(x => x.id === id);
+    if (!c) return "";
+    return '<button type="button" class="depchip" data-goconcept="' + c.id + '">' + esc(c.title) + ' <span class="faint">· ' + esc(secById(c.sec).label) + "</span></button>";
+  }).join("");
+  if (!chips) return "";
+  return '<div class="depsrow"><span class="deps-lbl">Builds on</span>' + chips + "</div>";
+}
 function probCard(p, idx){
   const solved = S.prog.solved[p.id];
   return '<details class="card prob" id="prob-' + p.id + '">' +
@@ -2890,6 +2997,7 @@ function probCard(p, idx){
     '<div class="pv" data-pv="' + p.id + '"></div>' +
     '<div data-fb="' + p.id + '"></div>' +
     '<div data-hintbox="' + p.id + '"></div>' +
+    depsRow(p) +
     '<details class="sol"><summary>Show the worked solution</summary><ol class="steps">' +
     p.sol.map(st => "<li>" + T(st) + "</li>").join("") +
     '</ol><div class="kf" style="margin-top:10px"><b class="small" style="font-family:var(--sans)">Answer:&nbsp;</b>' + M(p.disp) + "</div></details>" +
@@ -3175,7 +3283,7 @@ function render(){
   v.querySelectorAll(".figslot").forEach(el => { const f = FIGS[el.dataset.fig]; if (f) el.innerHTML = f(); });
   if (S.route === "calculator") calcPlot();
 }
-function go(route){
+function go(route, focusId){
   if (S.route === "exam" && S.exam && !S.exam.submitted){
     if (route === "exam"){ window.scrollTo({ top: 0 }); return; }
     if (!confirm("Leave the exam in progress? Your answers won't be saved and the attempt will end.")) return;
@@ -3185,7 +3293,14 @@ function go(route){
   S.route = route;
   if (route !== "calc2") S.topic = S.topic; // topic persists for calc2 returns
   render();
-  window.scrollTo({ top: 0 });
+  if (!focusId){ window.scrollTo({ top: 0 }); return; }
+  requestAnimationFrame(() => {
+    const el = document.getElementById(focusId);
+    if (!el){ window.scrollTo({ top: 0 }); return; }
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.add("concept-flash");
+    setTimeout(() => el.classList.remove("concept-flash"), 1600);
+  });
 }
 function insertAt(input, text){
   const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s;
@@ -3285,7 +3400,7 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.goconcept){
     const c = CONCEPTS.find(x => x.id === t.dataset.goconcept);
-    if (c){ S.topic = c.topic || "all"; go(c.sec); }
+    if (c){ S.topic = c.topic || "all"; go(c.sec, "concept-" + c.id); }
   }
   else if (t.dataset.examstart){ startExam(t.dataset.examstart); }
   else if (t.dataset.examsubmit != null){ submitExam(); }
